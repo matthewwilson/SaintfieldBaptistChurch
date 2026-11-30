@@ -7,6 +7,16 @@ import './HomePageSlider.css';
 
 const slides = [
   {
+    type: 'ADVENT SERIES',
+    title: 'His Name Shall Be Called',
+    subtitle: 'Countdown to Christmas',
+    imageUrl: 'img/slides/his-name-shall-be-called.webp',
+    url: '/sermons/series/His%20Name%20Shall%20Be%20Called',
+    backgroundPosition: 'center',
+    buttonText: 'LISTEN NOW',
+    internalLink: true,
+  },
+  {
     type: 'BIBLE STUDY',
     title: 'Daniel',
     subtitle: 'Living Today',
@@ -31,16 +41,6 @@ const slides = [
     subtitle: 'Tracing God’s good news through Scripture',
     imageUrl: 'img/slides/gospel-every-book.webp',
     url: '/sermons/series/The%20Gospel%20In%20Every%20Book',
-    backgroundPosition: 'center',
-    buttonText: 'LISTEN AGAIN',
-    internalLink: true,
-  },
-  {
-    type: 'SERMON SERIES',
-    title: 'Summer Psalms',
-    subtitle: 'Finding refuge and rest in God',
-    imageUrl: 'img/slides/summer-psalms.webp',
-    url: '/sermons/series/Summer%20Psalms%202026',
     backgroundPosition: 'center',
     buttonText: 'LISTEN AGAIN',
     internalLink: true,

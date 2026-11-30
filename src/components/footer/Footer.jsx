@@ -38,14 +38,6 @@ const Footer = (_props) => {
               <i className="fab fa-facebook-f"></i>
             </a>
             <a
-              href="https://twitter.com/SaintfieldBC"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Saintfield Baptist Church on Twitter"
-            >
-              <i className="fab fa-twitter"></i>
-            </a>
-            <a
               href="https://www.youtube.com/@saintfieldbaptistchurch6743/streams"
               target="_blank"
               rel="noopener noreferrer"
