@@ -1,23 +1,9 @@
-import { Helmet } from 'react-helmet';
 import { useParams } from 'react-router-dom';
-import SermonAudioSeries from './SermonAudioSeries';
+import SermonsPage from './SermonsPage';
 
 const SermonSeriesPage = () => {
-  const { title: rawTitle } = useParams();
-  const title = decodeURIComponent(rawTitle);
-  return (
-    <div className="sermons-page">
-      <Helmet>
-        <title>{title} - Saintfield Baptist Church</title>
-        <meta name="description" content={`Listen to the sermon series "${title}" from Saintfield Baptist Church.`} />
-      </Helmet>
-      <h1>{title}</h1>
-      <hr />
-      <div>
-        <SermonAudioSeries title={title} showHeader={false} />
-      </div>
-    </div>
-  );
+  const { title } = useParams();
+  return <SermonsPage key={title} seriesTitle={title} />;
 };
 
 export default SermonSeriesPage;

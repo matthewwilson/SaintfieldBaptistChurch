@@ -1,0 +1,61 @@
+.scripture-reading {
+  margin: 45px 0 55px;
+  padding: clamp(24px, 5vw, 48px);
+  background: #f5f3f0;
+  border-top: 3px solid #ff5a34;
+  color: #343434;
+}
+.scripture-reading-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.scripture-label {
+  color: #c64e32;
+  font:
+    700 0.7rem "Raleway",
+    sans-serif;
+  letter-spacing: 0.15em;
+  margin-bottom: 10px;
+}
+.scripture-reading h2 {
+  font:
+    700 1.5rem "Raleway",
+    sans-serif;
+  margin-bottom: 26px;
+}
+.scripture-passage + .scripture-passage {
+  border-top: 1px solid #ddd6cf;
+  margin-top: 28px;
+  padding-top: 25px;
+}
+.scripture-passage h3 {
+  font:
+    700 0.95rem "Raleway",
+    sans-serif;
+  margin-bottom: 17px;
+}
+.scripture-verses p {
+  font:
+    400 1.16rem / 1.7 "Crimson Text",
+    serif;
+  margin-bottom: 0.55rem;
+}
+.scripture-verses sup {
+  color: #c64e32;
+  font:
+    700 0.65rem "Raleway",
+    sans-serif;
+  margin-right: 0.25rem;
+}
+.scripture-toggle {
+  border: 0;
+  background: transparent;
+  padding: 8px 0 0;
+  color: #ae3b22;
+  font:
+    700 0.8rem "Raleway",
+    sans-serif;
+  text-decoration: underline;
+}

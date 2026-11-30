@@ -51,7 +51,7 @@ const Header = () => {
             </NavLink>
           </li>
           <li className="nav-item">
-            <NavLink to="/sermons" className={navClass} onClick={navLinkClick}>
+            <NavLink to="/sermons/" className={navClass} onClick={navLinkClick}>
               Sermons
             </NavLink>
           </li>

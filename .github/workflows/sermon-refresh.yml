@@ -1,0 +1,65 @@
+name: Refresh sermon archive
+on:
+  schedule:
+    - cron: '30 14,21 * * 0'
+    - cron: '0 23 * * 3'
+  workflow_dispatch:
+    inputs:
+      full_rebuild:
+        description: Rebuild the complete archive (disable for an incremental refresh)
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+      - run: npm ci
+      - name: Refresh archive
+        run: |
+          if [ "$FULL_REBUILD" = "true" ]; then
+            npm run sync:sermons -- --full
+          else
+            npm run sync:sermons
+          fi
+        env:
+          SERMONAUDIO_API_KEY: ${{ secrets.SERMONAUDIO_API_KEY }}
+          FULL_REBUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.full_rebuild || false }}
+      - name: Check for updates
+        id: changes
+        run: |
+          git add public/sermon-data
+          if git diff --cached --quiet; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - run: npm run lint && npm run typecheck && npm test && npm run build
+      - name: Commit archive
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update sermon archive'
+          git push origin HEAD:master
+      - name: Deploy
+        uses: SamKirkland/FTP-Deploy-Action@4.1.0
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: /
+          protocol: ftps
+          port: 21

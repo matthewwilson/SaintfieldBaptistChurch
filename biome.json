@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!**/dist", "!!**/.claude"],
+    "includes": ["**", "!!**/dist", "!!**/.claude", "!!public/sermon-data"],
     "ignoreUnknown": true
   },
   "formatter": {

@@ -3,6 +3,7 @@ import HomePageIntro from './HomePageIntro';
 import HomePageMeetingTimes from './HomePageMeetingTimes';
 import HomePageSlider from './HomePageSlider';
 import HomePageText from './HomePageText';
+import LatestSermon from './LatestSermon';
 import './HomePage.css';
 
 const HomePage = (_props) => {
@@ -17,6 +18,7 @@ const HomePage = (_props) => {
         <link rel="canonical" href="https://www.saintfieldbaptist.org.uk/" />
       </Helmet>
       <HomePageSlider />
+      <LatestSermon />
       <HomePageIntro />
       <HomePageText />
       <HomePageMeetingTimes />

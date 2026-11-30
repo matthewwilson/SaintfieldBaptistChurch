@@ -15,21 +15,29 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.4",
+    "@types/node": "^26.6.11",
     "@vitejs/plugin-react": "^5.2.0",
     "jsdom": "^26.1.0",
     "ssh2-sftp-client": "^12.0.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
     "vite": "^8.3.5",
     "vitest": "^4.1.12"
   },
   "scripts": {
     "start": "vite",
-    "build": "vite build",
+    "build": "vite build && tsx scripts/build-sermon-pages.ts",
     "test": "vitest run",
     "deploy": "node ./npm_scripts/deploy.js",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
-    "format:check": "biome format ."
+    "format:check": "biome format .",
+    "sync:sermons": "tsx scripts/sync-sermons.ts",
+    "typecheck": "tsc --noEmit",
+    "generate:scripture": "tsx scripts/generate-scripture-data.ts",
+    "prebuild": "npm run generate:scripture",
+    "prestart": "npm run generate:scripture"
   },
   "browserslist": [
     ">0.2%",

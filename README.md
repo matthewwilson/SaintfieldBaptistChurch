@@ -26,3 +26,21 @@ npm start
 | `npm start` | Start dev server |
 | `npm run build` | Production build to `dist/` |
 | `npm test` | Run tests |
+
+## Sermon archive
+
+The archive is generated from SermonAudio and served as static files. To refresh it locally, add `SERMONAUDIO_API_KEY` to the ignored `.env` file and run:
+
+```bash
+node --env-file=.env node_modules/tsx/dist/cli.mjs scripts/sync-sermons.ts
+# Full rebuild:
+node --env-file=.env node_modules/tsx/dist/cli.mjs scripts/sync-sermons.ts --full
+```
+
+GitHub Actions refreshes the archive on Sundays at 14:30 and 21:30 UTC and Wednesdays at 23:00 UTC; it can also be run manually using **Refresh sermon archive**, with the full rebuild option selected by default. GitHub scheduled jobs can be delayed, and recordings uploaded after a refresh appear on the next run. Set `SERMONAUDIO_API_KEY` as a GitHub repository secret. The deployment also needs `FTP_HOST`, `FTP_USER`, and `FTP_PASSWORD` repository secrets. The workflow needs permission to push to `master`; branch protection must allow the GitHub Actions bot to update the generated archive.
+
+Scheduled incremental refreshes check the lightweight catalogue for new and removed sermons and changes to titles, dates, speakers, Scripture, series or media availability. They fetch details only for new or visibly changed records, reusing the existing transcripts for the rest. Transcript-only changes, including a transcript added later, are picked up by a manual full rebuild. The full rebuild fetches every sermon and available transcript again. Failed API requests stop the refresh before it publishes an incomplete catalogue. The generated archive is committed so normal builds do not require the API key. Scheduled runs deploy even when the archive is unchanged, so a previously failed deployment can recover. Do not commit `.env` or put the key in client-side code.
+
+The production build also generates HTML for each sermon and series, plus `dist/sitemap.xml` from the archive. Canonical sermon and series links end in a slash so static hosts serve their directory index files; the host must serve `index.html` for directories and retain the SPA fallback for older links. The generated HTML includes transcripts in an expandable section and page-specific search and sharing metadata. The generated sitemap replaces the development copy in `public` in the deployed build.
+
+The KJV text comes from the local QuietTime BibleKit resource in `data/bible/kjv.json`. Scripture references are resolved into per-sermon static files before `npm start` and `npm run build`; the production build also includes the passages in the generated sermon HTML. No Bible service is required at runtime. Unrecognised, incomplete or invalid references are omitted rather than guessed.

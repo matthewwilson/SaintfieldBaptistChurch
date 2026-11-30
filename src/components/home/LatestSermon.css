@@ -1,0 +1,41 @@
+.latest-sermon {
+  background: #f5f3f0;
+  padding: 65px clamp(24px, 8vw, 120px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  color: #353535;
+  font-family: "Raleway", sans-serif;
+}
+.latest-sermon h2 {
+  font:
+    700 2.2rem "Raleway",
+    sans-serif;
+  margin: 8px 0 16px;
+}
+.latest-sermon > div > p {
+  line-height: 1.7;
+}
+.latest-sermon-content {
+  border-left: 2px solid #e75a39;
+  padding-left: 30px;
+  align-self: center;
+}
+.latest-sermon-content h3 {
+  font:
+    700 1.5rem "Raleway",
+    sans-serif;
+}
+.latest-sermon-content p,
+.latest-sermon-content a {
+  font-size: 0.85rem;
+}
+.latest-sermon-content a {
+  font-weight: 700;
+}
+@media (max-width: 650px) {
+  .latest-sermon {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+}
