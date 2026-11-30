@@ -34,6 +34,7 @@ jobs:
         FTP_HOST: ${{ secrets.FTP_HOST }}
         FTP_USER: ${{ secrets.FTP_USER }}
         FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        FTP_TLS_SERVER_NAME: ${{ vars.FTP_TLS_SERVER_NAME }}
     - name: deploy
       uses: SamKirkland/FTP-Deploy-Action@4.1.0
       with:

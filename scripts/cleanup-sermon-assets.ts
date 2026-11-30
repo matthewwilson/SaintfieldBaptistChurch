@@ -11,7 +11,14 @@ async function main() {
   if (!ids.size || [...ids].some((id) => !/^\d+$/.test(id))) throw new Error('Invalid archive');
   const client = new Client(30000);
   try {
-    await client.access({ host, user, password, port: 21, secure: true });
+    await client.access({
+      host,
+      user,
+      password,
+      port: 21,
+      secure: true,
+      secureOptions: { servername: process.env.FTP_TLS_SERVER_NAME || host },
+    });
     const root = await client.list();
     if (!root.some((item) => item.name === 'sermon-data' && item.type === FileType.Directory)) return;
     const children = await client.list('sermon-data');
