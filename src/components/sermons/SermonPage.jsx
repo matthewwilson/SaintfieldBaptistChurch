@@ -70,7 +70,7 @@ const SermonPage = () => {
             <p>Playback is not available for this recording.</p>
           )}
           <p className="sermon-external">
-            <a href={`https://www.sermonaudio.com/sermons/${sermon.id}`}>View on SermonAudio ↗</a>
+            <a href={`https://www.sermonaudio.com/sermons/${sermon.id}`}>View on SermonAudio</a>
           </p>
           {sermon.series && (
             <p className="sermon-series-link">
