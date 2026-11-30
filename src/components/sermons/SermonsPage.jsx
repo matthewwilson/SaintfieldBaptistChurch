@@ -16,7 +16,7 @@ const SermonsPage = ({ seriesTitle }) => {
   const [video, setVideo] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
   const seriesSermons = useMemo(() => sermonsInSeries(sermons, seriesTitle), [sermons, seriesTitle]);
-  const displaySeries = seriesSermons[0]?.series || seriesTitle;
+  const displaySeries = seriesTitle ? seriesSermons[0]?.series || seriesTitle : null;
   const speakers = useMemo(
     () => [...new Set(seriesSermons.map((s) => s.speaker).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [seriesSermons],
