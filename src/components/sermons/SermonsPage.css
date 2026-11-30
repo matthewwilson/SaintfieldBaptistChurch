@@ -53,12 +53,13 @@
 }
 .filter-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1.2fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
 }
 .filter-grid label {
   display: grid;
   gap: 8px;
+  min-width: 0;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -66,9 +67,13 @@
 .filter-grid input,
 .filter-grid select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   height: 44px;
   padding: 0 10px;
   border: 1px solid #d0cbc5;
+  border-radius: 0;
   background: white;
   color: #333;
   font-size: 0.9rem;
@@ -221,7 +226,7 @@
 }
 @media (max-width: 800px) {
   .filter-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sermon-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -233,6 +238,26 @@
   }
   .sermon-filters {
     padding: 22px;
+  }
+  .filter-heading {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+  }
+  .filter-heading h2 {
+    margin-bottom: 0;
+  }
+  .filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .filter-grid input,
+  .filter-grid select {
+    font-size: 1rem;
+  }
+  .filter-grid input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
   }
   .sermon-grid {
     grid-template-columns: 1fr;
