@@ -70,12 +70,5 @@ jobs:
           server-dir: /
           protocol: ftps
           port: 21
-          # These paths were already removed during the interrupted deployment.
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            assets/index-CNausKXF.css
-            assets/index-qXMfQdJT.js
-            sermons/series/The real reason for the season/
-            sermons/series/The real reason for the season/**
+          # A fresh state avoids stale paths left by interrupted deployments.
+          state-name: .sermon-site-deploy-state.json
