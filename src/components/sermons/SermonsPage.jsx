@@ -1,4 +1,5 @@
-import { Helmet } from 'react-helmet';
+import { pageFor } from '../../seo/pages.js';
+import PageMeta from '../page/PageMeta';
 import './SermonsPage.css';
 
 const SermonsPage = (_props) => {
@@ -12,11 +13,7 @@ const SermonsPage = (_props) => {
 
   return (
     <div className="sermons-page">
-      <Helmet>
-        <title>Sermons - Saintfield Baptist Church</title>
-        <meta name="description" content="Listen to sermons from Saintfield Baptist Church." />
-        <link rel="canonical" href="https://www.saintfieldbaptist.org.uk/sermons" />
-      </Helmet>
+      <PageMeta page={pageFor('/sermons/')} />
       <h1>Sermons</h1>
       <hr />
       <div>

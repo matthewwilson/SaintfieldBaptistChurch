@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { withTrailingSlash } from '../../seo/site.js';
 import './PageSidebar.css';
 
 const PageSidebar = (props) => {
@@ -9,7 +10,7 @@ const PageSidebar = (props) => {
   const getCurrentSection = () => {
     const sections = React.Children.toArray(props.children);
     for (let i = 0; i < sections.length; i++) {
-      if (location.pathname === sections[i].props.url) {
+      if (withTrailingSlash(location.pathname) === withTrailingSlash(sections[i].props.url)) {
         return i;
       }
     }
@@ -28,8 +29,8 @@ const PageSidebar = (props) => {
 
   const notifySectionChange = (section) => {
     const title = getTitle(section);
-    const { bannerImageUrl, bannerMobilePosition, description } = section.props;
-    props.onSectionChange(bannerImageUrl, title.toUpperCase(), bannerMobilePosition, description);
+    const { bannerImageUrl, bannerMobilePosition } = section.props;
+    props.onSectionChange(bannerImageUrl, title.toUpperCase(), bannerMobilePosition);
   };
 
   // Notify parent of initial section on mount
@@ -53,10 +54,10 @@ const PageSidebar = (props) => {
     const sections = React.Children.toArray(props.children);
     const section = sections[index];
     const title = getTitle(section);
-    const { bannerImageUrl, bannerMobilePosition, description } = section.props;
+    const { bannerImageUrl, bannerMobilePosition } = section.props;
 
     navigate(section.props.url);
-    props.onSectionChange(bannerImageUrl, title.toUpperCase(), bannerMobilePosition, description);
+    props.onSectionChange(bannerImageUrl, title.toUpperCase(), bannerMobilePosition);
     setCurrentSection(index);
     setCollapsed(true);
   };

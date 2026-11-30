@@ -1,4 +1,3 @@
-import { Helmet } from 'react-helmet';
 import './PageBanner.css';
 
 const PageBanner = (props) => {
@@ -22,19 +21,6 @@ const PageBanner = (props) => {
 
   return (
     <div className={`page-banner ${className}`} style={style}>
-      <Helmet>
-        <title>{`${props.title || ''} - Saintfield Baptist Church`}</title>
-        {props.description && <meta name="description" content={props.description} />}
-        {props.description && <meta property="og:description" content={props.description} />}
-        <meta property="og:image" content={`https://www.saintfieldbaptist.org.uk${props.imageUrl}`} />
-        <meta itemprop="thumbnailUrl" content={`https://www.saintfieldbaptist.org.uk${props.imageUrl}`} />
-        <link rel="image_src" href={`https://www.saintfieldbaptist.org.uk${props.imageUrl}`} />
-        <meta itemprop="image" content={`https://www.saintfieldbaptist.org.uk${props.imageUrl}`} />
-        <meta name="twitter:image" content={`https://www.saintfieldbaptist.org.uk${props.imageUrl}`} />
-        <meta property="og:title" content={props.title} />
-        <meta name="twitter:title" content={props.title} />
-        <link rel="canonical" href={`https://www.saintfieldbaptist.org.uk${window.location.pathname}`} />
-      </Helmet>
       <div className="row">
         <div className="col align-self-center">
           <h1>{props.title}</h1>

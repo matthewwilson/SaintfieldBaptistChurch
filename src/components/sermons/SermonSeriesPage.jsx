@@ -1,5 +1,6 @@
-import { Helmet } from 'react-helmet';
 import { useParams } from 'react-router-dom';
+import { seriesPage } from '../../seo/sermonSeries.js';
+import PageMeta from '../page/PageMeta';
 import SermonAudioSeries from './SermonAudioSeries';
 
 const SermonSeriesPage = () => {
@@ -7,10 +8,7 @@ const SermonSeriesPage = () => {
   const title = decodeURIComponent(rawTitle);
   return (
     <div className="sermons-page">
-      <Helmet>
-        <title>{title} - Saintfield Baptist Church</title>
-        <meta name="description" content={`Listen to the sermon series "${title}" from Saintfield Baptist Church.`} />
-      </Helmet>
+      <PageMeta page={seriesPage(title)} />
       <h1>{title}</h1>
       <hr />
       <div>

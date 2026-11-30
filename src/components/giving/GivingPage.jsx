@@ -1,16 +1,14 @@
+import { pageFor } from '../../seo/pages.js';
 import Page from '../page/Page';
 import PageBanner from '../page/PageBanner';
+import PageMeta from '../page/PageMeta';
 import './GivingPage.css';
 
 const GivingPage = () => {
   return (
     <Page>
-      <PageBanner
-        imageUrl="/img/giving.jpeg"
-        titleColour="white"
-        title="GIVING"
-        description="Support the work of Saintfield Baptist Church through regular giving or one-off donations."
-      />
+      <PageMeta page={pageFor('/giving/')} />
+      <PageBanner imageUrl="/img/giving.jpeg" titleColour="white" title="GIVING" />
       <div className="ml-3 mr-3 pt-4 pb-4">
         <p>
           <strong>
@@ -38,9 +36,9 @@ const GivingPage = () => {
           Gift Aid Form (Online)
         </a>
         <br />
-        <a href="media/gift-aid.doc">Gift Aid Form (Word Document)</a>
+        <a href="/media/gift-aid.doc">Gift Aid Form (Word Document)</a>
         <br />
-        <a href="media/gift-aid.pdf">Gift Aid Form (PDF)</a>
+        <a href="/media/gift-aid.pdf">Gift Aid Form (PDF)</a>
         <br />
         <br />
         <p>

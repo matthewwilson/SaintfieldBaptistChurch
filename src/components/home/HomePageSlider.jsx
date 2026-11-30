@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Slider from 'react-slick';
+import { seriesPath } from '../../seo/sermonSeries.js';
 import HomePageSlide from './HomePageSlide';
 import '../../../node_modules/slick-carousel/slick/slick.css';
 import '../../../node_modules/slick-carousel/slick/slick-theme.css';
@@ -10,8 +11,8 @@ const slides = [
     type: 'ADVENT SERIES',
     title: 'His Name Shall Be Called',
     subtitle: 'Countdown to Christmas',
-    imageUrl: 'img/slides/his-name-shall-be-called.webp',
-    url: '/sermons/series/His%20Name%20Shall%20Be%20Called',
+    imageUrl: '/img/slides/his-name-shall-be-called.webp',
+    url: seriesPath('His Name Shall Be Called'),
     backgroundPosition: 'center',
     buttonText: 'LISTEN NOW',
     internalLink: true,
@@ -20,8 +21,8 @@ const slides = [
     type: 'BIBLE STUDY',
     title: 'Daniel',
     subtitle: 'Living Today',
-    imageUrl: 'img/slides/daniel-living-today.webp',
-    url: '/sermons/series/Daniel%20-%20Living%20Today',
+    imageUrl: '/img/slides/daniel-living-today.webp',
+    url: seriesPath('Daniel - Living Today'),
     backgroundPosition: 'center',
     buttonText: 'LISTEN AGAIN',
     internalLink: true,
@@ -30,8 +31,8 @@ const slides = [
     type: 'SUNDAY MORNING SERIES',
     title: 'Questions for the Christian',
     subtitle: 'Biblical answers for everyday life',
-    url: '/sermons/series/Questions%20For%20the%20Christian',
-    imageUrl: 'img/slides/questions-christian.webp',
+    url: seriesPath('Questions For the Christian'),
+    imageUrl: '/img/slides/questions-christian.webp',
     internalLink: true,
     buttonText: 'LISTEN AGAIN',
   },
@@ -39,8 +40,8 @@ const slides = [
     type: 'SUNDAY EVENING SERIES',
     title: 'The Gospel in Every Book',
     subtitle: 'Tracing God’s good news through Scripture',
-    imageUrl: 'img/slides/gospel-every-book.webp',
-    url: '/sermons/series/The%20Gospel%20In%20Every%20Book',
+    imageUrl: '/img/slides/gospel-every-book.webp',
+    url: seriesPath('The Gospel In Every Book'),
     backgroundPosition: 'center',
     buttonText: 'LISTEN AGAIN',
     internalLink: true,
@@ -49,8 +50,8 @@ const slides = [
     type: 'CHILDRENS & YOUTH WORK',
     title: "What's On?",
     subtitle: 'Term-time activities for tots, tweens and teens',
-    url: '/about/whats-on',
-    imageUrl: 'img/slides/events.png',
+    url: '/about/whats-on/',
+    imageUrl: '/img/slides/events.png',
     internalLink: true,
     buttonText: 'FIND OUT MORE',
   },
