@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { relatedSermons } from '../src/components/sermons/relatedSermons';
 import { pageFor, pages } from '../src/seo/pages.js';
@@ -49,8 +49,8 @@ async function main() {
   }
   const list = (items: Sermon[]) =>
     `<ul>${items.map((s) => `<li><a href="${esc(sermonPath(s))}">${esc(s.title)}</a>${s.speaker ? ` — ${esc(s.speaker)}` : ''}${s.scripture ? `, ${esc(s.scripture)}` : ''}</li>`).join('')}</ul>`;
-  const shell = (body: string) =>
-    `<header><a href="/">Saintfield Baptist Church</a> | <a href="/sermons/">Sermons</a></header><main>${body}</main>`;
+  const shell = (body: string, id?: string) =>
+    `<header><a href="/">Saintfield Baptist Church</a> | <a href="/sermons/">Sermons</a></header><main${id ? ` data-sermon-id="${esc(id)}"` : ''}>${body}</main>`;
   // All routes share the same metadata renderer; the archive adds crawlable page content.
   for (const metadata of pages) {
     if (metadata.path === '/' || metadata.path === '/sermons/') continue;
@@ -86,26 +86,26 @@ async function main() {
         await readFile(path.join('public/sermon-data/scripture', `${s.id}.json`), 'utf8'),
       ) as ScriptureReading;
       const verseMarkup = (verse: ScriptureVerse) =>
-        `<p><sup>${verse.chapter}:${verse.number}</sup> ${verse.text
+        `<p data-chapter="${verse.chapter}" data-verse="${verse.number}"><sup>${verse.chapter}:${verse.number}</sup> <span data-verse-text>${verse.text
           .split(/(_[^_]+_)/g)
           .map((part) =>
             part.startsWith('_') && part.endsWith('_') ? `<em>${esc(part.slice(1, -1))}</em>` : esc(part),
           )
-          .join('')}</p>`;
+          .join('')}</span></p>`;
       const passages = reading.passages
         .map(
           (passage) =>
-            `<article><h3>${esc(passage.reference)}</h3>${passage.verses.slice(0, 8).map(verseMarkup).join('')}${passage.verses.length > 8 ? `<details><summary>Read all ${passage.verses.length} verses</summary>${passage.verses.slice(8).map(verseMarkup).join('')}</details>` : ''}</article>`,
+            `<article data-scripture-reference="${esc(passage.reference)}"><h3>${esc(passage.reference)}</h3>${passage.verses.slice(0, 8).map(verseMarkup).join('')}${passage.verses.length > 8 ? `<details><summary>Read all ${passage.verses.length} verses</summary>${passage.verses.slice(8).map(verseMarkup).join('')}</details>` : ''}</article>`,
         )
         .join('');
       if (reading.passages.length) {
-        scripture = `<section><h2>Scripture reading</h2><p>King James Version</p>${passages}</section>`;
+        scripture = `<section data-sermon-scripture><h2>Scripture reading</h2><p>King James Version</p>${passages}</section>`;
       }
     }
     let transcript = '';
     if (s.transcript) {
       const text = await readFile(path.join('public/sermon-data/transcripts', `${s.id}.txt`), 'utf8');
-      transcript = `<section><h2>Transcript</h2><p>${s.automatic ? 'This transcript was generated automatically and may contain errors. ' : ''}The transcript may include the wider service.</p><details><summary>Read more</summary><p style="white-space:pre-wrap">${esc(text)}</p></details></section>`;
+      transcript = `<section><h2>Transcript</h2><p>${s.automatic ? 'This transcript was generated automatically and may contain errors. ' : ''}The transcript may include the wider service.</p><details><summary>Read more</summary><p data-transcript-text style="white-space:pre-wrap">${esc(text)}</p></details></section>`;
     }
     const media =
       s.video || s.audio
@@ -121,8 +121,13 @@ async function main() {
       .join(
         ' · ',
       )}</p>${s.series ? `<p>Series: <a href="${esc(seriesPath(s.series))}">${esc(s.series)}</a></p>` : ''}${media}${scripture}${transcript}${recommendations}`;
-    await page(['sermon', s.id, safePathSegment(s.title)], html(sermonPage(s), shell(body)));
+    const filename = `${s.id}-${safePathSegment(s.title)}.html`;
+    await mkdir(path.join(output, 'sermon'), { recursive: true });
+    await writeFile(path.join(output, 'sermon', filename), html(sermonPage(s), shell(body, s.id)));
   }
+  // These source files are embedded in the sermon HTML; they are not deployed separately.
+  await rm(path.join(output, 'sermon-data', 'scripture'), { recursive: true, force: true });
+  await rm(path.join(output, 'sermon-data', 'transcripts'), { recursive: true, force: true });
   const sitemapEntries = [...pages, ...series.map(seriesPage), ...sermons.map(sermonPage)];
   await writeFile(path.join(output, 'sitemap.xml'), buildSitemap(sitemapEntries));
   console.log(`Generated ${sermons.length} sermon pages, ${series.length} series pages and sitemap`);

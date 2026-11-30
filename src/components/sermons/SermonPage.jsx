@@ -6,31 +6,34 @@ import PageMeta from '../page/PageMeta';
 import { formatDate, sermonUrl, useArchive } from './archive';
 import { relatedSermons } from './relatedSermons';
 import ScriptureReading from './ScriptureReading';
+import { loadSermonContent } from './sermonContent';
 import './SermonsPage.css';
 
 const SermonPage = () => {
-  const { sermonId } = useParams();
+  const { sermonId: legacyId, sermonFile } = useParams();
+  const sermonId = legacyId || sermonFile?.match(/^(\d+)-.+\.html$/)?.[1];
   const { sermons, loading, error } = useArchive();
   const sermon = sermons.find((item) => item.id === sermonId);
   const related = sermon ? relatedSermons(sermon, sermons) : [];
-  const [transcript, setTranscript] = useState({ text: '', error: false });
+  const [content, setContent] = useState({ data: null, error: false });
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
-    setTranscript({ text: '', error: false });
+    setContent({ data: null, error: false });
     setExpanded(false);
-    if (!sermon?.transcript) return undefined;
-    const controller = new AbortController();
-    fetch(`/sermon-data/transcripts/${sermon.id}.txt`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('Transcript unavailable');
-        return response.text();
+    if (!sermon) return undefined;
+    let active = true;
+    loadSermonContent(sermon)
+      .then((data) => {
+        if (active) setContent({ data, error: false });
       })
-      .then((text) => setTranscript({ text, error: false }))
-      .catch((err) => {
-        if (err.name !== 'AbortError') setTranscript({ text: '', error: true });
+      .catch(() => {
+        if (active) setContent({ data: null, error: true });
       });
-    return () => controller.abort();
+    return () => {
+      active = false;
+    };
   }, [sermon]);
+  const transcript = content.data?.transcript || '';
   return (
     <div className="sermons-page sermon-detail">
       <Link className="sermon-back" to="/sermons/">
@@ -41,7 +44,7 @@ const SermonPage = () => {
       ) : error || !sermon ? (
         <p className="archive-message">
           This sermon could not be found. Visit our{' '}
-          <a href={`https://www.sermonaudio.com/sermons/${encodeURIComponent(sermonId)}`}>SermonAudio archive</a>.
+          <a href={`https://www.sermonaudio.com/sermons/${encodeURIComponent(sermonId || '')}`}>SermonAudio archive</a>.
         </p>
       ) : (
         <>
@@ -74,7 +77,7 @@ const SermonPage = () => {
               Series: <Link to={seriesPath(sermon.series)}>{sermon.series}</Link>
             </p>
           )}
-          <ScriptureReading key={sermon.id} sermonId={sermon.id} reference={sermon.scripture} />
+          <ScriptureReading key={sermon.id} reading={content.data} />
           <section className="transcript">
             <h2>Transcript</h2>
             {sermon.transcript ? (
@@ -83,21 +86,21 @@ const SermonPage = () => {
                   {sermon.automatic && 'This transcript was generated automatically and may contain errors. '}
                   The transcript may include the wider service.
                 </p>
-                {transcript.error ? (
+                {content.error ? (
                   <p>The transcript is unavailable. You can check the SermonAudio page above.</p>
-                ) : transcript.text ? (
+                ) : transcript ? (
                   <>
-                    {!expanded && transcript.text.length > 400 && (
-                      <div className="transcript-text">{`${transcript.text.slice(0, 400).trimEnd()}…`}</div>
+                    {!expanded && transcript.length > 400 && (
+                      <div className="transcript-text">{`${transcript.slice(0, 400).trimEnd()}…`}</div>
                     )}
                     <div
                       className="transcript-text"
                       id="sermon-transcript"
-                      hidden={!expanded && transcript.text.length > 400}
+                      hidden={!expanded && transcript.length > 400}
                     >
-                      {transcript.text}
+                      {transcript}
                     </div>
-                    {transcript.text.length > 400 && (
+                    {transcript.length > 400 && (
                       <button
                         className="transcript-toggle"
                         type="button"

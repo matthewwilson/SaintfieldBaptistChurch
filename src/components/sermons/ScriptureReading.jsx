@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import './ScriptureReading.css';
 
 function VerseText({ text }) {
@@ -40,24 +40,8 @@ function Passage({ passage }) {
   );
 }
 
-const ScriptureReading = ({ sermonId, reference }) => {
-  const [reading, setReading] = useState(null);
-  useEffect(() => {
-    setReading(null);
-    if (!reference) return undefined;
-    const controller = new AbortController();
-    fetch(`/sermon-data/scripture/${sermonId}.json`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('Scripture unavailable');
-        return response.json();
-      })
-      .then((data) => setReading(data))
-      .catch((error) => {
-        if (error.name !== 'AbortError') setReading(null);
-      });
-    return () => controller.abort();
-  }, [sermonId, reference]);
-  if (!reference || !reading?.passages?.length) return null;
+const ScriptureReading = ({ reading }) => {
+  if (!reading?.passages?.length) return null;
   return (
     <section className="scripture-reading" aria-labelledby="scripture-reading-heading">
       <div className="scripture-reading-header">

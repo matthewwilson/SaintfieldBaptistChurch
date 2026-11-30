@@ -24,6 +24,7 @@ const App = () => (
         <Route path="/live" element={<LivePage />} />
         <Route path="/sermons" element={<SermonsPage />} />
         <Route path="/sermons/series/:title" element={<SermonSeriesPage />} />
+        <Route path="/sermon/:sermonFile" element={<SermonPage />} />
         <Route path="/sermon/:sermonId/:title" element={<SermonPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/giving" element={<GivingPage />} />

@@ -53,6 +53,12 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Update sermon archive'
           git push origin HEAD:master
+      - name: Remove duplicate sermon data from interrupted deployments
+        run: npx tsx scripts/cleanup-sermon-assets.ts
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
       - name: Deploy
         uses: SamKirkland/FTP-Deploy-Action@4.1.0
         with:
