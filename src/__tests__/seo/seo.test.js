@@ -1,6 +1,7 @@
 import { pageFor, pages } from '../../seo/pages.js';
 import { renderPageHtml } from '../../seo/renderPageHtml.js';
 import { seriesPage, seriesPages, seriesPath } from '../../seo/sermonSeries.js';
+import { safePathSegment } from '../../seo/site.js';
 import { buildSitemap } from '../../seo/sitemap.js';
 
 const template = `<!doctype html>
@@ -55,6 +56,10 @@ describe('pages', () => {
 });
 
 describe('sermon series', () => {
+  it('removes unsafe characters and trailing spaces from generated folders', () => {
+    expect(safePathSegment('He Sees, He Hears, He Understands ')).toBe('He Sees- He Hears- He Understands');
+    expect(safePathSegment('A question?')).toBe('A question-');
+  });
   it('links prerendered series with a trailing slash', () => {
     expect(seriesPath('Daniel - Living Today')).toBe('/sermons/series/Daniel%20-%20Living%20Today/');
   });

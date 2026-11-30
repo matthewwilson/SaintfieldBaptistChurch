@@ -43,7 +43,7 @@ describe('sermon archive', () => {
     expect(sermonsInSeries(items)).toEqual(items);
   });
   it('generates safe existing-route links and UK dates', () => {
-    expect(sermonUrl(sermon)).toBe('/sermon/123/Hope%20%26%20faith/');
+    expect(sermonUrl(sermon)).toBe('/sermon/123/Hope%20-%20faith/');
     expect(formatDate(sermon.date)).toBe('4 May 2025');
   });
 });

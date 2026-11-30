@@ -5,7 +5,13 @@ export const DEFAULT_IMAGE = '/img/about_us.jpg';
 export const absoluteUrl = (path) => (/^https?:\/\//i.test(path) ? path : `${SITE_URL}${path}`);
 
 // Keep generated folder names safe for static hosting.
-export const safePathSegment = (name) => name.replace(/[\\/?#]/g, '-');
+export const safePathSegment = (name) =>
+  name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9 ._'-]+/g, '-')
+    .trim()
+    .replace(/[. ]+$/g, '') || 'sermon';
 
 export const withTrailingSlash = (path) => (path.endsWith('/') ? path : `${path}/`);
 
