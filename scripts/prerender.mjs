@@ -21,7 +21,10 @@ const prerender = async () => {
   const routedPages = [...pages.filter((page) => page.path !== '/'), ...seriesPages().filter((page) => page.prerender)];
 
   await Promise.all(routedPages.map((page) => writePage(template, page)));
-  await writeFile(path.join(distDir, 'index.html'), renderPageHtml(template, pageFor('/'), { includeUrl: false }));
+  const fallbackHtml = renderPageHtml(template, pageFor('/'), { includeUrl: false });
+  await writeFile(path.join(distDir, 'index.html'), fallbackHtml);
+  // Without this, the host would serve a directory listing for the folder that holds the series pages.
+  await writeFile(path.join(distDir, 'sermons', 'series', 'index.html'), fallbackHtml);
   await writeFile(path.join(distDir, 'sitemap.xml'), buildSitemap());
 
   console.log(`Prerendered ${routedPages.length} pages and sitemap.xml`);
