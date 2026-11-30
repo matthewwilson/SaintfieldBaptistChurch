@@ -46,7 +46,7 @@ const Header = () => {
       <div className={`${collapsedClass} navbar-collapse sbc-navbar-collapse`} id="navbarSupportedContent">
         <ul className="navbar-nav sbc-navbar-content ms-auto">
           <li className="nav-item">
-            <NavLink to="/about" className={navClass} onClick={navLinkClick}>
+            <NavLink to="/about/" className={navClass} onClick={navLinkClick}>
               About
             </NavLink>
           </li>
@@ -56,17 +56,17 @@ const Header = () => {
             </NavLink>
           </li>
           <li className="nav-item">
-            <NavLink to="/contact" className={navClass} onClick={navLinkClick}>
+            <NavLink to="/contact/" className={navClass} onClick={navLinkClick}>
               Contact
             </NavLink>
           </li>
           <li className="nav-item">
-            <NavLink to="/live" className={navClass} onClick={navLinkClick}>
+            <NavLink to="/live/" className={navClass} onClick={navLinkClick}>
               Watch Live
             </NavLink>
           </li>
           <li className="nav-item">
-            <NavLink to="/giving" className={navClass} onClick={navLinkClick}>
+            <NavLink to="/giving/" className={navClass} onClick={navLinkClick}>
               Giving
             </NavLink>
           </li>

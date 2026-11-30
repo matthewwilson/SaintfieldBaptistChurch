@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { pageFor } from '../../seo/pages.js';
 import Page from '../page/Page';
 import PageBanner from '../page/PageBanner';
+import PageMeta from '../page/PageMeta';
 import PageSection from '../page/PageSection';
 import PageSidebar from '../page/PageSidebar';
 import HistorySection from './HistorySection';
@@ -12,35 +15,29 @@ import WhatWeBelieveSectionMore from './WhatWeBelieveSectionMore';
 import './AboutPage.css';
 
 const AboutPage = () => {
+  const location = useLocation();
+  const page = pageFor(location.pathname) ?? pageFor('/about/');
   const [currentBannerImage, setCurrentBannerImage] = useState();
   const [title, setTitle] = useState();
   const [bannerMobilePosition, setBannerMobilePosition] = useState();
-  const [description, setDescription] = useState();
 
-  const handleSectionChange = (bannerImage, newTitle, newBannerMobilePosition, newDescription) => {
+  const handleSectionChange = (bannerImage, newTitle, newBannerMobilePosition) => {
     setCurrentBannerImage(bannerImage);
     setTitle(newTitle);
     setBannerMobilePosition(newBannerMobilePosition);
-    setDescription(newDescription);
   };
 
   return (
     <Page>
+      <PageMeta page={page} />
       <PageBanner
         title={title}
         imageUrl={currentBannerImage}
         bannerMobilePosition={bannerMobilePosition}
         titleColour="white"
-        description={description}
       />
       <PageSidebar onSectionChange={handleSectionChange}>
-        <PageSection
-          linkTitle="About Us"
-          bannerImageUrl="/img/about_us.jpg"
-          url="/about"
-          bannerMobilePosition="right"
-          description="Learn about Saintfield Baptist Church – a Bible-believing church on the Crossgar Road, Saintfield."
-        >
+        <PageSection linkTitle="About Us" bannerImageUrl="/img/about_us.jpg" url="/about/" bannerMobilePosition="right">
           <WelcomeSection />
         </PageSection>
 
@@ -48,9 +45,8 @@ const AboutPage = () => {
           linkTitle="History"
           bannerTitle="HOW IT ALL BEGAN"
           bannerImageUrl="/img/history.jpg"
-          url="/about/history"
+          url="/about/history/"
           bannerMobilePosition="right"
-          description="The history of Saintfield Baptist Church – how it all began."
         >
           <HistorySection />
           <HistorySectionMore />
@@ -59,9 +55,8 @@ const AboutPage = () => {
         <PageSection
           linkTitle="What We Believe"
           bannerImageUrl="/img/what_we_believe.png"
-          url="/about/what-we-believe"
+          url="/about/what-we-believe/"
           bannerMobilePosition="center"
-          description="Our statement of faith – what Saintfield Baptist Church believes."
         >
           <WhatWeBelieveSection />
           <WhatWeBelieveSectionMore />
@@ -70,9 +65,8 @@ const AboutPage = () => {
         <PageSection
           linkTitle="What's On"
           bannerImageUrl="/img/about_us.jpg"
-          url="/about/whats-on"
+          url="/about/whats-on/"
           bannerMobilePosition="center"
-          description="Weekly meetings and activities at Saintfield Baptist Church."
         >
           <WhatsOnSection />
         </PageSection>

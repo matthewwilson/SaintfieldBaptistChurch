@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
+import { pageFor } from '../../seo/pages.js';
+import { seriesPage } from '../../seo/sermonSeries.js';
+import PageMeta from '../page/PageMeta';
 import { formatDate, matchesFilters, sermonsInSeries, sermonUrl, useArchive } from './archive';
 import './SermonsPage.css';
 
@@ -14,6 +16,7 @@ const SermonsPage = ({ seriesTitle }) => {
   const [video, setVideo] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
   const seriesSermons = useMemo(() => sermonsInSeries(sermons, seriesTitle), [sermons, seriesTitle]);
+  const displaySeries = seriesSermons[0]?.series || seriesTitle;
   const speakers = useMemo(
     () => [...new Set(seriesSermons.map((s) => s.speaker).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [seriesSermons],
@@ -28,43 +31,14 @@ const SermonsPage = ({ seriesTitle }) => {
   };
   return (
     <div className="sermons-page">
-      <Helmet>
-        <title>
-          {seriesTitle ? `${seriesTitle} - Saintfield Baptist Church` : 'Sermons - Saintfield Baptist Church'}
-        </title>
-        <meta
-          name="description"
-          content={
-            seriesTitle
-              ? `Watch and listen to sermons in the ${seriesTitle} series from Saintfield Baptist Church.`
-              : 'Watch and listen to sermons from Saintfield Baptist Church.'
-          }
-        />
-        <meta property="og:title" content={`${seriesTitle || 'Sermons'} - Saintfield Baptist Church`} />
-        <meta
-          property="og:description"
-          content={
-            seriesTitle
-              ? `Explore the ${seriesTitle} sermon series at Saintfield Baptist Church.`
-              : 'Watch and listen to sermons from Saintfield Baptist Church.'
-          }
-        />
-        <meta
-          property="og:url"
-          content={`https://www.saintfieldbaptist.org.uk${seriesTitle ? `/sermons/series/${encodeURIComponent(seriesTitle)}/` : '/sermons/'}`}
-        />
-        <link
-          rel="canonical"
-          href={`https://www.saintfieldbaptist.org.uk${seriesTitle ? `/sermons/series/${encodeURIComponent(seriesTitle)}/` : '/sermons/'}`}
-        />
-      </Helmet>
+      <PageMeta page={seriesTitle ? seriesPage(displaySeries) : pageFor('/sermons/')} />
       <header className="sermons-heading">
         {seriesTitle && (
           <Link className="sermon-back" to="/sermons/">
             ← All sermons
           </Link>
         )}
-        <h1>{seriesTitle || 'Sermons'}</h1>
+        <h1>{displaySeries || 'Sermons'}</h1>
         <p>
           {seriesTitle
             ? 'Explore messages in this series.'

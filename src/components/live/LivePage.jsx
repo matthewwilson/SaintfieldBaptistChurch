@@ -1,4 +1,5 @@
-import { Helmet } from 'react-helmet';
+import { pageFor } from '../../seo/pages.js';
+import PageMeta from '../page/PageMeta';
 import './LivePage.css';
 
 const LivePage = (_props) => {
@@ -41,11 +42,7 @@ const LivePage = (_props) => {
 
   return (
     <div className="live-page">
-      <Helmet>
-        <title>Watch Live - Saintfield Baptist Church</title>
-        <meta name="description" content="Watch the live service from Saintfield Baptist Church." />
-        <link rel="canonical" href="https://www.saintfieldbaptist.org.uk/live" />
-      </Helmet>
+      <PageMeta page={pageFor('/live/')} />
       <h1>Watch Live</h1>
       <hr />
       {contents}

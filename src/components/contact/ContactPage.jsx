@@ -1,17 +1,15 @@
+import { pageFor } from '../../seo/pages.js';
 import Page from '../page/Page';
 import PageBanner from '../page/PageBanner';
+import PageMeta from '../page/PageMeta';
 import './ContactPage.css';
 
 const ContactPage = (_props) => {
   return (
     <Page>
       <div className="contact-page">
-        <PageBanner
-          imageUrl="/img/contact.jpg"
-          titleColour="white"
-          title="CONTACT US"
-          description="Get in touch with Saintfield Baptist Church – 51 Crossgar Road, Saintfield."
-        />
+        <PageMeta page={pageFor('/contact/')} />
+        <PageBanner imageUrl="/img/contact.jpg" titleColour="white" title="CONTACT US" />
         <br />
         <p>
           Saintfield Baptist Church

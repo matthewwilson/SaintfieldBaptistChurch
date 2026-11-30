@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { sermonPath } from '../../seo/sermon.js';
+import { safePathSegment } from '../../seo/site.js';
 
 let archivePromise;
 export function loadArchive() {
@@ -33,7 +35,7 @@ export function useArchive() {
   return state;
 }
 export function sermonUrl(sermon) {
-  return `/sermon/${sermon.id}/${encodeURIComponent(sermon.title.replaceAll('/', '-'))}/`;
+  return sermonPath(sermon);
 }
 export function formatDate(date) {
   if (!date) return 'Date not available';
@@ -62,5 +64,8 @@ export function matchesFilters(sermon, { speaker, scripture, from, to, video }) 
 
 export function sermonsInSeries(sermons, seriesTitle) {
   if (!seriesTitle) return sermons;
-  return sermons.filter((sermon) => sermon.series?.toLowerCase() === seriesTitle.toLowerCase());
+  return sermons.filter(
+    (sermon) =>
+      sermon.series && safePathSegment(sermon.series).toLowerCase() === safePathSegment(seriesTitle).toLowerCase(),
+  );
 }

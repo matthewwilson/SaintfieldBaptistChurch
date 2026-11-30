@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { Link, useParams } from 'react-router-dom';
+import { sermonPage } from '../../seo/sermon.js';
+import { seriesPath } from '../../seo/sermonSeries.js';
+import PageMeta from '../page/PageMeta';
 import { formatDate, sermonUrl, useArchive } from './archive';
 import { relatedSermons } from './relatedSermons';
 import ScriptureReading from './ScriptureReading';
@@ -43,24 +45,7 @@ const SermonPage = () => {
         </p>
       ) : (
         <>
-          <Helmet>
-            <title>{sermon.title} - Saintfield Baptist Church</title>
-            <meta
-              name="description"
-              content={`${sermon.title}${sermon.speaker ? ` by ${sermon.speaker}` : ''}${sermon.scripture ? `, ${sermon.scripture}` : ''}. Watch or listen at Saintfield Baptist Church.`}
-            />
-            <link rel="canonical" href={`https://www.saintfieldbaptist.org.uk${sermonUrl(sermon)}`} />
-            <meta property="og:title" content={`${sermon.title} - Saintfield Baptist Church`} />
-            <meta
-              property="og:description"
-              content={`Watch or listen to ${sermon.title} from Saintfield Baptist Church.`}
-            />
-            <meta property="og:url" content={`https://www.saintfieldbaptist.org.uk${sermonUrl(sermon)}`} />
-            <meta
-              property="og:image"
-              content={sermon.thumbnail || 'https://www.saintfieldbaptist.org.uk/img/about_us.jpg'}
-            />
-          </Helmet>
+          <PageMeta page={sermonPage(sermon)} />
           <header className="sermons-heading">
             <p className="sermons-eyebrow">{formatDate(sermon.date)}</p>
             <h1>{sermon.title}</h1>
@@ -86,7 +71,7 @@ const SermonPage = () => {
           </p>
           {sermon.series && (
             <p className="sermon-series-link">
-              Series: <Link to={`/sermons/series/${encodeURIComponent(sermon.series)}/`}>{sermon.series}</Link>
+              Series: <Link to={seriesPath(sermon.series)}>{sermon.series}</Link>
             </p>
           )}
           <ScriptureReading key={sermon.id} sermonId={sermon.id} reference={sermon.scripture} />
@@ -156,9 +141,7 @@ const SermonPage = () => {
               </div>
               {sermon.series && (
                 <p>
-                  <Link to={`/sermons/series/${encodeURIComponent(sermon.series)}/`}>
-                    View all sermons in this series →
-                  </Link>
+                  <Link to={seriesPath(sermon.series)}>View all sermons in this series →</Link>
                 </p>
               )}
             </section>
