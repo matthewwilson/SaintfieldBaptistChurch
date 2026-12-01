@@ -15,26 +15,30 @@ const ExternalRedirect = ({ to }) => {
   return null;
 };
 
+export const AppContent = () => (
+  <SBC>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/about/*" element={<AboutPage />} />
+      <Route path="/live" element={<LivePage />} />
+      <Route path="/sermons" element={<SermonsPage />} />
+      <Route path="/sermons/series/:title" element={<SermonSeriesPage />} />
+      <Route path="/sermon/:sermonFile" element={<SermonPage />} />
+      <Route path="/sermon/:sermonId/:title" element={<SermonPage />} />
+      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/giving" element={<GivingPage />} />
+      <Route path="/consent" element={<ExternalRedirect to="https://forms.gle/Uu21ADNG8Ddznm7DA" />} />
+      <Route path="/hbc" element={<ExternalRedirect to="https://forms.gle/sLyqc8vLZdAYhsAh8" />} />
+      <Route path="/s4c" element={<ExternalRedirect to="https://forms.gle/LGJWhhwdfzdz8joW8" />} />
+      <Route path="/bc" element={<ExternalRedirect to="https://forms.gle/k7UjoYDYywCTLmSX6" />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  </SBC>
+);
+
 const App = () => (
   <BrowserRouter>
-    <SBC>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/about/*" element={<AboutPage />} />
-        <Route path="/live" element={<LivePage />} />
-        <Route path="/sermons" element={<SermonsPage />} />
-        <Route path="/sermons/series/:title" element={<SermonSeriesPage />} />
-        <Route path="/sermon/:sermonFile" element={<SermonPage />} />
-        <Route path="/sermon/:sermonId/:title" element={<SermonPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/giving" element={<GivingPage />} />
-        <Route path="/consent" element={<ExternalRedirect to="https://forms.gle/Uu21ADNG8Ddznm7DA" />} />
-        <Route path="/hbc" element={<ExternalRedirect to="https://forms.gle/sLyqc8vLZdAYhsAh8" />} />
-        <Route path="/s4c" element={<ExternalRedirect to="https://forms.gle/LGJWhhwdfzdz8joW8" />} />
-        <Route path="/bc" element={<ExternalRedirect to="https://forms.gle/k7UjoYDYywCTLmSX6" />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </SBC>
+    <AppContent />
   </BrowserRouter>
 );
 

@@ -1,5 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { createServer } from 'vite';
 import { relatedSermons } from '../src/components/sermons/relatedSermons';
 import { pageFor, pages } from '../src/seo/pages.js';
 import { renderPageHtml } from '../src/seo/renderPageHtml.js';
@@ -34,11 +35,17 @@ async function main() {
   const sermons = JSON.parse(await readFile('public/sermon-data/index.json', 'utf8')) as Sermon[];
   const template = await readFile(path.join(output, 'index.html'), 'utf8');
   const series = [...new Set(sermons.map((s) => s.series).filter((name): name is string => Boolean(name)))];
+  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+  const { renderGallery } = await server.ssrLoadModule('/src/sermonGalleryPrerender.jsx');
   function html(
     metadata: { path: string; title: string; description: string; image?: string | null },
     content: string,
+    gallery = false,
   ) {
-    return renderPageHtml(template, metadata).replace('<div id="root"></div>', `<div id="root">${content}</div>`);
+    const fallback = gallery
+      ? `<div id="root" data-prerendered-gallery>${renderGallery(metadata.path, sermons)}</div><noscript>${content}</noscript>`
+      : `<div id="root">${content}</div>`;
+    return renderPageHtml(template, metadata).replace('<div id="root"></div>', fallback);
   }
   async function page(segments: string[], text: string) {
     if (segments.some((s) => !s || s === '.' || s === '..' || s.includes('/') || s.includes('\\') || s.includes('\0')))
@@ -69,6 +76,7 @@ async function main() {
       shell(
         `<h1>Sermons</h1><h2>Sermon series</h2><ul>${series.map((name) => `<li><a href="${esc(seriesPath(name))}">${esc(name)}</a></li>`).join('')}</ul><h2>All sermons</h2>${list(sermons)}`,
       ),
+      true,
     ),
   );
   if (new Set(series.map(seriesPath)).size !== series.length) throw new Error('Series paths collide');
@@ -76,9 +84,10 @@ async function main() {
     const items = sermons.filter((s) => s.series === name);
     await page(
       ['sermons', 'series', safePathSegment(name)],
-      html(seriesPage(name), shell(`<h1>${esc(name)}</h1><p>Explore messages in this series.</p>${list(items)}`)),
+      html(seriesPage(name), shell(`<h1>${esc(name)}</h1><p>Explore messages in this series.</p>${list(items)}`), true),
     );
   }
+  await server.close();
   for (const s of sermons) {
     let scripture = '';
     if (s.scripture) {

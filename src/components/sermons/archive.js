@@ -3,6 +3,11 @@ import { sermonPath } from '../../seo/sermon.js';
 import { safePathSegment } from '../../seo/site.js';
 
 let archivePromise;
+let initialArchive;
+export function primeArchive(sermons) {
+  initialArchive = sermons;
+  archivePromise = Promise.resolve(sermons);
+}
 export function loadArchive() {
   if (!archivePromise) {
     archivePromise = fetch('/sermon-data/index.json')
@@ -18,7 +23,11 @@ export function loadArchive() {
   return archivePromise;
 }
 export function useArchive() {
-  const [state, setState] = useState({ sermons: [], loading: true, error: false });
+  const [state, setState] = useState(() => ({
+    sermons: initialArchive || [],
+    loading: !initialArchive,
+    error: false,
+  }));
   useEffect(() => {
     let active = true;
     loadArchive()
