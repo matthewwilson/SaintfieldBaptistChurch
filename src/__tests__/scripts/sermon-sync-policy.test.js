@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { shouldFetchDetails } from '../../../scripts/sermon-sync-policy';
+import { serviceTypeForEvent, shouldFetchDetails } from '../../../scripts/sermon-sync-policy';
+
+describe('service type mapping', () => {
+  it.each([
+    ['Sunday - AM', 'Sunday Morning'],
+    ['Sunday - PM', 'Sunday Evening'],
+    ['Midweek Service', 'Bible Study'],
+    ['Bible Study', 'Bible Study'],
+    ['Prayer Meeting', 'Bible Study'],
+    ['Sunday Service', null],
+    ['Special Meeting', null],
+    [null, null],
+  ])('maps %s to %s', (eventType, expected) => {
+    expect(serviceTypeForEvent(eventType)).toBe(expected);
+  });
+});
 
 const item = {
   sermonID: '123',

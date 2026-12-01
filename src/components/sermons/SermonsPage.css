@@ -15,7 +15,8 @@
   line-height: 1.15;
   margin: 12px 0 18px;
 }
-.sermons-heading > p:last-child {
+.sermons-heading > p:last-child,
+.sermons-heading > .sermon-heading-details {
   font-size: 1.05rem;
   line-height: 1.7;
   color: #626262;
@@ -158,6 +159,10 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-size: 0.65rem;
+}
+.sermons-page .sermon-service-type {
+  color: #ae3b22;
+  font-weight: 700;
 }
 .sermon-card-body .sermon-scripture {
   color: #c64e32;

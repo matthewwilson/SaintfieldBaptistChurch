@@ -119,7 +119,10 @@ const SermonsPage = ({ seriesTitle }) => {
                     <span>{sermon.video ? 'WATCH' : sermon.audio ? 'LISTEN' : 'DETAILS'}</span>
                   </div>
                   <div className="sermon-card-body">
-                    <p className="sermon-card-date">{formatDate(sermon.date)}</p>
+                    <p className="sermon-card-date">
+                      {formatDate(sermon.date)}
+                      {sermon.serviceType && <span className="sermon-service-type"> · {sermon.serviceType}</span>}
+                    </p>
                     <h2>{sermon.title}</h2>
                     <p>{sermon.speaker || 'Speaker not available'}</p>
                     <p className="sermon-scripture">{sermon.scripture || 'Scripture not available'}</p>

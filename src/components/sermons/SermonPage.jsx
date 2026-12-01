@@ -50,12 +50,20 @@ const SermonPage = () => {
         <>
           <PageMeta page={sermonPage(sermon)} />
           <header className="sermons-heading">
-            <p className="sermons-eyebrow">{formatDate(sermon.date)}</p>
+            <p className="sermons-eyebrow">
+              {formatDate(sermon.date)}
+              {sermon.serviceType && <span className="sermon-service-type"> · {sermon.serviceType}</span>}
+            </p>
             <h1>{sermon.title}</h1>
-            <p>
+            <p className="sermon-heading-details">
               {sermon.speaker || 'Speaker not available'} <span aria-hidden="true"> · </span>{' '}
               {sermon.scripture || 'Scripture not available'}
             </p>
+            {sermon.series && (
+              <p className="sermon-series-link">
+                Series: <Link to={seriesPath(sermon.series)}>{sermon.series}</Link>
+              </p>
+            )}
           </header>
           {sermon.video || sermon.audio ? (
             <div className={sermon.video ? 'sermon-player video-player' : 'sermon-player audio-player'}>
@@ -72,11 +80,6 @@ const SermonPage = () => {
           <p className="sermon-external">
             <a href={`https://www.sermonaudio.com/sermons/${sermon.id}`}>View on SermonAudio</a>
           </p>
-          {sermon.series && (
-            <p className="sermon-series-link">
-              Series: <Link to={seriesPath(sermon.series)}>{sermon.series}</Link>
-            </p>
-          )}
           <ScriptureReading key={sermon.id} reading={content.data} />
           <section className="transcript">
             <h2>Transcript</h2>
@@ -134,7 +137,10 @@ const SermonPage = () => {
                       <span>{item.video ? 'WATCH' : item.audio ? 'LISTEN' : 'DETAILS'}</span>
                     </div>
                     <div className="sermon-card-body">
-                      <p className="sermon-card-date">{formatDate(item.date)}</p>
+                      <p className="sermon-card-date">
+                        {formatDate(item.date)}
+                        {item.serviceType && <span className="sermon-service-type"> · {item.serviceType}</span>}
+                      </p>
                       <h3>{item.title}</h3>
                       <p>{item.speaker || 'Speaker not available'}</p>
                       <p className="sermon-scripture">{item.scripture || 'Scripture not available'}</p>

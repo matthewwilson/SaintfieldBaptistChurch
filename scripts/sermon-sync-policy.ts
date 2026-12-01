@@ -8,6 +8,23 @@ export type CatalogueSermon = {
   speaker: { displayName: string } | null;
 };
 
+export type ServiceType = 'Sunday Morning' | 'Sunday Evening' | 'Bible Study';
+
+export function serviceTypeForEvent(eventType: string | null | undefined): ServiceType | null {
+  switch (eventType) {
+    case 'Sunday - AM':
+      return 'Sunday Morning';
+    case 'Sunday - PM':
+      return 'Sunday Evening';
+    case 'Midweek Service':
+    case 'Bible Study':
+    case 'Prayer Meeting':
+      return 'Bible Study';
+    default:
+      return null;
+  }
+}
+
 export type CachedSermon = {
   title: string;
   date: string | null;

@@ -17,6 +17,7 @@ type Sermon = {
   scripture: string | null;
   date: string | null;
   series: string | null;
+  serviceType: string | null;
   thumbnail: string | null;
   transcript: boolean;
   automatic: boolean;
@@ -55,7 +56,7 @@ async function main() {
     await writeFile(path.join(dir, 'index.html'), text);
   }
   const list = (items: Sermon[]) =>
-    `<ul>${items.map((s) => `<li><a href="${esc(sermonPath(s))}">${esc(s.title)}</a>${s.speaker ? ` — ${esc(s.speaker)}` : ''}${s.scripture ? `, ${esc(s.scripture)}` : ''}</li>`).join('')}</ul>`;
+    `<ul>${items.map((s) => `<li><a href="${esc(sermonPath(s))}">${esc(s.title)}</a>${s.speaker ? ` — ${esc(s.speaker)}` : ''}${s.scripture ? `, ${esc(s.scripture)}` : ''}${s.serviceType ? ` · ${esc(s.serviceType)}` : ''}</li>`).join('')}</ul>`;
   const shell = (body: string, id?: string) =>
     `<header><a href="/">Saintfield Baptist Church</a> | <a href="/sermons/">Sermons</a></header><main${id ? ` data-sermon-id="${esc(id)}"` : ''}>${body}</main>`;
   // All routes share the same metadata renderer; the archive adds crawlable page content.
@@ -124,7 +125,7 @@ async function main() {
     const recommendations = related.length
       ? `<section><h2>${s.series ? 'Other sermons in the series' : 'Related sermons'}</h2>${list(related)}</section>`
       : '';
-    const body = `<h1>${esc(s.title)}</h1><p>${[s.speaker, s.scripture, s.date]
+    const body = `<h1>${esc(s.title)}</h1><p>${[s.speaker, s.scripture, s.date, s.serviceType]
       .filter(Boolean)
       .map((v) => esc(v as string))
       .join(
