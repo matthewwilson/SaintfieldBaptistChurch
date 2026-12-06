@@ -37,14 +37,14 @@ describe('sermon archive', () => {
     expect(matchesFilters(multiBook, { ...filters, book: 'Psalms', chapter: 23 })).toBe(true);
     expect(matchesFilters(sermon, { ...filters, book: 'John', chapter: 16 })).toBe(false);
   });
-  it('lists only represented chapters in numeric order and merges Psalm spellings', () => {
+  it('lists books in biblical order and merges Psalm spellings with chapters in numeric order', () => {
     const books = scriptureOptions([
       { scripture: 'Psalms 119:1–8; Romans; John 3:16–18' },
       { scripture: 'Psalm 2–4; John 3:17' },
     ]);
     expect([...books]).toEqual([
-      ['John', [3]],
       ['Psalms', [2, 3, 4, 119]],
+      ['John', [3]],
       ['Romans', []],
     ]);
   });
