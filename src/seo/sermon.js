@@ -5,5 +5,5 @@ export const sermonPage = (sermon) => ({
   path: sermonPath(sermon),
   title: sermon.title,
   description: `${sermon.title}${sermon.speaker ? ` by ${sermon.speaker}` : ''}${sermon.scripture ? `, ${sermon.scripture}` : ''}. Watch or listen at Saintfield Baptist Church.`,
-  image: sermon.thumbnail || undefined,
+  image: sermon.video && sermon.thumbnail ? sermon.thumbnail : undefined,
 });

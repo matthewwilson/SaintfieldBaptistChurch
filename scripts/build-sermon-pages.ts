@@ -131,9 +131,15 @@ async function main() {
       .join(
         ' · ',
       )}</p>${s.series ? `<p>Series: <a href="${esc(seriesPath(s.series))}">${esc(s.series)}</a></p>` : ''}${media}${scripture}${transcript}${recommendations}`;
-    const filename = `${s.id}-${safePathSegment(s.title)}.html`;
+    const slug = safePathSegment(s.title);
+    const metadata = sermonPage(s);
     await mkdir(path.join(output, 'sermon'), { recursive: true });
-    await writeFile(path.join(output, 'sermon', filename), html(sermonPage(s), shell(body, s.id)));
+    await writeFile(path.join(output, 'sermon', `${s.id}-${slug}.html`), html(metadata, shell(body, s.id)));
+    // Older shared links need a static head for crawlers. Keep the canonical URL on the full sermon page.
+    await page(
+      ['sermon', s.id, slug],
+      html(metadata, shell(`<h1>${esc(s.title)}</h1><p><a href="${esc(metadata.path)}">View sermon</a></p>`)),
+    );
   }
   // These source files are embedded in the sermon HTML; they are not deployed separately.
   await rm(path.join(output, 'sermon-data', 'scripture'), { recursive: true, force: true });

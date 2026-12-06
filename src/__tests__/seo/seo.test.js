@@ -1,5 +1,6 @@
 import { pageFor, pages } from '../../seo/pages.js';
 import { renderPageHtml } from '../../seo/renderPageHtml.js';
+import { sermonPage } from '../../seo/sermon.js';
 import { seriesPage, seriesPages, seriesPath } from '../../seo/sermonSeries.js';
 import { safePathSegment } from '../../seo/site.js';
 import { buildSitemap } from '../../seo/sitemap.js';
@@ -40,6 +41,26 @@ describe('renderPageHtml', () => {
 
     expect(html).not.toContain('rel="canonical"');
     expect(html).not.toContain('og:url');
+  });
+});
+
+describe('sermon previews', () => {
+  const thumbnail = 'https://media.sermonaudio.com/thumbnails/123.jpg?ts=1';
+  const sermon = { id: '123', title: 'A sermon', thumbnail };
+
+  it('serves the video thumbnail in both share tags', () => {
+    const html = renderPageHtml(template, sermonPage({ ...sermon, video: true }));
+    expect(html).toContain(`property="og:image" content="${thumbnail}"`);
+    expect(html).toContain(`name="twitter:image" content="${thumbnail}"`);
+    expect(html.match(/property="og:image"/g)).toHaveLength(1);
+  });
+
+  it.each([
+    { ...sermon, video: false },
+    { ...sermon, thumbnail: null, video: true },
+  ])('uses the church image when a video thumbnail is unavailable', (entry) => {
+    const html = renderPageHtml(template, sermonPage(entry));
+    expect(html).toContain('property="og:image" content="https://www.saintfieldbaptist.org.uk/img/about_us.jpg"');
   });
 });
 
