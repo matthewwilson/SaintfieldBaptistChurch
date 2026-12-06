@@ -19,6 +19,7 @@
     "@vitejs/plugin-react": "^5.2.0",
     "basic-ftp": "^6.2.6",
     "jsdom": "^26.1.0",
+    "pagefind": "1.6.0",
     "ssh2-sftp-client": "^12.0.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
@@ -37,8 +38,9 @@
     "sync:sermons": "tsx scripts/sync-sermons.ts",
     "typecheck": "tsc --noEmit",
     "generate:scripture": "tsx scripts/generate-scripture-data.ts",
-    "prebuild": "npm run generate:scripture",
-    "prestart": "npm run generate:scripture"
+    "prebuild": "npm run generate:scripture && npm run generate:transcript-search",
+    "prestart": "npm run prebuild",
+    "generate:transcript-search": "tsx scripts/generate-transcript-search.ts"
   },
   "browserslist": [
     ">0.2%",

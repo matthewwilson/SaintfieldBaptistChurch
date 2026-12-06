@@ -57,7 +57,8 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
-.filter-grid label {
+.filter-grid label,
+.transcript-filter {
   display: grid;
   gap: 8px;
   min-width: 0;
@@ -65,6 +66,14 @@
   font-weight: 700;
   letter-spacing: 0.05em;
 }
+.transcript-filter {
+  margin-top: 20px;
+}
+.transcript-filter span {
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.transcript-filter input,
 .filter-grid input,
 .filter-grid select {
   width: 100%;
@@ -78,16 +87,6 @@
   background: white;
   color: #333;
   font-size: 0.9rem;
-}
-.video-filter {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  margin-top: 20px;
-  font-size: 0.83rem;
-}
-.video-filter input {
-  accent-color: #e75a39;
 }
 .result-count {
   color: #76716d;
@@ -166,6 +165,13 @@
 }
 .sermon-card-body .sermon-scripture {
   color: #c64e32;
+}
+.sermon-card-body .transcript-excerpt {
+  margin-top: 12px;
+  line-height: 1.5;
+}
+.transcript-excerpt mark {
+  padding: 0;
 }
 .sermon-button {
   display: block;
@@ -256,6 +262,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
+  .transcript-filter input,
   .filter-grid input,
   .filter-grid select {
     font-size: 1rem;

@@ -5,17 +5,18 @@ import { seriesPage } from '../../seo/sermonSeries.js';
 import PageMeta from '../page/PageMeta';
 import { formatDate, matchesFilters, sermonsInSeries, sermonUrl, useArchive } from './archive';
 import { scriptureOptions } from './scriptureFilters';
+import { useTranscriptSearch } from './useTranscriptSearch';
 import './SermonsPage.css';
 
 const PAGE_SIZE = 24;
 const SermonsPage = ({ seriesTitle }) => {
   const { sermons, loading, error } = useArchive();
+  const [transcriptQuery, setTranscriptQuery] = useState('');
   const [speaker, setSpeaker] = useState('');
   const [book, setBook] = useState('');
   const [chapter, setChapter] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const [video, setVideo] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
   const seriesSermons = useMemo(() => sermonsInSeries(sermons, seriesTitle), [sermons, seriesTitle]);
   const displaySeries = seriesTitle ? seriesSermons[0]?.series || seriesTitle : null;
@@ -27,13 +28,25 @@ const SermonsPage = ({ seriesTitle }) => {
   const chapters = books.get(book) ?? [];
   const filtered = useMemo(
     () =>
-      seriesSermons.filter((sermon) =>
-        matchesFilters(sermon, { speaker, book, chapter: Number(chapter), from, to, video }),
-      ),
-    [seriesSermons, speaker, book, chapter, from, to, video],
+      seriesSermons.filter((sermon) => matchesFilters(sermon, { speaker, book, chapter: Number(chapter), from, to })),
+    [seriesSermons, speaker, book, chapter, from, to],
   );
+  const query = transcriptQuery.trim();
+  const eligibleIds = useMemo(
+    () => (filtered.length === sermons.length ? null : filtered.map((sermon) => sermon.id)),
+    [filtered, sermons.length],
+  );
+  const transcriptSearch = useTranscriptSearch(loading || error ? '' : query, eligibleIds, visible);
+  const sermonsById = useMemo(() => new Map(filtered.map((sermon) => [sermon.id, sermon])), [filtered]);
+  const results = query
+    ? transcriptSearch.matches.flatMap(({ meta, excerpt }) => {
+        const sermon = sermonsById.get(meta.sermonId);
+        return sermon ? [{ sermon, excerpt }] : [];
+      })
+    : filtered.slice(0, visible).map((sermon) => ({ sermon }));
+  const count = query ? transcriptSearch.count : filtered.length;
   const update = (setter) => (event) => {
-    setter(event.target.type === 'checkbox' ? event.target.checked : event.target.value);
+    setter(event.target.value);
     setVisible(PAGE_SIZE);
   };
   return (
@@ -59,12 +72,12 @@ const SermonsPage = ({ seriesTitle }) => {
             type="button"
             className="clear-filters"
             onClick={() => {
+              setTranscriptQuery('');
               setSpeaker('');
               setBook('');
               setChapter('');
               setFrom('');
               setTo('');
-              setVideo(false);
               setVisible(PAGE_SIZE);
             }}
           >
@@ -114,8 +127,16 @@ const SermonsPage = ({ seriesTitle }) => {
             <input type="date" value={to} onChange={update(setTo)} />
           </label>
         </div>
-        <label className="video-filter">
-          <input type="checkbox" checked={video} onChange={update(setVideo)} /> Video recordings only
+        <label className="transcript-filter">
+          Search transcripts
+          <input
+            type="search"
+            placeholder="Enter a word or phrase"
+            aria-describedby="transcript-search-help"
+            value={transcriptQuery}
+            onChange={update(setTranscriptQuery)}
+          />
+          <span id="transcript-search-help">Use quotation marks to search for an exact phrase.</span>
         </label>
       </section>
       {loading ? (
@@ -125,19 +146,25 @@ const SermonsPage = ({ seriesTitle }) => {
           The sermon archive is unavailable. Please visit{' '}
           <a href="https://www.sermonaudio.com/broadcasters/saintfieldbaptist/sermons">SermonAudio</a>.
         </p>
+      ) : transcriptSearch.error ? (
+        <p className="archive-message" role="alert">
+          Transcript search is unavailable. Clear the search to browse sermons.
+        </p>
+      ) : transcriptSearch.loading ? (
+        <output className="archive-message">Searching transcripts…</output>
       ) : (
         <section aria-label="Sermon results">
           <p className="result-count" aria-live="polite">
-            {filtered.length} {filtered.length === 1 ? 'sermon' : 'sermons'}
+            {count} {count === 1 ? 'sermon' : 'sermons'}
           </p>
-          {filtered.length === 0 ? (
+          {results.length === 0 ? (
             <p className="archive-message">
-              No sermons found. Try changing your filters or visit our{' '}
+              {query ? 'No matching transcripts.' : 'No sermons found.'} Try changing your filters or visit our{' '}
               <a href="https://www.sermonaudio.com/broadcasters/saintfieldbaptist/sermons">SermonAudio archive</a>.
             </p>
           ) : (
             <div className="sermon-grid">
-              {filtered.slice(0, visible).map((sermon) => (
+              {results.map(({ sermon, excerpt }) => (
                 <Link className="sermon-card" key={sermon.id} to={sermonUrl(sermon)}>
                   <div className="sermon-card-image">
                     {sermon.video && sermon.thumbnail && <img src={sermon.thumbnail} alt="" loading="lazy" />}
@@ -154,14 +181,23 @@ const SermonsPage = ({ seriesTitle }) => {
                     <h2>{sermon.title}</h2>
                     <p>{sermon.speaker || 'Speaker not available'}</p>
                     <p className="sermon-scripture">{sermon.scripture || 'Scripture not available'}</p>
+                    {excerpt && (
+                      // biome-ignore lint/security/noDangerouslySetInnerHtml: Pagefind escapes excerpt text before adding highlight marks.
+                      <p className="transcript-excerpt" dangerouslySetInnerHTML={{ __html: excerpt }} />
+                    )}
                   </div>
                 </Link>
               ))}
             </div>
           )}
-          {visible < filtered.length && (
-            <button type="button" className="sermon-button" onClick={() => setVisible((n) => n + PAGE_SIZE)}>
-              Show more sermons
+          {(visible < count || transcriptSearch.loadingMore) && (
+            <button
+              type="button"
+              className="sermon-button"
+              onClick={() => setVisible((n) => n + PAGE_SIZE)}
+              disabled={transcriptSearch.loadingMore}
+            >
+              {transcriptSearch.loadingMore ? 'Loading more sermons…' : 'Show more sermons'}
             </button>
           )}
         </section>

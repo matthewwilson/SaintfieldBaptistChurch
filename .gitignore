@@ -24,3 +24,6 @@ yarn-error.log*
 
 # Scripture data is generated from the local BibleKit resource
 /public/sermon-data/scripture/
+
+# Pagefind index is generated from the local transcript archive
+/public/pagefind/
