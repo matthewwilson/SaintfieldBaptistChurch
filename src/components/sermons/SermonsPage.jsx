@@ -4,13 +4,15 @@ import { pageFor } from '../../seo/pages.js';
 import { seriesPage } from '../../seo/sermonSeries.js';
 import PageMeta from '../page/PageMeta';
 import { formatDate, matchesFilters, sermonsInSeries, sermonUrl, useArchive } from './archive';
+import { scriptureOptions } from './scriptureFilters';
 import './SermonsPage.css';
 
 const PAGE_SIZE = 24;
 const SermonsPage = ({ seriesTitle }) => {
   const { sermons, loading, error } = useArchive();
   const [speaker, setSpeaker] = useState('');
-  const [scripture, setScripture] = useState('');
+  const [book, setBook] = useState('');
+  const [chapter, setChapter] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [video, setVideo] = useState(false);
@@ -21,9 +23,14 @@ const SermonsPage = ({ seriesTitle }) => {
     () => [...new Set(seriesSermons.map((s) => s.speaker).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [seriesSermons],
   );
+  const books = useMemo(() => scriptureOptions(seriesSermons), [seriesSermons]);
+  const chapters = books.get(book) ?? [];
   const filtered = useMemo(
-    () => seriesSermons.filter((sermon) => matchesFilters(sermon, { speaker, scripture, from, to, video })),
-    [seriesSermons, speaker, scripture, from, to, video],
+    () =>
+      seriesSermons.filter((sermon) =>
+        matchesFilters(sermon, { speaker, book, chapter: Number(chapter), from, to, video }),
+      ),
+    [seriesSermons, speaker, book, chapter, from, to, video],
   );
   const update = (setter) => (event) => {
     setter(event.target.type === 'checkbox' ? event.target.checked : event.target.value);
@@ -53,7 +60,8 @@ const SermonsPage = ({ seriesTitle }) => {
             className="clear-filters"
             onClick={() => {
               setSpeaker('');
-              setScripture('');
+              setBook('');
+              setChapter('');
               setFrom('');
               setTo('');
               setVideo(false);
@@ -74,8 +82,28 @@ const SermonsPage = ({ seriesTitle }) => {
             </select>
           </label>
           <label>
-            Scripture
-            <input type="search" placeholder="e.g. John 3" value={scripture} onChange={update(setScripture)} />
+            Bible book
+            <select
+              value={book}
+              onChange={update((value) => {
+                setBook(value);
+                setChapter('');
+              })}
+            >
+              <option value="">All books</option>
+              {[...books.keys()].map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Chapter
+            <select value={chapter} onChange={update(setChapter)} disabled={!chapters.length}>
+              <option value="">All chapters</option>
+              {chapters.map((number) => (
+                <option key={number}>{number}</option>
+              ))}
+            </select>
           </label>
           <label>
             From

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { sermonPath } from '../../seo/sermon.js';
 import { safePathSegment } from '../../seo/site.js';
+import { scripturePassages } from './scriptureFilters';
 
 let archivePromise;
 let initialArchive;
@@ -56,12 +57,12 @@ export function formatDate(date) {
   });
 }
 
-export function matchesFilters(sermon, { speaker, scripture, from, to, video }) {
-  const query = scripture.trim().toLowerCase();
-  const reference = (sermon.scripture || '').toLowerCase();
-  const index = query ? reference.indexOf(query) : -1;
-  const following = index < 0 ? '' : reference[index + query.length] || '';
-  const scriptureMatches = !query || (index >= 0 && !(/\d$/.test(query) && /\d/.test(following)));
+export function matchesFilters(sermon, { speaker, book, chapter, from, to, video }) {
+  const scriptureMatches =
+    !book ||
+    scripturePassages(sermon.scripture).some(
+      (passage) => passage.book === book && (!chapter || (chapter >= passage.start && chapter <= passage.end)),
+    );
   return (
     (!speaker || sermon.speaker === speaker) &&
     scriptureMatches &&
