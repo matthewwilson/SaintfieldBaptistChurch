@@ -38,7 +38,8 @@ export const pages = [
   {
     path: '/live/',
     title: 'Watch Live',
-    description: 'Watch Sunday services from Saintfield Baptist Church live online at 11.30am and 6.30pm.',
+    description:
+      'Watch Saintfield Baptist Church Sunday services live at 11.30am and 6.30pm, or catch up with recent webcast replays.',
     image: DEFAULT_IMAGE,
   },
   {

@@ -1,5 +1,6 @@
 import { pageFor } from '../../seo/pages.js';
 import PageMeta from '../page/PageMeta';
+import WebcastReplays from './WebcastReplays';
 import './LivePage.css';
 
 const LivePage = (_props) => {
@@ -46,6 +47,7 @@ const LivePage = (_props) => {
       <h1>Watch Live</h1>
       <hr />
       {contents}
+      <WebcastReplays />
     </div>
   );
 };

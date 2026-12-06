@@ -1,0 +1,56 @@
+[
+  {
+    "id": 982176,
+    "date": "2026-12-06T18:20:56.000Z",
+    "expiresAt": 1797790856000,
+    "title": "Sunday Evening Service",
+    "speaker": "Mr. Philip Boles",
+    "thumbnail": "https://webcast-cloud.sermonaudio.net/webcasts/saintfieldbaptist/982176/saintfieldbaptist.jpg",
+    "audioOnly": false
+  },
+  {
+    "id": 980912,
+    "date": "2026-12-06T11:11:48.000Z",
+    "expiresAt": 1797765108000,
+    "title": "Sunday Morning Service",
+    "speaker": "Mr. Philip Boles",
+    "thumbnail": "https://webcast-cloud.sermonaudio.net/webcasts/saintfieldbaptist/980912/saintfieldbaptist.jpg",
+    "audioOnly": false
+  },
+  {
+    "id": 980341,
+    "date": "2026-12-02T19:56:10.000Z",
+    "expiresAt": 1797450970000,
+    "title": "Wednesday Prayer Meeting",
+    "speaker": "Mr. Philip Boles",
+    "thumbnail": "https://webcast-cloud.sermonaudio.net/webcasts/saintfieldbaptist/980341/saintfieldbaptist.jpg",
+    "audioOnly": false
+  },
+  {
+    "id": 979587,
+    "date": "2026-11-29T18:14:24.000Z",
+    "expiresAt": 1797185664000,
+    "title": "Sunday Gospel Service",
+    "speaker": "Mr. Philip Boles",
+    "thumbnail": "https://webcast-cloud.sermonaudio.net/webcasts/saintfieldbaptist/979587/saintfieldbaptist.jpg",
+    "audioOnly": false
+  },
+  {
+    "id": 978352,
+    "date": "2026-11-29T11:13:23.000Z",
+    "expiresAt": 1797160403000,
+    "title": "Sunday Morning Service",
+    "speaker": "Mr. Philip Boles",
+    "thumbnail": "https://webcast-cloud.sermonaudio.net/webcasts/saintfieldbaptist/978352/saintfieldbaptist.jpg",
+    "audioOnly": false
+  },
+  {
+    "id": 977983,
+    "date": "2026-11-25T20:05:27.000Z",
+    "expiresAt": 1796846727000,
+    "title": "Sunday Morning Service, Open Doors",
+    "speaker": null,
+    "thumbnail": "https://webcast-cloud.sermonaudio.net/webcasts/saintfieldbaptist/977983/saintfieldbaptist.jpg",
+    "audioOnly": false
+  }
+]

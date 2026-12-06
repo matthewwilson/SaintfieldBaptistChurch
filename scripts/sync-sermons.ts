@@ -2,6 +2,7 @@ import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { type ServiceType, serviceTypeForEvent, shouldFetchDetails } from './sermon-sync-policy';
+import { publicWebcastReplays, webcastEndpoint } from './webcast-replays';
 
 type Sermon = {
   sermonID: string;
@@ -66,6 +67,7 @@ async function api<T>(endpoint: string): Promise<T> {
   return (await (await request(`https://api.sermonaudio.com/v2/node/${endpoint}`)).json()) as T;
 }
 async function main() {
+  const replays = publicWebcastReplays(await api<Parameters<typeof publicWebcastReplays>[0]>(webcastEndpoint()));
   let previous: Entry[] = [];
   try {
     previous = JSON.parse(await readFile(path.join(target, 'index.json'), 'utf8')) as Entry[];
@@ -187,6 +189,7 @@ async function main() {
     for (const name of await readdir(path.join(stage, 'transcripts')))
       await copyFile(path.join(stage, 'transcripts', name), path.join(target, 'transcripts', name));
     await copyFile(path.join(stage, 'index.json'), path.join(target, 'index.json'));
+    await writeFile(path.join(target, 'webcasts.json'), `${JSON.stringify(replays, null, 2)}\n`);
     const valid = new Set(entries.filter((entry) => entry.transcript).map((entry) => `${entry.id}.txt`));
     for (const name of await readdir(path.join(target, 'transcripts')))
       if (!valid.has(name)) await rm(path.join(target, 'transcripts', name));
