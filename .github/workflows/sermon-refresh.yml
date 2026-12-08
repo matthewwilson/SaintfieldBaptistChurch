@@ -18,9 +18,16 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
+      - name: Create sermon archive app token
+        id: sermon-app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.SERMON_APP_ID }}
+          private-key: ${{ secrets.SERMON_APP_PRIVATE_KEY }}
       - uses: actions/checkout@v4
         with:
           ref: master
+          token: ${{ steps.sermon-app.outputs.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22.12.0'
