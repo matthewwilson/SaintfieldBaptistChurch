@@ -26,8 +26,6 @@ jobs:
           node-version: '22.12.0'
           cache: npm
       - run: npm ci
-      - name: Load saved sermon archive
-        run: bash scripts/load-sermon-archive.sh
       - name: Refresh archive
         run: |
           if [ "$FULL_REBUILD" = "true" ]; then
@@ -38,9 +36,23 @@ jobs:
         env:
           SERMONAUDIO_API_KEY: ${{ secrets.SERMONAUDIO_API_KEY }}
           FULL_REBUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.full_rebuild || false }}
+      - name: Check for updates
+        id: changes
+        run: |
+          git add public/sermon-data
+          if git diff --cached --quiet; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
       - run: npm run lint && npm run typecheck && npm test && npm run build
-      - name: Save sermon archive
-        run: bash scripts/save-sermon-archive.sh
+      - name: Commit archive
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update sermon archive'
+          git push origin HEAD:master
       - name: Remove duplicate sermon data from interrupted deployments
         run: npx tsx scripts/cleanup-sermon-assets.ts
         env:
