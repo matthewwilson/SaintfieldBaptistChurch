@@ -1,5 +1,14 @@
 [
   {
+    "id": 982907,
+    "date": "2026-12-09T19:54:31.000Z",
+    "expiresAt": 1798055671000,
+    "title": "Wednesday Bible Study 9th December",
+    "speaker": "Mr. Philip Boles",
+    "thumbnail": "https://webcast-cloud.sermonaudio.net/webcasts/saintfieldbaptist/982907/saintfieldbaptist.jpg",
+    "audioOnly": false
+  },
+  {
     "id": 982176,
     "date": "2026-12-06T18:20:56.000Z",
     "expiresAt": 1797790856000,
@@ -42,15 +51,6 @@
     "title": "Sunday Morning Service",
     "speaker": "Mr. Philip Boles",
     "thumbnail": "https://webcast-cloud.sermonaudio.net/webcasts/saintfieldbaptist/978352/saintfieldbaptist.jpg",
-    "audioOnly": false
-  },
-  {
-    "id": 977983,
-    "date": "2026-11-25T20:05:27.000Z",
-    "expiresAt": 1796846727000,
-    "title": "Sunday Morning Service, Open Doors",
-    "speaker": null,
-    "thumbnail": "https://webcast-cloud.sermonaudio.net/webcasts/saintfieldbaptist/977983/saintfieldbaptist.jpg",
     "audioOnly": false
   }
 ]
