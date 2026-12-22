@@ -6,7 +6,18 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!**/dist", "!!**/.claude", "!!public/sermon-data"],
+    "includes": [
+      "**",
+      "!!**/dist",
+      "!!**/.git",
+      "!!**/.claude",
+      "!!public/sermon-data",
+      "!!public/daniel",
+      "!!daniel-site",
+      "!!daniel-site-immersive",
+      "!!generated_images",
+      "!!microsites/daniel/public/assets/kjv.json"
+    ],
     "ignoreUnknown": true
   },
   "formatter": {

@@ -44,3 +44,13 @@ Scheduled incremental refreshes check the lightweight catalogue for new and remo
 The production build also generates HTML for each sermon and series, plus `dist/sitemap.xml` from the archive. Sermon pages are generated as individual HTML files; series use directory index files. The host must serve `index.html` for directories and retain the SPA fallback for older links. The generated HTML includes transcripts in an expandable section and page-specific search and sharing metadata. The generated sitemap replaces the development copy in `public` in the deployed build.
 
 The KJV text comes from the local QuietTime BibleKit resource in `data/bible/kjv.json`. Scripture references are resolved before `npm start` and `npm run build`; the production build embeds the passages and transcripts in each sermon’s HTML. The interactive page reads that static HTML, and no Bible or transcript service is required at runtime. Generated Scripture and transcript source files are excluded from the deployed build. Unrecognised, incomplete or invalid references are omitted rather than guessed.
+
+## Daniel Bible study microsite
+
+The React microsite source lives in `microsites/daniel/` and shares the root React, React DOM, React Router, Vite and tooling versions. It builds to `public/daniel/`; the main site build then copies it to `dist/daniel/`. The public URL is [saintfieldbaptist.org.uk/daniel/](https://www.saintfieldbaptist.org.uk/daniel/). Study navigation retains its existing hash URLs, so study links do not depend on a host rewrite rule.
+
+Run `npm run build:daniel` to build the microsite by itself. `npm start` and `npm run build` generate the compact KJV data from `data/bible/kjv.json` and build Daniel automatically. Vite emits hashed JS and CSS under `public/daniel/release/`; source assets and the standalone PDF live under `microsites/daniel/public/assets/`. `public/daniel/` is generated and should not be committed.
+
+`npm run validate:daniel` checks the generated microsite, its hashed entry points, study data, assets, canonical URL and sitemap inclusion. The root `npm run typecheck` includes the Daniel React TSX entry. Biome lint includes the microsite source.
+
+Both production workflows compare the complete `dist/daniel/` output, including generated KJV data, with the microsite's last successful FTPS deployment state. They skip the Daniel upload step if the files are identical. The church website deployment excludes `daniel/`, and Daniel has its own state file under that directory. Missing deployment state triggers an upload, so a first publication or failed deployment can recover on the next scheduled run.

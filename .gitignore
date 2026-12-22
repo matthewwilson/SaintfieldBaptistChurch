@@ -27,3 +27,11 @@ yarn-error.log*
 
 # Pagefind index is generated from the local transcript archive
 /public/pagefind/
+
+# Daniel microsite local development and generated production output
+/daniel-site/
+/daniel-site-immersive/
+/generated_images/
+/library-read-*/
+/public/daniel/
+/microsites/daniel/public/assets/kjv.json

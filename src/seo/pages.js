@@ -49,6 +49,14 @@ export const pages = [
     image: DEFAULT_IMAGE,
   },
   {
+    path: '/daniel/',
+    title: 'Daniel | Living Today in Light of Tomorrow',
+    description:
+      'Explore Daniel chapters 1 and 2 through eight interactive midweek Bible studies with Pastor Philip Boles at Saintfield Baptist Church.',
+    image: '/daniel/assets/babylon.jpg',
+    standalone: true,
+  },
+  {
     path: '/contact/',
     title: 'Contact Us',
     description:

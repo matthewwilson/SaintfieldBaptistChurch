@@ -22,10 +22,9 @@ const slides = [
     title: 'Daniel',
     subtitle: 'Living Today',
     imageUrl: '/img/slides/daniel-living-today.webp',
-    url: seriesPath('Daniel - Living Today'),
+    url: '/daniel/',
     backgroundPosition: 'center',
-    buttonText: 'LISTEN AGAIN',
-    internalLink: true,
+    buttonText: 'EXPLORE THE STUDY',
   },
   {
     type: 'SUNDAY MORNING SERIES',

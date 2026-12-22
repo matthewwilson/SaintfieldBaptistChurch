@@ -106,6 +106,7 @@ describe('buildSitemap', () => {
     const entries = xml.match(/<url>[\s\S]*?<\/url>/g);
 
     expect(entries).toHaveLength(pages.length + seriesPages().length);
+    expect(xml).toContain('<loc>https://www.saintfieldbaptist.org.uk/daniel/</loc>');
     for (const entry of entries) {
       expect(entry.match(/<loc>/g)).toHaveLength(1);
     }
