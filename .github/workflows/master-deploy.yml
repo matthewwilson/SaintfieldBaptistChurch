@@ -67,8 +67,4 @@ jobs:
         port: 21
         # A fresh state avoids stale paths left by interrupted deployments.
         state-name: .sermon-site-deploy-state.json
-        exclude: |
-          **/.git*
-          **/.git*/**
-          **/node_modules/**
-          daniel/**
+        exclude: '[**/.git*, **/.git*/**, **/node_modules/**, daniel/**]'
