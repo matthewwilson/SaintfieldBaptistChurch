@@ -1,8 +1,10 @@
+import type { Mesh } from '../core/mesh.js';
+
 /* Original, historically inspired Babylonian palace interior.
    All objects are real geometry: no projected photographs or billboards. */
 const TAU = Math.PI * 2,
   PI = Math.PI;
-const rgb = (h) => [
+const rgb = (h: string) => [
   parseInt(h.slice(0, 2), 16) / 255,
   parseInt(h.slice(2, 4), 16) / 255,
   parseInt(h.slice(4, 6), 16) / 255,
@@ -45,16 +47,31 @@ function rand() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
 }
-const tone = (c, k) => c.map((v) => Math.min(1, v * k));
-const unit = (a) => {
+const tone = (c: number[], k: number) => c.map((v) => Math.min(1, v * k));
+const unit = (a: number[]) => {
   const l = Math.hypot(...a) || 1;
   return a.map((x) => x / l);
 };
-const sub = (a, b) => a.map((v, i) => v - b[i]),
-  cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-function bevel(m, x, y, z, w, h, d, c, mat, b = 0.045) {
+const sub = (a: number[], b: number[]) => a.map((v, i) => v - b[i]),
+  cross = (a: number[], b: number[]) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+function bevel(
+  m: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  c: number[],
+  mat: number,
+  b = 0.045,
+) {
   b = Math.min(b, w * 0.22, h * 0.38, d * 0.22);
-  const ring = (r, Y) =>
+  const ring = (r: number, Y: number) =>
     [
       [-w / 2 + r, -d / 2 + b],
       [-w / 2 + b, -d / 2 + r],
@@ -76,7 +93,7 @@ function bevel(m, x, y, z, w, h, d, c, mat, b = 0.045) {
     m.tri(rings[3][0], rings[3][i + 1], rings[3][i], c, mat);
   }
 }
-function tube(m, points, r, col, mat, n = 10) {
+function tube(m: Mesh, points: number[][], r: number | ((t: number) => number), col: number[], mat: number, n = 10) {
   const rings = points.map((p, i) => {
     const d = unit(sub(points[Math.min(i + 1, points.length - 1)], points[Math.max(0, i - 1)])),
       a = unit(cross(d, Math.abs(d[2]) > 0.9 ? [0, 1, 0] : [0, 0, 1])),
@@ -96,7 +113,7 @@ function tube(m, points, r, col, mat, n = 10) {
       m.tri(q[0][0], q[3][0], q[2][0], col, mat, -1, [q[0][1], q[3][1], q[2][1]]);
     }
 }
-function ring(m, x, y, z, r, t, c, mat, n = 36) {
+function ring(m: Mesh, x: number, y: number, z: number, r: number, t: number, c: number[], mat: number, n = 36) {
   m.lathe(
     x,
     y,
@@ -114,11 +131,21 @@ function ring(m, x, y, z, r, t, c, mat, n = 36) {
     n,
   );
 }
-function rosette(m, x, y, z, r, c, mat, plane = 'wall', petals = 8) {
-  const p = (a, b, h) => (plane === 'wall' ? [x + a, y + b, z + h] : [x + a, y + h, z + b]);
+function rosette(
+  m: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  c: number[],
+  mat: number,
+  plane = 'wall',
+  petals = 8,
+) {
+  const p = (a: number, b: number, h: number) => (plane === 'wall' ? [x + a, y + b, z + h] : [x + a, y + h, z + b]);
   for (let i = 0; i < petals; i++) {
     const t = (i / petals) * TAU,
-      pt = (rad, th, h) => p(Math.cos(th) * rad, Math.sin(th) * rad, h);
+      pt = (rad: number, th: number, h: number) => p(Math.cos(th) * rad, Math.sin(th) * rad, h);
     const a = pt(r * 0.17, t, 0.006),
       b = pt(r * 0.66, t - 0.26, 0.018),
       d = pt(r * 0.66, t + 0.26, 0.018),
@@ -132,7 +159,17 @@ function rosette(m, x, y, z, r, c, mat, plane = 'wall', petals = 8) {
   if (plane === 'wall') m.ellipsoid(x, y, z + 0.025, r * 0.24, r * 0.24, r * 0.09, c, mat, -1, 0, 10, 5);
   else m.ellipsoid(x, y + 0.025, z, r * 0.24, r * 0.09, r * 0.24, c, mat, -1, 0, 10, 5);
 }
-function engraving(m, x, y, z, r, number, c, mat, sz = 0.03) {
+function engraving(
+  m: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  number: number,
+  c: number[],
+  mat: number,
+  sz = 0.03,
+) {
   for (let i = 0; i < number; i++) {
     const t = (i / number) * TAU;
     const a = [x + Math.cos(t) * r, y, z + Math.sin(t) * r],
@@ -143,7 +180,7 @@ function engraving(m, x, y, z, r, number, c, mat, sz = 0.03) {
     m.tri(a, e, d, c, mat);
   }
 }
-function cup(m, x, y, z, s, c = C.gold, mat = M.gold) {
+function cup(m: Mesh, x: number, y: number, z: number, s: number, c = C.gold, mat = M.gold) {
   const profile = [
     [0, 0],
     [0.21, 0],
@@ -191,7 +228,7 @@ function cup(m, x, y, z, s, c = C.gold, mat = M.gold) {
     40,
   );
 }
-function bowl(m, x, y, z, s, c = C.bronze, mat = M.bronze) {
+function bowl(m: Mesh, x: number, y: number, z: number, s: number, c = C.bronze, mat = M.bronze) {
   const p = [
     [0, 0],
     [0.28, 0],
@@ -228,7 +265,7 @@ function bowl(m, x, y, z, s, c = C.bronze, mat = M.bronze) {
   ring(m, x, y + 0.35 * s, z, 0.622 * s, 0.011 * s, tone(c, 0.83), mat);
   engraving(m, x, y + 0.28 * s, z, 0.581 * s, 48, tone(c, 1.22), mat, 0.028 * s);
 }
-function plate(m, x, y, z, s, c = C.silver, mat = M.silver) {
+function plate(m: Mesh, x: number, y: number, z: number, s: number, c = C.silver, mat = M.silver) {
   m.lathe(
     x,
     y,
@@ -256,7 +293,7 @@ function plate(m, x, y, z, s, c = C.silver, mat = M.silver) {
   ring(m, x, y + 0.143, z, 0.653 * s, 0.01, tone(c, 1.2), mat);
   ring(m, x, y + 0.119, z, 0.593 * s, 0.009, tone(c, 0.72), mat);
 }
-function ewer(m, x, y, z, s, c = C.bronze, mat = M.bronze) {
+function ewer(m: Mesh, x: number, y: number, z: number, s: number, c = C.bronze, mat = M.bronze) {
   const P = [
     [0, 0],
     [0.26, 0],
@@ -294,7 +331,8 @@ function ewer(m, x, y, z, s, c = C.bronze, mat = M.bronze) {
     -1,
     56,
   );
-  const band = (hh, r, w, clr) => ring(m, x, y + hh * s, z, r * s, w * s, clr, mat, 48);
+  const band = (hh: number, r: number, w: number, clr: number[]) =>
+    ring(m, x, y + hh * s, z, r * s, w * s, clr, mat, 48);
   // Incised exterior bands and raised metalwork.
   for (const [hh, r] of [
     [0.085, 0.32],
@@ -315,7 +353,18 @@ function ewer(m, x, y, z, s, c = C.bronze, mat = M.bronze) {
   }
   tube(m, pts, (t) => s * (0.046 + 0.015 * Math.sin(t * PI)), tone(c, 0.91), mat, 16);
   for (const t of [0, 1])
-    m.ellipsoid(...pts[t ? pts.length - 1 : 0], 0.1 * s, 0.085 * s, 0.09 * s, c, mat, -1, 0, 18, 10);
+    m.ellipsoid(
+      ...(pts[t ? pts.length - 1 : 0] as [number, number, number]),
+      0.1 * s,
+      0.085 * s,
+      0.09 * s,
+      c,
+      mat,
+      -1,
+      0,
+      18,
+      10,
+    );
   // Long formed pouring spout is only on the bronze ewer.
   if (mat !== M.clay) {
     pts = [];
@@ -324,11 +373,11 @@ function ewer(m, x, y, z, s, c = C.bronze, mat = M.bronze) {
       pts.push([x - s * (0.39 + 0.48 * t), y + s * (0.8 + 0.57 * t * t), z + 0.04 * s]);
     }
     tube(m, pts, (t) => s * (0.112 - 0.052 * t), c, mat, 18);
-    const tip = pts.at(-1);
+    const tip = pts[pts.length - 1];
     m.ellipsoid(tip[0], tip[1] + 0.015 * s, tip[2], 0.051 * s, 0.039 * s, 0.059 * s, C.black, M.liquid, -1, 0, 16, 8);
   }
 }
-function bread(m, x, y, z, s) {
+function bread(m: Mesh, x: number, y: number, z: number, s: number) {
   const col = tone(rgb('b98445'), 0.89 + rand() * 0.22),
     ry = 0.15 * s,
     rx = (0.36 + rand() * 0.08) * s,
@@ -336,13 +385,13 @@ function bread(m, x, y, z, s) {
     rot = rand() * TAU,
     cs = Math.cos(rot),
     sn = Math.sin(rot);
-  const p = (a, b) => {
+  const p = (a: number, b: number) => {
     const q = 1 + 0.046 * Math.sin(a * 5 + 2 * b) + 0.034 * Math.sin(a * 9 - b * 4);
     const xx = rx * Math.cos(a) * Math.cos(b) * q,
       zz = rz * Math.sin(a) * Math.cos(b) * q;
     return [x + xx * cs - zz * sn, y + ry * Math.max(-0.45, Math.sin(b)) * q, z + xx * sn + zz * cs];
   };
-  const normal = (a, b) => {
+  const normal = (a: number, b: number) => {
     if (b < -1.4) return [0, -1, 0];
     if (b > 1.4) return [0, 1, 0];
     return unit(cross(sub(p(a, b + 0.008), p(a, b - 0.008)), sub(p(a + 0.008, b), p(a - 0.008, b))));
@@ -376,10 +425,21 @@ function bread(m, x, y, z, s) {
     const a = rand() * TAU,
       b = 0.18 + rand() * 1.33,
       pt = p(a, b);
-    m.ellipsoid(...pt, 0.017 * s, 0.008 * s, 0.009 * s, rgb('d5ad72'), M.bread, -1, rand(), 7, 4);
+    m.ellipsoid(
+      ...(pt as [number, number, number]),
+      0.017 * s,
+      0.008 * s,
+      0.009 * s,
+      rgb('d5ad72'),
+      M.bread,
+      -1,
+      rand(),
+      7,
+      4,
+    );
   }
 }
-function grapes(m, x, y, z, s, light = false) {
+function grapes(m: Mesh, x: number, y: number, z: number, s: number, light = false) {
   const cols = (
     light ? ['859449', '879d51', '9faa65', '6a7c35'] : ['55334e', '624355', '463449', '72505c', '3d314a']
   ).map(rgb);
@@ -419,7 +479,7 @@ function grapes(m, x, y, z, s, light = false) {
     7,
   );
 }
-function fruit(m, x, y, z, s, kind = 0) {
+function fruit(m: Mesh, x: number, y: number, z: number, s: number, kind = 0) {
   const c = kind === 0 ? rgb('92433d') : kind === 1 ? rgb('60814b') : rgb('855339'),
     r = (kind === 2 ? 0.125 : 0.19) * s;
   m.ellipsoid(x, y, z, r, r * (kind === 2 ? 1.22 : 0.93), r * 0.95, c, M.fruit, -1, rand() * 0.3 - 0.15, 24, 15);
@@ -449,12 +509,12 @@ function fruit(m, x, y, z, s, kind = 0) {
       8,
     );
 }
-function runner(m) {
+function runner(m: Mesh) {
   const x0 = -4.29,
     x1 = 4.29,
     half = 0.68,
     base = 1.61;
-  const f = (x, z) => [x, base + 0.009 * Math.sin(z * 14 + x * 4) + 0.003 * Math.sin(x * 37), z];
+  const f = (x: number, z: number) => [x, base + 0.009 * Math.sin(z * 14 + x * 4) + 0.003 * Math.sin(x * 37), z];
   for (let i = 0; i < 85; i++)
     for (let j = 0; j < 14; j++) {
       const a = x0 + ((x1 - x0) * i) / 85,
@@ -474,7 +534,11 @@ function runner(m) {
           T = (i + 1) / 22,
           u = -half + (2 * half * j) / 14,
           v = -half + (2 * half * (j + 1)) / 14;
-        const g = (k, z) => [s * (4.29 + 0.11 * Math.sin(k * 2.1) + 0.025 * Math.sin(z * 18) * k), base - 0.81 * k, z];
+        const g = (k: number, z: number) => [
+          s * (4.29 + 0.11 * Math.sin(k * 2.1) + 0.025 * Math.sin(z * 18) * k),
+          base - 0.81 * k,
+          z,
+        ];
         m.quad(
           g(t, u),
           g(T, u),
@@ -506,7 +570,7 @@ function runner(m) {
     rosette(m, x, 1.638, 0, 0.16, C.gold, M.cloth, 'floor', 8);
   }
 }
-function leg(m, x, z, h) {
+function leg(m: Mesh, x: number, z: number, h: number) {
   m.lathe(
     x,
     0,
@@ -537,7 +601,7 @@ function leg(m, x, z, h) {
   );
   for (const y of [0.17, 0.29, h - 0.28, h - 0.18]) ring(m, x, y, z, y > 0.8 ? 0.2 : 0.17, 0.011, C.edge, M.wood, 24);
 }
-function chair(m, x, z, back = false) {
+function chair(m: Mesh, x: number, z: number, back = false) {
   const w = 1.04,
     d = 0.82;
   for (const xx of [-1, 1])
@@ -597,7 +661,7 @@ function chair(m, x, z, back = false) {
     rosette(m, x, 1.54, z - 0.225, 0.115, C.gold, M.gold);
   }
 }
-function flame(m, x, y, z, s) {
+function flame(m: Mesh, x: number, y: number, z: number, s: number) {
   const p = [];
   for (let k = 0; k <= 15; k++) {
     const t = k / 15;
@@ -625,7 +689,7 @@ function flame(m, x, y, z, s) {
     0.7,
   );
 }
-function oilLamp(m, x, y, z, s) {
+function oilLamp(m: Mesh, x: number, y: number, z: number, s: number) {
   m.lathe(
     x,
     y,
@@ -655,7 +719,7 @@ function oilLamp(m, x, y, z, s) {
   m.taperBetween(a, b, 0.1 * s, 0.06 * s, C.bronze, M.bronze, -1, 14);
   flame(m, b[0], b[1], b[2], 0.66 * s);
 }
-function carpet(m) {
+function carpet(m: Mesh) {
   // Woven banquet carpet with stepped lozenges and multiple keyline borders.
   const W = 5.55,
     D = 3.47,
@@ -663,7 +727,7 @@ function carpet(m) {
     dark = rgb('283d46'),
     ochre = rgb('a98b5d'),
     muted = rgb('80584b');
-  function rect(x, z, w, d, y, c) {
+  function rect(x: number, z: number, w: number, d: number, y: number, c: number[]) {
     m.quad(
       [x - w / 2, y, z - d / 2],
       [x - w / 2, y, z + d / 2],
@@ -673,7 +737,7 @@ function carpet(m) {
       M.cloth,
     );
   }
-  function diamond(x, z, rx, rz, y, c) {
+  function diamond(x: number, z: number, rx: number, rz: number, y: number, c: number[]) {
     m.quad([x - rx, y, z], [x, y, z + rz], [x + rx, y, z], [x, y, z - rz], c, M.cloth);
   }
   rect(0, 0, W * 2, D * 2, 0.014, dark);
@@ -721,7 +785,7 @@ function carpet(m) {
       diamond(x, z, 0.095, 0.11, 0.037, ochre);
     }
 }
-function table(m) {
+function table(m: Mesh) {
   const w = 8.65,
     d = 3.25;
   // Separate softened planks, inset apron and carved legs.
@@ -796,7 +860,7 @@ function table(m) {
   ])
     chair(m, x, z, z < 0);
 }
-function column(m, x, z) {
+function column(m: Mesh, x: number, z: number) {
   const s = C.stone;
   for (const [y, w, h] of [
     [0.13, 1.75, 0.26],
@@ -854,7 +918,7 @@ function column(m, x, z) {
   // Reed-like relief and petals beneath the capital.
   for (let i = 0; i < 36; i++) {
     const a = (i / 36) * TAU;
-    const pt = (r, y, theta) => [x + r * Math.cos(theta), y, z + r * Math.sin(theta)];
+    const pt = (r: number, y: number, theta: number) => [x + r * Math.cos(theta), y, z + r * Math.sin(theta)];
     m.tri(pt(0.52, 0.78, a), pt(0.529, 0.91, a - 0.045), pt(0.52, 1.05, a), C.navy, M.blue);
     m.tri(pt(0.52, 0.78, a), pt(0.529, 0.91, a + 0.045), pt(0.52, 1.05, a), C.navy, M.blue);
   }
@@ -883,7 +947,7 @@ function column(m, x, z) {
   bevel(m, x, 7.64, z, 1.73, 0.19, 1.73, C.navy, M.blue, 0.035);
   bevel(m, x, 7.83, z, 1.93, 0.19, 1.93, C.stone, M.plaster, 0.04);
 }
-function sconce(m, x, z) {
+function sconce(m: Mesh, x: number, z: number) {
   // A raised oil basin, curling support, wax-coloured flame.
   const y = 3.45;
   m.lathe(
@@ -910,7 +974,7 @@ function sconce(m, x, z) {
   ring(m, x, y + 0.11, z, 0.357, 0.018, C.gold, M.gold, 32);
   flame(m, x, y + 0.15, z, 1.25);
 }
-function panel(m, x, y, z, w, h) {
+function panel(m: Mesh, x: number, y: number, z: number, w: number, h: number) {
   bevel(m, x, y, z, w + 0.13, h + 0.13, 0.13, C.stone, M.plaster, 0.045);
   bevel(m, x, y, z + 0.09, w, h, 0.095, C.blue, M.blue, 0.026);
   for (const s of [-1, 1]) {
@@ -922,7 +986,7 @@ function panel(m, x, y, z, w, h) {
     rosette(m, x, yy, z + 0.168, 0.21, C.gold, M.gold, 'wall', 12);
   }
 }
-function hall(m) {
+function hall(m: Mesh) {
   const stone = C.plaster,
     blue = C.blue;
   // Worn limestone slabs are individually bevelled, including real joints.
@@ -944,7 +1008,7 @@ function hall(m) {
       [3.3, 0.085, 0.3, C.gold, M.gold],
       [7.93, 0.36, 0.3, C.navy, M.blue],
       [7.67, 0.08, 0.4, C.gold, M.bronze],
-    ])
+    ] as [number, number, number, number[], number][])
       m.box(s * 10.34, y, 3, d, h, 40, c, mat);
     for (let j = 0; j < 6; j++) {
       const z = -12 + j * 5.9;
@@ -963,7 +1027,7 @@ function hall(m) {
           for (const yy of [4.28, 5.57]) {
             for (let k = 0; k < 8; k++) {
               const a = (k / 8) * TAU;
-              const pt = (r, t) => [cx, yy + Math.cos(t) * r, pz + zz + Math.sin(t) * r];
+              const pt = (r: number, t: number) => [cx, yy + Math.cos(t) * r, pz + zz + Math.sin(t) * r];
               m.tri(pt(0.05, a), pt(0.16, a - 0.27), pt(0.24, a), C.gold, M.gold);
               m.tri(pt(0.05, a), pt(0.24, a), pt(0.16, a + 0.27), C.gold, M.gold);
             }
@@ -979,7 +1043,7 @@ function hall(m) {
               [cx, yy + 0.1, pz + t * rr * 0.6],
               [cx, yy + 0.015, pz + t * rr * 0.23],
             ];
-            m.quad(...pt, C.gold, M.gold);
+            m.quad(pt[0], pt[1], pt[2], pt[3], C.gold, M.gold);
           }
         }
         m.ellipsoid(cx, 5.78, pz, 0.04, 0.14, 0.14, C.gold, M.gold, -1, 0, 12, 8);
@@ -1000,13 +1064,13 @@ function hall(m) {
     bevel(m, s * 2.22, 2.17, Z + 0.83, 0.15, 4.3, 0.17, C.gold, M.bronze, 0.02);
   }
   m.box(0, 8.19, Z, 5.25, 1.23, 0.65, stone, M.plaster);
-  const arch = (r, t, col, mat, z) => {
+  const arch = (r: number, t: number, col: number[], mat: number, z: number) => {
     for (let i = 0; i < 44; i++) {
       const a = (i / 44) * PI,
         b = ((i + 1) / 44) * PI;
-      const p = (rad, t, Z) => [Math.cos(t) * rad, 4.3 + Math.sin(t) * rad, Z];
+      const p = (rad: number, t: number, Z: number) => [Math.cos(t) * rad, 4.3 + Math.sin(t) * rad, Z];
       const q = [p(r, a, z), p(r, b, z), p(r + t, b, z), p(r + t, a, z)];
-      m.quad(...q, col, mat);
+      m.quad(q[0], q[1], q[2], q[3], col, mat);
       m.quad(q[0], q[1], p(r, b, z - 0.58), p(r, a, z - 0.58), col, mat);
     }
   };
@@ -1038,7 +1102,7 @@ function hall(m) {
     }
   }
 }
-export function buildRoyalBanquet(m) {
+export function buildRoyalBanquet(m: Mesh) {
   seed = 1024;
   table(m);
   carpet(m);
@@ -1062,6 +1126,6 @@ export {
   fruit,
   oilLamp,
 };
-export function resetPalaceProps(seedValue) {
+export function resetPalaceProps(seedValue: number) {
   seed = seedValue;
 }

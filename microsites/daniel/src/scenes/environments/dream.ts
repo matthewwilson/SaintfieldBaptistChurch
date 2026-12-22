@@ -1,20 +1,22 @@
+import type { Mesh } from '../core/mesh.js';
+
 /* Study 7: the image alone in an imagined dream landscape.
    Continuous terrain, weathered rock and a directionally shaded sky.
    The sculpture is the separate, unchanged hero mesh. */
 const TAU = Math.PI * 2;
-const rand = (n) => {
+const rand = (n: number) => {
   const f = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
   return f - Math.floor(f);
 };
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-const scale = (a, s) => a.map((v) => v * s);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const smooth = (a, b, x) => {
+const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+const scale = (a: number[], s: number) => a.map((v) => v * s);
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
 };
-const hash = (x, z) => rand(x * 163.83 + z * 73.19);
-function noise(x, z) {
+const hash = (x: number, z: number) => rand(x * 163.83 + z * 73.19);
+function noise(x: number, z: number) {
   const i = Math.floor(x),
     j = Math.floor(z),
     u = smooth(0, 1, x - i),
@@ -29,7 +31,7 @@ const dirt = [0.31, 0.285, 0.26],
 const TERRAIN = 48,
   ROCK = 49,
   SKY = 50;
-function height(x, z) {
+function height(x: number, z: number) {
   const r = Math.hypot(x, z);
   // Flat contact directly below the feet, gently eroded into the plain.
   const shelf = 1 - smooth(1.85, 6.2, r);
@@ -38,7 +40,7 @@ function height(x, z) {
   const hinter = smooth(17, 43, r) * (noise(x * 0.065, z * 0.065) * 2.25 + noise(x * 0.19, z * 0.19) * 0.53 - 0.7);
   return 0.655 * shelf + (1 - shelf) * (-0.14 + broad + grit + hinter);
 }
-function terrain(m) {
+function terrain(m: Mesh) {
   // Denser triangles in the foreground, expanding continuously at distance.
   const rings = [
     0, 0.33, 0.7, 1.1, 1.6, 2.05, 2.55, 3.05, 3.65, 4.35, 5.15, 6.1, 7.2, 8.4, 9.8, 11.4, 13.2, 15.2, 17.5, 20, 23,
@@ -54,7 +56,7 @@ function terrain(m) {
         return [x, height(x, z), z];
       }),
     );
-  const normal = (p) => {
+  const normal = (p: number[]) => {
     const h = 0.08,
       x = p[0],
       z = p[2],
@@ -76,7 +78,7 @@ function terrain(m) {
       m.tri(a, c, b, colour, TERRAIN, -1, [normal(a), normal(c), normal(b)]);
     }
 }
-function fragment(m, x, z, r, seed) {
+function fragment(m: Mesh, x: number, z: number, r: number, seed: number) {
   const cy = height(x, z),
     rot = rand(seed + 1) * TAU,
     ry = r * (0.19 + 0.36 * rand(seed + 9)),
@@ -111,7 +113,7 @@ function fragment(m, x, z, r, seed) {
   const top = [x + 0.12 * r, cy + ry * 0.97, z - 0.14 * rz];
   for (let i = 0; i < n; i++) m.tri(top, rows[3][(i + 1) % n], rows[3][i], shade, ROCK);
 }
-export function buildDreamLandscape(m) {
+export function buildDreamLandscape(m: Mesh) {
   terrain(m);
   // Naturally occurring gravel and low sheets of fractured bedrock, never
   // debris from the image. Leave a clear natural shelf beneath its feet.
@@ -142,7 +144,7 @@ export function buildDreamLandscape(m) {
         noise(Math.cos(a) * 5.4 + layer * 6, Math.sin(a) * 5.4) +
         0.35 * noise(Math.cos(a) * 15.5, Math.sin(a) * 15.5 + layer * 3);
       const h = 1.05 + shape * (layer ? 4.7 : 3.4);
-      const p = (rad, y) => [rad * Math.cos(a), y, rad * Math.sin(a)];
+      const p = (rad: number, y: number) => [rad * Math.cos(a), y, rad * Math.sin(a)];
       rows.push([p(r - 9, -0.3), p(r - 3, 0.5 + h * 0.42), p(r, h), p(r + 10, 0.2)]);
     }
     const colour = layer ? [0.3, 0.31, 0.33] : [0.25, 0.25, 0.26];
@@ -153,7 +155,7 @@ export function buildDreamLandscape(m) {
       }
   }
 }
-export function buildDreamSky(m) {
+export function buildDreamSky(m: Mesh) {
   // Drawn after the opaque geometry, excluded from the shadow pass.
   m.ellipsoid(0, 0, 0, 112, 91, 112, [1, 1, 1], SKY, -1, 0, 56, 28);
 }

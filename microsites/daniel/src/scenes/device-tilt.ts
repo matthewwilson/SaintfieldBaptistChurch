@@ -1,6 +1,6 @@
 const TILT_SESSION_KEY = 'daniel-device-tilt-enabled';
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 function readEnabled() {
   try {
@@ -10,7 +10,7 @@ function readEnabled() {
   }
 }
 
-function saveEnabled(enabled) {
+function saveEnabled(enabled: boolean) {
   try {
     if (enabled) sessionStorage.setItem(TILT_SESSION_KEY, 'true');
     else sessionStorage.removeItem(TILT_SESSION_KEY);
@@ -19,12 +19,13 @@ function saveEnabled(enabled) {
   }
 }
 
-export function mountDeviceTilt(button, onTilt) {
+export function mountDeviceTilt(button: HTMLButtonElement | null, onTilt: (x: number, y: number) => void) {
   if (!button || typeof window.DeviceOrientationEvent !== 'function') return () => {};
   if (!window.matchMedia('(max-width: 700px) and (pointer: coarse)').matches) return () => {};
 
   let enabled = false;
-  let baseline = null;
+  let baseline: { beta: number; gamma: number } | null = null;
+  let disposed = false;
 
   const updateButton = () => {
     button.hidden = false;
@@ -32,7 +33,7 @@ export function mountDeviceTilt(button, onTilt) {
     button.setAttribute('aria-pressed', String(enabled));
   };
 
-  const handleOrientation = (event) => {
+  const handleOrientation = (event: DeviceOrientationEvent) => {
     if (event.beta === null || event.gamma === null) return;
     if (!baseline) {
       baseline = { beta: event.beta, gamma: event.gamma };
@@ -69,7 +70,9 @@ export function mountDeviceTilt(button, onTilt) {
       disable();
       return;
     }
-    const requestPermission = window.DeviceOrientationEvent.requestPermission;
+    const requestPermission = (
+      window.DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> }
+    ).requestPermission;
     if (typeof requestPermission === 'function') {
       button.disabled = true;
       try {
@@ -84,7 +87,7 @@ export function mountDeviceTilt(button, onTilt) {
         button.disabled = false;
       }
     }
-    enable();
+    if (!disposed) enable();
   };
 
   updateButton();
@@ -92,6 +95,7 @@ export function mountDeviceTilt(button, onTilt) {
   if (readEnabled()) enable();
 
   return () => {
+    disposed = true;
     button.removeEventListener('click', handleClick);
     window.removeEventListener('deviceorientation', handleOrientation);
     onTilt(0, 0);

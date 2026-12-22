@@ -1,3 +1,4 @@
+import type { Mesh } from '../core/mesh.js';
 /* Study 6 – an original, atmospheric Neo-Babylonian audience chamber.
    The empty throne is an architectural interpretation, not a depiction
    of Daniel, Nebuchadnezzar, or a claimed reconstruction of their palace. */
@@ -7,7 +8,7 @@ import { bevel, ring, rosette, tube } from './banquet.js';
 
 const PI = Math.PI,
   TAU = PI * 2;
-const rgb = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const rgb = (h: string) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const C = {
   stone: rgb('b29d80'),
   step: rgb('776e61'),
@@ -45,9 +46,20 @@ const rand = () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
 };
-const tone = (c, k) => c.map((v) => Math.min(1, v * k));
-const trim = (m, x, y, z, w, h, d, c = C.stone, mat = M.stone, b = 0.035) => bevel(m, x, y, z, w, h, d, c, mat, b);
-function transform(m, start, x, z, angle) {
+const tone = (c: number[], k: number) => c.map((v) => Math.min(1, v * k));
+const trim = (
+  m: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  c = C.stone,
+  mat = M.stone,
+  b = 0.035,
+) => bevel(m, x, y, z, w, h, d, c, mat, b);
+function transform(m: Mesh, start: number, x: number, z: number, angle: number) {
   const cs = Math.cos(angle),
     sn = Math.sin(angle);
   for (let i = start; i < m.v.length; i += 11) {
@@ -61,14 +73,14 @@ function transform(m, start, x, z, angle) {
     m.v[i + 5] = -na * sn + nb * cs;
   }
 }
-function rotated(m, x, z, angle, fn) {
+function rotated(m: Mesh, x: number, z: number, angle: number, fn: () => void) {
   const i = m.v.length;
   fn();
   transform(m, i, x, z, angle);
 }
 // Rounded masonry modules catch real rim light. Individual paving has
 // staggered courses and softly irregular surface heights.
-function paving(m) {
+function paving(m: Mesh) {
   m.box(0, -0.15, 0.0, 19, 0.29, 31, C.mortar, M.stone);
   for (let j = 0, z = -14; z < 14; j++) {
     const d = Math.min(14 - z, 0.93 + rand() * 0.44);
@@ -83,7 +95,7 @@ function paving(m) {
   }
 }
 // Moulded glazed frieze with cream and ochre rosettes, each modelled in relief.
-function frieze(m, x, y, z, w, petals = true) {
+function frieze(m: Mesh, x: number, y: number, z: number, w: number, petals = true) {
   trim(m, x, y, z, w, 0.4, 0.095, C.navy, M.glaze, 0.016);
   for (const a of [-1, 1]) {
     trim(m, x, y + a * 0.225, z + 0.02, w, 0.075, 0.1, C.ochre, M.glaze, 0.01);
@@ -95,12 +107,12 @@ function frieze(m, x, y, z, w, petals = true) {
       rosette(m, xx, y, z + 0.057, 0.128, i % 2 ? C.ivory : C.ochre, M.glaze, 'wall', 8);
     }
 }
-function jamb(m, x, y0, y1, z) {
+function jamb(m: Mesh, x: number, y0: number, y1: number, z: number) {
   trim(m, x, (y0 + y1) / 2, z, 0.45, y1 - y0, 0.33, C.lapis, M.glaze, 0.025);
   for (const s of [-1, 1]) trim(m, x + s * 0.22, (y0 + y1) / 2, z + 0.14, 0.07, y1 - y0, 0.14, C.ochre, M.glaze, 0.012);
   for (let y = y0 + 0.3; y < y1 - 0.1; y += 0.44) rosette(m, x, y, z + 0.18, 0.13, C.ivory, M.glaze);
 }
-function panel(m, x, y, z, w, h, animal = true) {
+function panel(m: Mesh, x: number, y: number, z: number, w: number, h: number, animal = true) {
   trim(m, x, y, z, w, h, 0.17, C.blue, M.glaze, 0.025);
   for (const a of [-1, 1]) {
     trim(m, x + a * (w / 2 - 0.16), y, z + 0.1, 0.09, h - 0.22, 0.085, C.ochre, M.glaze, 0.01);
@@ -112,7 +124,7 @@ function panel(m, x, y, z, w, h, animal = true) {
       rosette(m, x - w / 2 + 0.31 + i * 0.58, y + h / 2 - 0.39, z + 0.11, 0.115, C.ochre, M.glaze);
   }
 }
-function pier(m, x, z, h = 8.8) {
+function pier(m: Mesh, x: number, z: number, h = 8.8) {
   // Neo-Babylonian square brick pilaster, recessed shoulder and moulded base.
   trim(m, x, 0.23, z, 1.9, 0.46, 1.8, C.basalt, M.stone, 0.065);
   trim(m, x, 0.53, z, 1.73, 0.16, 1.62, C.ochre, M.glaze, 0.026);
@@ -137,10 +149,10 @@ function pier(m, x, z, h = 8.8) {
     [7.2, 1.61, 1.51, 0.38, C.plaster, M.plaster],
     [h - 0.2, 1.82, 1.76, 0.37, C.stone, M.stone],
     [h + 0.07, 1.99, 1.91, 0.16, C.cedar, M.wood],
-  ])
+  ] as [number, number, number, number, number[], number][])
     trim(m, x, y, z, w, h0, d, c, mat, 0.035);
 }
-function sideWall(m, side) {
+function sideWall(m: Mesh, side: number) {
   const X = side * 8.76,
     lo = -13.2,
     hi = 13.15;
@@ -176,7 +188,7 @@ function sideWall(m, side) {
     trim(m, 0, 4.56, 0.02, 26.1, 0.68, 0.18, C.navy, M.glaze, 0.019);
   });
 }
-function backWall(m) {
+function backWall(m: Mesh) {
   m.box(0, 4.55, -13.43, 17.65, 9.1, 0.68, C.plaster, M.plaster);
   trim(m, 0, 0.56, -13.03, 17.54, 1.1, 0.18, C.basalt, M.stone, 0.035);
   trim(m, 0, 4.58, -12.99, 16.8, 6.67, 0.16, C.navy, M.glaze, 0.033);
@@ -203,7 +215,17 @@ function backWall(m) {
 }
 // Curved physical upholstery, shaped along every face. Pattern runs through
 // the woven surface, not an image of the throne.
-function cushion(m, x, y, z, w, h, d, c, vertical = false) {
+function cushion(
+  m: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  c: number[],
+  vertical = false,
+) {
   const N = 28,
     K = 24,
     pts = [];
@@ -249,11 +271,11 @@ function cushion(m, x, y, z, w, h, d, c, vertical = false) {
   }
   tube(m, contour, 0.021, C.lightGold, M.gold, 7);
 }
-function beadRow(m, x, y, z, w, r = 0.041) {
+function beadRow(m: Mesh, x: number, y: number, z: number, w: number, r = 0.041) {
   for (let i = 0, n = Math.ceil(w / (r * 2.1)); i < n; i++)
     m.ellipsoid(x - w / 2 + ((i + 0.5) * w) / n, y, z, r, r * 0.78, r * 0.8, C.gold, M.gold, -1, 0, 8, 5);
 }
-function chased(m, x, y, z, w, h) {
+function chased(m: Mesh, x: number, y: number, z: number, w: number, h: number) {
   // Delicate repoussé frame: ridges and repeating floral bosses on raised gold.
   trim(m, x, y, z, w, h, 0.079, C.gold, M.gold, 0.018);
   trim(m, x, y, z + 0.047, w - 0.115, h - 0.115, 0.058, C.wood, M.wood, 0.012);
@@ -265,10 +287,10 @@ function chased(m, x, y, z, w, h) {
 }
 // Shaped stylised lion-head finial. This is carved furniture (not a living
 // animal): stepped mane, defined brow, muzzle, ears, round jaw and a nose.
-function lionFinial(m, x, y, z, a = 1) {
-  const P = (xx, yy, zz) => [x + xx * a, y + yy * a, z + zz * a];
-  const E = (xx, yy, zz, rx, ry, rz, c = C.gold, n = 28) =>
-    m.ellipsoid(...P(xx, yy, zz), rx * a, ry * a, rz * a, c, M.gold, -1, 0, n, 14);
+function lionFinial(m: Mesh, x: number, y: number, z: number, a = 1) {
+  const P = (xx: number, yy: number, zz: number) => [x + xx * a, y + yy * a, z + zz * a];
+  const E = (xx: number, yy: number, zz: number, rx: number, ry: number, rz: number, c = C.gold, n = 28) =>
+    m.ellipsoid(...(P(xx, yy, zz) as [number, number, number]), rx * a, ry * a, rz * a, c, M.gold, -1, 0, n, 14);
   E(0, -0.028, -0.025, 0.247, 0.295, 0.294, C.gold);
   E(0, 0.043, 0.13, 0.184, 0.204, 0.181, C.lightGold);
   E(0, -0.082, 0.228, 0.174, 0.102, 0.153, C.gold);
@@ -357,7 +379,7 @@ function lionFinial(m, x, y, z, a = 1) {
     }
   }
 }
-function throne(m) {
+function throne(m: Mesh) {
   const z = -9.05,
     Y = 1.17;
   // Worn wide stone steps, realistic nosings, side returns and a raised dais.
@@ -548,7 +570,7 @@ function throne(m) {
   cushion(m, 0, Y + 0.4, fz, 1.58, 0.16, 0.78, C.wine);
   for (let i = 0; i < 5; i++) rosette(m, -0.64 + i * 0.32, Y + 0.16, fz + 0.46, 0.083, C.lightGold, M.gold);
 }
-function fireTongue(m, x, y, z, s, phase) {
+function fireTongue(m: Mesh, x: number, y: number, z: number, s: number, phase: number) {
   const n = 26,
     k = 20,
     pts = [];
@@ -575,7 +597,7 @@ function fireTongue(m, x, y, z, s, phase) {
       m.quad(a, b, c, d, rgb('ff9f36'), M.fire, (i + 0.5) / k);
     }
 }
-function brazier(m, x, y, z, s = 1) {
+function brazier(m: Mesh, x: number, y: number, z: number, s = 1) {
   const p = [
     [0, 0],
     [0.37, 0],
@@ -661,7 +683,7 @@ function brazier(m, x, y, z, s = 1) {
     fireTongue(m, x + Math.cos(a) * r, y + 1.28 * s, z + Math.sin(a) * r, s * (0.45 + rand() * 0.65), rand() * TAU);
   }
 }
-function carpet(m) {
+function carpet(m: Mesh) {
   const z1 = -5.0,
     z2 = 12.9,
     w = 3.55,
@@ -669,7 +691,7 @@ function carpet(m) {
     C1 = rgb('a08a64'),
     C2 = rgb('3c4651');
   const yy = 0.034;
-  function rect(x, z, W, D, y, c) {
+  function rect(x: number, z: number, W: number, D: number, y: number, c: number[]) {
     m.quad(
       [x - W / 2, y, z - D / 2],
       [x - W / 2, y, z + D / 2],
@@ -679,7 +701,7 @@ function carpet(m) {
       M.cloth,
     );
   }
-  function diamond(x, z, W, D, y, c) {
+  function diamond(x: number, z: number, W: number, D: number, y: number, c: number[]) {
     m.quad([x - W, y, z], [x, y, z + D], [x + W, y, z], [x, y, z - D], c, M.cloth);
   }
   rect(0, (z1 + z2) / 2, w, z2 - z1, yy, C2);
@@ -711,7 +733,7 @@ function carpet(m) {
     );
   }
 }
-export function buildRoyalAudience(m) {
+export function buildRoyalAudience(m: Mesh) {
   seed = 29411;
   paving(m);
   carpet(m);

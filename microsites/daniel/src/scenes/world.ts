@@ -3,39 +3,26 @@
 /* Daniel – interactive, dependency-free WebGL exhibition.
    All environments are original procedural 3D illustrations. No source PDF imagery. */
 
-import { buildBabylonGate } from './babylon.js';
-import { buildRoyalBanquet } from './banquet.js';
+import { add, clamp, cross, dot, ease, mix, mul, norm, sub } from './core/math.js';
+import { Mesh } from './core/mesh.js';
 import { mountDeviceTilt } from './device-tilt.js';
-import { buildDreamLandscape, buildDreamSky } from './dream.js';
-import { buildNightDwelling } from './night.js';
-import { buildRoyalProvisions } from './provisions.js';
-import { buildScribalChamber } from './scribal.js';
-import { buildRoyalAudience } from './throne.js';
+import { buildBabylonGate } from './environments/babylon.js';
+import { buildRoyalBanquet } from './environments/banquet.js';
+import { buildDreamLandscape, buildDreamSky } from './environments/dream.js';
+import { buildNightDwelling } from './environments/night.js';
+import { buildRoyalProvisions } from './environments/provisions.js';
+import { buildScribalChamber } from './environments/scribal.js';
+import { buildRoyalAudience } from './environments/throne.js';
 
 const PI = Math.PI,
   TAU = PI * 2;
-const rnd = (n) => {
+const rnd = (n: number) => {
   const f = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return f - Math.floor(f);
 };
-const add = (a, b) => a.map((v, i) => v + b[i]),
-  sub = (a, b) => a.map((v, i) => v - b[i]),
-  mul = (a, s) => a.map((v) => v * s);
-const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0),
-  cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-  norm = (a) => mul(a, 1 / (Math.hypot(...a) || 1));
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const ease = (t) => t * t * (3 - 2 * t);
-const col = (h) => [
-  parseInt(h.slice(0, 2), 16) / 255,
-  parseInt(h.slice(2, 4), 16) / 255,
-  parseInt(h.slice(4, 6), 16) / 255,
-];
-const defaultStone = col('c3a67c');
-let statueHeroData = null,
-  statueHeroPromise = null,
-  gateGeometry = null;
+let statueHeroData: Float32Array | null = null,
+  statueHeroPromise: Promise<Float32Array> | null = null,
+  gateGeometry: Float32Array | null = null;
 async function requestStatueHero() {
   if (statueHeroData) return statueHeroData;
   if (!statueHeroPromise)
@@ -78,97 +65,6 @@ async function requestStatueHero() {
       throw err;
     });
   return statueHeroPromise;
-}
-class Mesh {
-  constructor() {
-    this.v = [];
-  }
-  tri(a, b, c, color, mat = 0, part = -1, ns) {
-    const n = norm(cross(sub(b, a), sub(c, a)));
-    [a, b, c].forEach((p, i) => this.v.push(...p, ...(ns ? ns[i] : n), ...color, mat, part));
-  }
-  quad(a, b, c, d, color, mat = 0, part = -1) {
-    this.tri(a, b, c, color, mat, part);
-    this.tri(a, c, d, color, mat, part);
-  }
-  box(x, y, z, w, h, d, color = defaultStone, mat = 0, part = -1, ry = 0) {
-    const c = Math.cos(ry),
-      s = Math.sin(ry);
-    const p = (a, b, k) => [x + a * c + k * s, y + b, z - a * s + k * c];
-    const v = [
-      p(-w / 2, -h / 2, -d / 2),
-      p(w / 2, -h / 2, -d / 2),
-      p(w / 2, h / 2, -d / 2),
-      p(-w / 2, h / 2, -d / 2),
-      p(-w / 2, -h / 2, d / 2),
-      p(w / 2, -h / 2, d / 2),
-      p(w / 2, h / 2, d / 2),
-      p(-w / 2, h / 2, d / 2),
-    ];
-    [
-      [0, 3, 2, 1],
-      [4, 5, 6, 7],
-      [0, 4, 7, 3],
-      [1, 2, 6, 5],
-      [3, 7, 6, 2],
-      [0, 1, 5, 4],
-    ].forEach((f) => this.quad(...f.map((i) => v[i]), color, mat, part));
-  }
-  // Lathed vessels, columns, armour and capitals.
-  lathe(x, y, z, profile, color, mat = 0, part = -1, n = 24, ratio = 1) {
-    const pt = (r, h, a) => [x + r * Math.cos(a), y + h, z + r * ratio * Math.sin(a)];
-    for (let k = 0; k < profile.length - 1; k++) {
-      const [r, h] = profile[k],
-        [r2, h2] = profile[k + 1],
-        dh = h2 - h,
-        dr = r2 - r;
-      for (let j = 0; j < n; j++) {
-        const a = (j / n) * TAU,
-          b = ((j + 1) / n) * TAU;
-        const q = [pt(r, h, a), pt(r, h, b), pt(r2, h2, b), pt(r2, h2, a)];
-        const na = norm([dh * Math.cos(a), -dr, (dh * Math.sin(a)) / ratio]),
-          nb = norm([dh * Math.cos(b), -dr, (dh * Math.sin(b)) / ratio]);
-        this.tri(q[0], q[2], q[1], color, mat, part, [na, nb, nb]);
-        this.tri(q[0], q[3], q[2], color, mat, part, [na, na, nb]);
-      }
-    }
-  }
-  ellipsoid(x, y, z, rx, ry, rz, color, mat = 0, part = -1, rot = 0, n = 20, m = 12) {
-    const c = Math.cos(rot),
-      s = Math.sin(rot);
-    const point = (a, b) => {
-      const p = [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)];
-      const q = [p[0] * rx, p[1] * ry, p[2] * rz],
-        nn = norm([p[0] / rx, p[1] / ry, p[2] / rz]);
-      return [
-        [x + q[0] * c - q[1] * s, y + q[0] * s + q[1] * c, z + q[2]],
-        [nn[0] * c - nn[1] * s, nn[0] * s + nn[1] * c, nn[2]],
-      ];
-    };
-    for (let j = 0; j < n; j++)
-      for (let k = 0; k < m; k++) {
-        const a = (j / n) * TAU,
-          b = ((j + 1) / n) * TAU,
-          u = (k / m) * PI - PI / 2,
-          v = ((k + 1) / m) * PI - PI / 2;
-        const q = [point(a, u), point(b, u), point(b, v), point(a, v)];
-        this.tri(q[0][0], q[2][0], q[1][0], color, mat, part, [q[0][1], q[2][1], q[1][1]]);
-        this.tri(q[0][0], q[3][0], q[2][0], color, mat, part, [q[0][1], q[3][1], q[2][1]]);
-      }
-  }
-  taperBetween(a, b, ra, rb, color, mat = 0, part = -1, n = 12) {
-    const d = norm(sub(b, a)),
-      side = norm(cross(d, Math.abs(d[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0])),
-      up = cross(d, side);
-    const ring = (p, r, t) => add(p, add(mul(side, Math.cos(t) * r), mul(up, Math.sin(t) * r)));
-    for (let i = 0; i < n; i++) {
-      const t = (i / n) * TAU,
-        s = ((i + 1) / n) * TAU;
-      this.quad(ring(a, ra, t), ring(a, ra, s), ring(b, rb, s), ring(b, rb, t), color, mat, part);
-      this.tri(a, ring(a, ra, s), ring(a, ra, t), color, mat, part);
-      this.tri(b, ring(b, rb, t), ring(b, rb, s), color, mat, part);
-    }
-  }
 }
 const SCENES = [
   {
@@ -248,13 +144,13 @@ const isolated = {
   target: [0, 5.42, 0],
   look: 'The image',
 };
-function matMul(a, b) {
+function matMul(a: ArrayLike<number>, b: ArrayLike<number>) {
   const r = new Float32Array(16);
   for (let i = 0; i < 4; i++)
     for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[i * 4 + j] += a[k * 4 + j] * b[i * 4 + k];
   return r;
 }
-function view(eye, target) {
+function view(eye: number[], target: number[]) {
   const f = norm(sub(eye, target)),
     r = norm(cross([0, 1, 0], f)),
     u = cross(f, r);
@@ -277,7 +173,7 @@ function view(eye, target) {
     1,
   ]);
 }
-function perspective(fov, aspect, near, far, shiftX = 0, shiftY = 0) {
+function perspective(fov: number, aspect: number, near: number, far: number, shiftX = 0, shiftY = 0) {
   const f = 1 / Math.tan(fov / 2);
   return new Float32Array([
     f / aspect,
@@ -298,7 +194,7 @@ function perspective(fov, aspect, near, far, shiftX = 0, shiftY = 0) {
     0,
   ]);
 }
-function ortho(l, r, b, t, n, f) {
+function ortho(l: number, r: number, b: number, t: number, n: number, f: number) {
   return new Float32Array([
     2 / (r - l),
     0,
@@ -318,7 +214,7 @@ function ortho(l, r, b, t, n, f) {
     1,
   ]);
 }
-function project(m, p) {
+function project(m: ArrayLike<number>, p: number[]) {
   const v = [...p, 1],
     out = [];
   for (let j = 0; j < 4; j++) out[j] = v.reduce((s, x, i) => s + x * m[i * 4 + j], 0);
@@ -1316,31 +1212,34 @@ void main(){
 `;
 const SHADOW_VS = `attribute vec3 aPosition;uniform mat4 uLightVP;void main(){gl_Position=uLightVP*vec4(aPosition,1.);}`;
 const SHADOW_FS = `precision mediump float;void main(){float d=gl_FragCoord.z;vec2 enc=fract(vec2(1.,255.)*d);enc.x-=enc.y/255.;gl_FragColor=vec4(enc,0.,1.);}`;
-function program(gl, vs, fs) {
-  const mk = (type, source) => {
+function program(gl: WebGLRenderingContext, vs: string, fs: string) {
+  const mk = (type: number, source: string) => {
     const sh = gl.createShader(type);
+    if (!sh) throw Error('Shader allocation failed');
     gl.shaderSource(sh, source);
     gl.compileShader(sh);
     if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
       const log = gl.getShaderInfoLog(sh);
       gl.deleteShader(sh);
-      throw Error(log);
+      throw Error(log ?? 'Shader compilation failed');
     }
     return sh;
   };
   const p = gl.createProgram(),
     v = mk(gl.VERTEX_SHADER, vs),
     f = mk(gl.FRAGMENT_SHADER, fs);
+  if (!p) throw Error('Program allocation failed');
   gl.attachShader(p, v);
   gl.attachShader(p, f);
   gl.linkProgram(p);
   gl.deleteShader(v);
   gl.deleteShader(f);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) ?? 'Program linking failed');
   return p;
 }
-export function mountWorld(host, index, mode = 'journey') {
-  if (!host) return null;
+export function mountWorld(element: HTMLElement | null, index: number, mode = 'journey') {
+  if (!element) return null;
+  const host = element;
   const canvas = document.createElement('canvas');
   canvas.className = 'world-canvas';
   canvas.setAttribute('aria-hidden', 'true');
@@ -1377,16 +1276,25 @@ export function mountWorld(host, index, mode = 'journey') {
   controls.setAttribute('aria-label', '3D scene instructions');
   controls.innerHTML =
     '<div class="world-mode-group"><span class="world-guide"><i></i><span>Drag to explore</span></span><button class="world-tilt-button" type="button" hidden aria-pressed="false">Enable tilt</button></div>';
-  let gl, p, sp, buffer, shadowTex, shadowFbo, shadowDepth, shadowVP, envTex;
+  let gl: WebGLRenderingContext,
+    p: WebGLProgram,
+    sp: WebGLProgram,
+    buffer: WebGLBuffer | null,
+    shadowTex: WebGLTexture | null,
+    shadowFbo: WebGLFramebuffer | null,
+    shadowDepth: WebGLRenderbuffer | null,
+    shadowVP: Float32Array<ArrayBuffer>,
+    envTex: WebGLTexture | null;
   try {
-    gl = canvas.getContext('webgl', {
+    const context = canvas.getContext('webgl', {
       alpha: true,
       antialias: true,
       premultipliedAlpha: false,
       powerPreference: 'high-performance',
       preserveDrawingBuffer: false,
     });
-    if (!gl) return null;
+    if (!context) return null;
+    gl = context;
     p = program(gl, VS, FS);
     sp = program(gl, SHADOW_VS, SHADOW_FS);
     buffer = gl.createBuffer();
@@ -1417,7 +1325,7 @@ export function mountWorld(host, index, mode = 'journey') {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.activeTexture(gl.TEXTURE0);
   } catch (err) {
-    console.warn('3D preview unavailable:', err.message);
+    console.warn('3D preview unavailable:', err instanceof Error ? err.message : String(err));
     return null;
   }
   const U = Object.fromEntries(
@@ -1449,10 +1357,10 @@ export function mountWorld(host, index, mode = 'journey') {
     ['aColour', 3, 6],
     ['aMat', 1, 9],
     ['aPart', 1, 10],
-  ].map(([n, size, off]) => [gl.getAttribLocation(p, n), size, off]);
+  ].map(([n, size, off]) => [gl.getAttribLocation(p, String(n)), Number(size), Number(off)]);
   const shadowAttr = gl.getAttribLocation(sp, 'aPosition'),
     shadowU = gl.getUniformLocation(sp, 'uLightVP');
-  let scene,
+  let scene: (typeof SCENES)[number],
     count = 0,
     shadowCount = 0,
     opaqueCount = 0,
@@ -1475,15 +1383,15 @@ export function mountWorld(host, index, mode = 'journey') {
     redMotion = matchMedia('(prefers-reduced-motion: reduce)').matches,
     launch = 0,
     enter = 0,
-    focusY = null,
+    focusY: number | null = null,
     focusZoom = 1,
-    focusAim = null,
+    focusAim: number | null = null,
     focusDistance = 1;
   let previous = 0,
-    pointer = null,
+    pointer: { id: number; x: number; y: number; moved: boolean } | null = null,
     dirty = true,
     lastFrame = 0;
-  let coords = [],
+  let coords: number[][] = [],
     envReady = false,
     envRequested = false,
     contextLost = false,
@@ -1507,12 +1415,25 @@ export function mountWorld(host, index, mode = 'journey') {
     };
     skyImage.src = '/daniel/assets/sky-dusk.jpg';
   }
-  const off = (el, type, fn, opts) => {
-    el.addEventListener(type, fn, opts);
-    return () => el.removeEventListener(type, fn, opts);
+  const off = <
+    K extends keyof (HTMLElementEventMap &
+      DocumentEventMap &
+      MediaQueryListEventMap & { webglcontextlost: Event; webglcontextrestored: Event }),
+  >(
+    el: EventTarget,
+    type: K,
+    fn: (
+      event: (HTMLElementEventMap &
+        DocumentEventMap &
+        MediaQueryListEventMap & { webglcontextlost: Event; webglcontextrestored: Event })[K],
+    ) => void,
+    opts?: AddEventListenerOptions,
+  ) => {
+    el.addEventListener(type, fn as EventListener, opts);
+    return () => el.removeEventListener(type, fn as EventListener, opts);
   };
-  const handlers = [];
-  const tiltButton = controls.querySelector('.world-tilt-button');
+  const handlers: (() => void)[] = [];
+  const tiltButton = controls.querySelector<HTMLButtonElement>('.world-tilt-button');
   handlers.push(
     mountDeviceTilt(tiltButton, (x, y) => {
       targetTiltAngle = x * 0.1;
@@ -1557,7 +1478,7 @@ export function mountWorld(host, index, mode = 'journey') {
   }
   function uploadScene(hero = false) {
     const mesh = new Mesh();
-    let geometry;
+    let geometry: Float32Array;
     heroActive = hero;
     if (index === 0 && gateGeometry) {
       geometry = gateGeometry;
@@ -1565,10 +1486,10 @@ export function mountWorld(host, index, mode = 'journey') {
       scene.build(mesh);
       const dome = new Mesh();
       if (index === 6) buildDreamSky(dome);
-      const solids = mesh.v.length + (hero ? statueHeroData.length : 0);
+      const solids = mesh.v.length + (hero ? (statueHeroData?.length ?? 0) : 0);
       geometry = new Float32Array(solids + dome.v.length);
       geometry.set(mesh.v);
-      if (hero) geometry.set(statueHeroData, mesh.v.length);
+      if (hero && statueHeroData) geometry.set(statueHeroData, mesh.v.length);
       geometry.set(dome.v, solids);
       if (index === 6) mesh.dreamSolidCount = solids / 11;
       if (index === 0) gateGeometry = geometry;
@@ -1609,7 +1530,7 @@ export function mountWorld(host, index, mode = 'journey') {
     shadow();
     dirty = true;
   }
-  function loadScene(i, anim = true) {
+  function loadScene(i: number, anim = true) {
     if (contextLost) return;
     if (host.dataset.hero === 'fallback') setFallback(false);
     index = i;
@@ -1647,7 +1568,10 @@ export function mountWorld(host, index, mode = 'journey') {
           modelStatus.textContent = '';
           // A failed download leaves a deliberate illustrated view, not the retired prototype.
           setFallback(true);
-          console.warn('Detailed statue unavailable; using illustrated view:', err.message);
+          console.warn(
+            'Detailed statue unavailable; using illustrated view:',
+            err instanceof Error ? err.message : String(err),
+          );
         });
     } else if (useHero) {
       host.dataset.heroRevision = '7';
@@ -1705,7 +1629,7 @@ export function mountWorld(host, index, mode = 'journey') {
       dirty = true;
     }
   }
-  function draw(time) {
+  function draw(time: number) {
     if (disposed) return;
     frame = requestAnimationFrame(draw);
     if (contextLost || !visible || document.hidden || host.classList.contains('world-illustrated')) return;
@@ -1998,7 +1922,7 @@ export function mountWorld(host, index, mode = 'journey') {
       // Keep navigational markers on the edge of the sculpt rather than masking the face and surfaces.
       const widths = [0.6, 1.69, 1.13, 1.04, 1.04];
       coords = levels.map((y, i) => project(VP, [Math.cos(theta) * widths[i], 0.66 + y, -Math.sin(theta) * widths[i]]));
-      host.querySelectorAll('.statue-point').forEach((b, i) => {
+      host.querySelectorAll<HTMLElement>('.statue-point').forEach((b, i) => {
         const pos = coords[i];
         if (!pos) return;
         const x = (pos[0] * 0.5 + 0.5) * host.clientWidth,
@@ -2015,7 +1939,7 @@ export function mountWorld(host, index, mode = 'journey') {
     dirty = settling || focusMoving || t < 1 || !!enter;
   }
   const maxAngle = mode === 'statue' ? PI * 4 : 1.0;
-  function rotate(by) {
+  function rotate(by: number) {
     targetAngle =
       mode === 'statue'
         ? targetAngle + by
@@ -2050,7 +1974,7 @@ export function mountWorld(host, index, mode = 'journey') {
           );
     dirty = true;
   }
-  function setFallback(yes) {
+  function setFallback(yes: boolean) {
     host.classList.toggle('world-illustrated', yes);
     host.dataset.rendering = yes ? 'illustrated' : 'webgl';
     if (yes && host.dataset.firstFrame !== 'ready') {
@@ -2061,7 +1985,7 @@ export function mountWorld(host, index, mode = 'journey') {
     controls.hidden = yes;
     if (yes) {
       if (mode === 'statue')
-        host.querySelectorAll('.statue-point').forEach((btn) => {
+        host.querySelectorAll<HTMLElement>('.statue-point').forEach((btn) => {
           btn.style.left = '50%';
           btn.style.top = 'var(--y)';
           btn.classList.remove('point-outside');
@@ -2096,7 +2020,7 @@ export function mountWorld(host, index, mode = 'journey') {
     off(host, 'pointerdown', (e) => {
       if (
         host.classList.contains('world-illustrated') ||
-        e.target.closest('button,a,input,select,.journey-copy,.portal-inner')
+        (e.target instanceof Element && e.target.closest('button,a,input,select,.journey-copy,.portal-inner'))
       )
         return;
       pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
@@ -2116,7 +2040,7 @@ export function mountWorld(host, index, mode = 'journey') {
       dirty = true;
     }),
   );
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
     handlers.push(
       off(host, type, () => {
         pointer = null;
@@ -2159,14 +2083,15 @@ export function mountWorld(host, index, mode = 'journey') {
   resize();
   frame = requestAnimationFrame(draw);
   return {
-    change(i) {
+    kind: 'world' as const,
+    change(i: number) {
       loadScene(i);
     },
     enter() {
       enter = performance.now();
       dirty = true;
     },
-    selectMaterial(i, focus = false) {
+    selectMaterial(i: number, focus = false) {
       selected = i;
       if (focus) {
         focusAim = [9.33, 7.78, 5.66, 2.72, 1.58][i];
