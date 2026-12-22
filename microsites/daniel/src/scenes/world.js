@@ -5,6 +5,7 @@
 
 import { buildBabylonGate } from './babylon.js';
 import { buildRoyalBanquet } from './banquet.js';
+import { mountDeviceTilt } from './device-tilt.js';
 import { buildDreamLandscape, buildDreamSky } from './dream.js';
 import { buildNightDwelling } from './night.js';
 import { buildRoyalProvisions } from './provisions.js';
@@ -1375,7 +1376,7 @@ export function mountWorld(host, index, mode = 'journey') {
   controls.setAttribute('role', 'group');
   controls.setAttribute('aria-label', '3D scene instructions');
   controls.innerHTML =
-    '<div class="world-mode-group"><span class="world-guide"><i></i><span>Drag to explore</span></span></div>';
+    '<div class="world-mode-group"><span class="world-guide"><i></i><span>Drag to explore</span></span><button class="world-tilt-button" type="button" hidden aria-pressed="false">Enable tilt</button></div>';
   let gl, p, sp, buffer, shadowTex, shadowFbo, shadowDepth, shadowVP, envTex;
   try {
     gl = canvas.getContext('webgl', {
@@ -1459,6 +1460,10 @@ export function mountWorld(host, index, mode = 'journey') {
     sceneGeneration = 0,
     angle = 0,
     elevation = 0,
+    tiltAngle = 0,
+    tiltElevation = 0,
+    targetTiltAngle = 0,
+    targetTiltElevation = 0,
     zoom = 1,
     targetAngle = 0,
     targetElevation = 0,
@@ -1507,6 +1512,14 @@ export function mountWorld(host, index, mode = 'journey') {
     return () => el.removeEventListener(type, fn, opts);
   };
   const handlers = [];
+  const tiltButton = controls.querySelector('.world-tilt-button');
+  handlers.push(
+    mountDeviceTilt(tiltButton, (x, y) => {
+      targetTiltAngle = x * 0.1;
+      targetTiltElevation = -y * 0.065;
+      dirty = true;
+    }),
+  );
   function shadow() {
     const centre = index === 6 ? [0, 5, 0] : index === 0 ? [0, 5, -3] : index === 5 ? [0, 4, -5] : [0, 2, -2],
       radius =
@@ -1703,7 +1716,12 @@ export function mountWorld(host, index, mode = 'journey') {
     const dt = Math.min(0.05, (time - previous) / 1000 || 0.03);
     previous = time;
     const settling =
-      Math.abs(angle - targetAngle) + Math.abs(elevation - targetElevation) + Math.abs(zoom - targetZoom) > 0.0005;
+      Math.abs(angle - targetAngle) +
+        Math.abs(elevation - targetElevation) +
+        Math.abs(tiltAngle - targetTiltAngle) +
+        Math.abs(tiltElevation - targetTiltElevation) +
+        Math.abs(zoom - targetZoom) >
+      0.0005;
     const focusMoving =
       mode === 'statue' &&
       (focusAim !== null
@@ -1721,6 +1739,8 @@ export function mountWorld(host, index, mode = 'journey') {
     const smooth = redMotion ? 1 : Math.min(1, dt * 7);
     angle += (targetAngle - angle) * smooth;
     elevation += (targetElevation - elevation) * smooth;
+    tiltAngle += (targetTiltAngle - tiltAngle) * smooth;
+    tiltElevation += (targetTiltElevation - tiltElevation) * smooth;
     zoom += (targetZoom - zoom) * smooth;
     let target = scene.target.slice(),
       pos = scene.cam.slice();
@@ -1797,14 +1817,16 @@ export function mountWorld(host, index, mode = 'journey') {
     }
     const delta = sub(pos, target),
       radius = Math.hypot(delta[0], delta[2]) * zoom,
-      theta = Math.atan2(delta[0], delta[2]) + angle;
+      viewAngle = angle + tiltAngle,
+      viewElevation = elevation + tiltElevation,
+      theta = Math.atan2(delta[0], delta[2]) + viewAngle;
     if ([0, 4, 6].includes(index) && mode !== 'statue')
-      sky.style.backgroundPosition = 'center, ' + (50 + angle * 8) + '% ' + (index === 4 ? 45 : 65) + '%';
+      sky.style.backgroundPosition = 'center, ' + (50 + viewAngle * 8) + '% ' + (index === 4 ? 45 : 65) + '%';
     const t = launch ? clamp((time - launch) / 1300, 0, 1) : 1;
     const fly = 1 + (1 - ease(t)) * 0.23;
     let E = [
       target[0] + Math.sin(theta) * radius * fly,
-      target[1] + delta[1] * zoom + elevation * Math.max(radius, 6),
+      target[1] + delta[1] * zoom + viewElevation * Math.max(radius, 6),
       target[2] + Math.cos(theta) * radius * fly,
     ];
     if (index === 0) {

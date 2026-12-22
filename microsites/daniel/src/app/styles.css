@@ -2089,6 +2089,9 @@ dialog::backdrop {
   border-radius: 50%;
   background: currentColor;
 }
+.world-tilt-button {
+  display: none;
+}
 .world-ready.statue-stage {
   aspect-ratio: 1.35;
   min-height: 420px;
@@ -3192,6 +3195,27 @@ html:has(#scripture-dialog[open]) {
 @media (max-width: 700px) {
   .world-guide {
     display: none;
+  }
+  @media (pointer: coarse) {
+    .world-tilt-button:not([hidden]) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 7px 10px;
+      border: 1px solid #d7bd8870;
+      border-radius: 0;
+      background: #071220d9;
+      color: #f0dfb7;
+      font: 600 11px / 1.2 var(--sans);
+      pointer-events: auto;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .world-tilt-button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
   }
   .portal.world-ready > .world-controls > .world-mode-group {
     right: 20px;

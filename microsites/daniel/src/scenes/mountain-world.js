@@ -4,6 +4,8 @@
    photograph is projected onto a perspective-correct relief mesh. Its depth
    is deliberately composed by hand (sky, escarpment, foothills and near
    ground), not inferred from a colour channel or presented as a film. */
+import { mountDeviceTilt } from './device-tilt.js';
+
 const IMAGE = '/daniel/assets/scene-8-kingdom.jpg';
 const ASPECT = 16 / 9;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -166,7 +168,7 @@ export function mountMountainWorld(host) {
   controls.setAttribute('role', 'group');
   controls.setAttribute('aria-label', '3D mountain scene instructions');
   controls.innerHTML =
-    '<div class="world-mode-group"><span class="world-guide"><i></i><span>Drag to explore</span></span></div>';
+    '<div class="world-mode-group"><span class="world-guide"><i></i><span>Drag to explore</span></span><button class="world-tilt-button" type="button" hidden aria-pressed="false">Enable tilt</button></div>';
   host.append(controls);
   let alive = true,
     ready = false,
@@ -190,13 +192,25 @@ export function mountMountainWorld(host) {
     z = 1,
     tx = 0,
     ty = 0,
-    tz = 1;
+    tz = 1,
+    tiltX = 0,
+    tiltY = 0,
+    targetTiltX = 0,
+    targetTiltY = 0;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const handlers = [];
   const on = (el, name, fn, options) => {
     el.addEventListener(name, fn, options);
     handlers.push(() => el.removeEventListener(name, fn, options));
   };
+  const tiltButton = controls.querySelector('.world-tilt-button');
+  handlers.push(
+    mountDeviceTilt(tiltButton, (tilt, lift) => {
+      targetTiltX = tilt * 0.075;
+      targetTiltY = lift * 0.045;
+      invalidate();
+    }),
+  );
   function invalidate() {
     dirty = true;
     if (!frame && ready && visible && !document.hidden) frame = requestAnimationFrame(draw);
@@ -237,6 +251,8 @@ export function mountMountainWorld(host) {
     x = lerp(x, tx, ease);
     y = lerp(y, ty, ease);
     z = lerp(z, tz, ease);
+    tiltX = lerp(tiltX, targetTiltX, ease);
+    tiltY = lerp(tiltY, targetTiltY, ease);
     const idle = motion.matches ? 0 : Math.sin(now * 0.00015) * 0.075;
     const aspect = canvas.width / canvas.height;
     const fit = aspect > ASPECT ? [1, aspect / ASPECT] : [ASPECT / aspect, 1];
@@ -246,7 +262,7 @@ export function mountMountainWorld(host) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(p);
     gl.uniform2f(uni.uFit, ...fit);
-    gl.uniform2f(uni.uView, x + idle, y);
+    gl.uniform2f(uni.uView, x + idle + tiltX, y + tiltY);
     gl.uniform1f(uni.uFrameY, -Math.max(0, fit[1] - 1) * 0.82);
     gl.uniform1f(uni.uFrameX, -Math.max(0, fit[0] - 1) * 0.78);
     gl.uniform1f(uni.uZoom, z * 1.018);
@@ -265,7 +281,15 @@ export function mountMountainWorld(host) {
       host.dataset.firstFrame = 'true';
     }
     dirty = false;
-    if (!motion.matches || Math.abs(x - tx) + Math.abs(y - ty) + Math.abs(z - tz) > 0.0001)
+    if (
+      !motion.matches ||
+      Math.abs(x - tx) +
+        Math.abs(y - ty) +
+        Math.abs(z - tz) +
+        Math.abs(tiltX - targetTiltX) +
+        Math.abs(tiltY - targetTiltY) >
+        0.0001
+    )
       frame = requestAnimationFrame(draw);
   }
   function action(key) {
