@@ -1,21 +1,13 @@
 :root{--ink:#172633;--ink2:#243b4b;--navy:#111b26;--cream:#f5f0e5;--paper:#faf7ef;--sand:#dbc99e;--gold:#dfb973;--bronze:#9b6b36;--muted:#6a6253;--line:#cfc4aa;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--header:0px}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header) + 24px)}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b77c2c;outline-offset:4px}button:disabled{cursor:not-allowed}img{max-width:100%;display:block}.container{width:min(1240px,calc(100% - 112px));margin:auto}.skip{position:absolute;top:-60px;left:12px;background:white;padding:12px;z-index:90}.skip:focus{top:12px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-
-.hero{min-height:clamp(510px,70vh,760px);display:flex;align-items:center;position:relative;background:#101923 url('/daniel/assets/babylon.jpg') center 54%/cover no-repeat;color:#f7edd7;isolation:isolate;overflow:hidden}.hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#09121bdb 0%,#09121b78 39%,transparent 73%),linear-gradient(0deg,#0c1821a6 0%,transparent 32%)}.hero-content{padding-top:70px;padding-bottom:90px}.eyebrow,.small-label{font-size:13px;letter-spacing:.16em;font-weight:650;text-transform:uppercase}.hero .eyebrow{color:#e4c28a;display:flex;align-items:center;gap:14px}.hero .eyebrow:before{content:"";display:block;width:42px;height:1px;background:#d8b473}.hero h1{font-family:var(--serif);font-size:clamp(100px,14vw,200px);font-weight:400;line-height:.9;margin:32px 0 20px;letter-spacing:-.075em;text-shadow:0 3px 45px #0006}.hero h1::first-letter{color:#f9edd3}.hero .subtitle{font-family:var(--serif);font-size:clamp(27px,3.3vw,45px);max-width:600px;line-height:1.16;letter-spacing:-.03em;margin:0 0 22px;color:#f6e8c9}.hero .author{font-size:15px;color:#e0d9ca;margin:0 0 33px}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border:1px solid transparent;background:var(--gold);color:#181e22;font-weight:650;text-decoration:none;transition:background .2s,transform .2s;line-height:1.3;text-align:center}.button:hover{background:#f0d29b;transform:translateY(-2px)}.button.outline{border-color:#ddc393;background:#14212b55;color:#f5eedf}.button.outline:hover{background:#14212ba8}.button.dark{background:var(--navy);color:#fff9ea}.button.dark:hover{background:var(--ink2)}.button.light{border:1px solid #a99a80;background:transparent;color:var(--ink)}.button.light:hover{background:#e6dbc3}.play-icon{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid currentColor;display:inline-block}
-.hero-foot{position:absolute;bottom:18px;right:max(26px,calc((100vw - 1240px)/2));font-size:13px;letter-spacing:.12em;color:#ebd6af;text-transform:uppercase}.series-strip{background:#172633;color:#efdfc2;border-top:1px solid #a78b5c;display:flex;justify-content:center;gap:26px;padding:15px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}.series-strip span+span:before{content:'◆';font-size:7px;vertical-align:middle;margin-right:26px;color:var(--gold)}
-.overview{padding:78px 0 86px}.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:32px}.section-heading h2,.prophecy h2{font-family:var(--serif);font-size:clamp(38px,5.2vw,66px);font-weight:400;letter-spacing:-.05em;line-height:1.05;margin:6px 0 0}.section-heading p{margin:0;color:var(--muted)}.small-label{color:var(--bronze)}.chapter-grid{display:grid;grid-template-columns:1fr 1fr;gap:46px}.chapter{border-top:3px solid var(--ink)}.chapter-title{display:flex;align-items:center;justify-content:space-between;padding:19px 0 14px;color:var(--muted);font-size:13px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}.chapter-title strong{font-family:var(--serif);font-weight:400;color:var(--ink);font-size:27px;letter-spacing:-.02em;text-transform:none}.study-card{display:grid;grid-template-columns:48px 1fr 30px;gap:14px;align-items:center;padding:22px 0;border-top:1px solid var(--line);transition:background .2s,padding .2s;min-height:110px}.study-card:hover{background:#e9dfc7;padding-left:13px;padding-right:13px}.num{font-family:var(--serif);font-size:29px;color:#9e7741;font-weight:400;line-height:1}.study-card h3{font-family:var(--serif);font-size:clamp(23px,2.45vw,29px);font-weight:400;letter-spacing:-.035em;line-height:1.08;margin:0 0 6px}.study-card p{margin:0;font-size:14px;color:var(--muted)}.card-play{border:1px solid #a78d63;color:#795a33;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;justify-self:end}.study-card:hover .card-play{color:var(--cream);background:var(--ink);border-color:var(--ink)}
-
-.feature{color:#f5ead4;background:#142430;display:grid;grid-template-columns:1.1fr 1fr;min-height:420px}.feature-art{min-height:350px;background:#2d3b45 url('/daniel/assets/prophecy-dream.jpg') center 44%/cover no-repeat;position:relative}.feature-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 70%,#14243055)}.feature-text{max-width:610px;padding:64px 64px 58px 54px;align-self:center}.feature-text .small-label{color:var(--gold)}.feature h2{font-size:clamp(36px,4.1vw,56px);font-family:var(--serif);line-height:1.07;font-weight:400;letter-spacing:-.04em;margin:14px 0 28px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header) + 24px)}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b77c2c;outline-offset:4px}button:disabled{cursor:not-allowed}img{max-width:100%;display:block}.container{width:min(1240px,calc(100% - 112px));margin:auto}.skip{position:absolute;top:-60px;left:12px;background:white;padding:12px;z-index:90}.skip:focus{top:12px}.eyebrow,.small-label{font-size:13px;letter-spacing:.16em;font-weight:650;text-transform:uppercase}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border:1px solid transparent;background:var(--gold);color:#181e22;font-weight:650;text-decoration:none;transition:background .2s,transform .2s;line-height:1.3;text-align:center}.button:hover{background:#f0d29b;transform:translateY(-2px)}.button.dark{background:var(--navy);color:#fff9ea}.button.dark:hover{background:var(--ink2)}.play-icon{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid currentColor;display:inline-block}.small-label{color:var(--bronze)}
 .quote-band{background:#eae0c8;padding:72px 0;text-align:center}.quote-band blockquote{font-family:var(--serif);font-size:clamp(26px,3.5vw,42px);line-height:1.35;letter-spacing:-.025em;max-width:1000px;margin:0 auto 22px}.quote-band .small-label{font-size:14px}
 footer{background:var(--navy);color:#e9dfc8;padding:45px 0;border-top:1px solid #c3a47155}.footer-inner{display:flex;justify-content:space-between;gap:25px}.footer-brand{font-family:var(--serif);font-size:35px;letter-spacing:.12em}.footer-inner p{margin:0;font-size:14px}.footer-inner>div:last-child{display:flex;gap:10px;flex-direction:column;font-size:14px;text-align:right}.footer-inner a:hover{color:var(--gold)}
 .study-banner{color:#f5ecd7;background:#152532;position:relative;isolation:isolate;overflow:hidden}.study-banner:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#111d2a 0%,#111d2af0 30%,#111d2a88 66%,#111d2a88),url('/daniel/assets/babylon.jpg') center 58%/cover}.study-banner .container{padding:34px 0 55px}.breadcrumb{font-size:14px;color:#ddc38e;display:inline-block;margin-bottom:24px}.breadcrumb:hover{text-decoration:underline}.study-banner .small-label{color:#e3c08a}.study-banner h1{font-family:var(--serif);font-size:clamp(42px,6.3vw,83px);font-weight:400;line-height:1.06;letter-spacing:-.045em;margin:10px 0 16px;max-width:1000px}.study-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#eadbc2;font-size:15px}.study-meta .ref{color:#f2d59c}.study-layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:55px;padding:42px 0 72px;align-items:start}.side{position:sticky;top:calc(var(--header) + 23px);max-height:calc(100vh - var(--header) - 45px);overflow:auto;padding-right:10px;scrollbar-width:thin}.side h2{font-size:13px;text-transform:uppercase;letter-spacing:.13em;margin:0 0 12px;color:#87734e}.side a{display:block;padding:9px 0;font-size:14px;line-height:1.35;color:#5f5b4d;border-bottom:1px solid #cfc4aa88}.side a.active{color:#172633;font-weight:700;border-bottom-color:#a27740}.side a:hover{color:#946025}.side .toc{margin-top:28px}.side .toc a{padding:8px 0}.mobile-select{display:none}
 .content-col{min-width:0;max-width:900px}.video-bar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;color:var(--ink)}.video-bar h2{font-weight:650;font-size:15px;letter-spacing:.085em;text-transform:uppercase;margin:0}.video-bar a{font-size:13px;color:var(--bronze);text-decoration:underline}.video-frame{aspect-ratio:16/9;background:#111b26;position:relative;display:grid;place-items:center;overflow:hidden;color:white;box-shadow:0 12px 28px #34312424}.video-frame iframe{width:100%;height:100%;border:0;position:absolute;inset:0}.video-cover{position:absolute;inset:0;width:100%;height:100%;border:0;background:linear-gradient(#0b162225,#0b1622b0),url('/daniel/assets/babylon.jpg') center/cover;color:white;display:flex;flex-direction:column;justify-content:center;align-items:center;text-shadow:0 2px 7px #000;gap:10px}.video-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.66}.video-cover .vid-play{background:#132131b8;border:1px solid #f1e3be;border-radius:50%;width:76px;height:76px;display:grid;place-items:center;z-index:1;transition:transform .2s}.video-cover:hover .vid-play{transform:scale(1.08)}.vid-play .play-icon{border-top-width:11px;border-bottom-width:11px;border-left-width:17px;margin-left:4px;color:#ffedc4}.video-cover .video-text{position:relative;font-weight:600;font-size:16px;z-index:1;background:#112132c9;padding:5px 12px}.video-note{font-size:13px;color:var(--muted);margin:9px 0 0}.study-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.study-controls h2{font-family:var(--serif);font-size:31px;font-weight:400;margin:0;line-height:1.2}.textsize{display:flex;gap:3px;align-items:center}.textsize button{border:1px solid #bcb094;background:transparent;padding:4px 12px;color:var(--ink)}.textsize button:hover{background:#e6dbc3}
-.notes{font-family:var(--serif);font-size:20px;line-height:1.7;max-width:768px;padding:0 0 26px;color:#25333e;--note-size:20px;font-size:var(--note-size)}.content-col > .notes{width:100%;max-width:none}.notes h2{font-family:var(--serif);font-size:clamp(28px,3.3vw,41px);line-height:1.18;font-weight:400;letter-spacing:-.04em;margin:46px 0 21px;color:var(--ink);scroll-margin-top:calc(var(--header) + 26px)}.notes h3{font-family:var(--sans);font-size:1.04em;line-height:1.4;font-weight:670;margin:25px 0 7px;color:#355064;scroll-margin-top:calc(var(--header) + 26px)}.notes h2+h3{margin-top:9px}.notes p{margin:0 0 18px}.notes blockquote{border-left:3px solid #b38b4f;background:#e9e1cf;margin:24px 0;padding:16px 24px;font-style:italic;font-size:1.03em;line-height:1.5;color:#35483c}.notes .callout{font-size:1.21em;font-style:italic;line-height:1.35;border-top:1px solid #c0a877;border-bottom:1px solid #c0a877;padding:22px 5px;text-align:center;margin:30px 0;color:#90602d}.ref{display:inline;padding:0;border:0;background:none;color:#94632e;text-decoration:underline;text-decoration-color:#b18c5c;text-underline-offset:3px;font:inherit;cursor:pointer;text-align:inherit}.ref:hover{color:#5c411f;text-decoration-thickness:2px}.study-meta .ref:hover{color:white}.notes blockquote .ref{color:#5e633d}.reading-progress{height:3px;position:fixed;top:var(--header);left:0;background:#d3ab69;width:0;z-index:32}.study-end{padding:0 0 24px}.next-prev{display:grid;grid-template-columns:1fr 1fr;gap:14px}.next-prev a{border:1px solid var(--line);padding:18px 20px;display:block;background:#eee5d2}.next-prev a:hover{border-color:var(--bronze)}.next-prev strong{font-family:var(--serif);font-size:23px;font-weight:400;line-height:1.25;display:block;margin-top:7px}.next-prev span{font-size:13px;color:var(--bronze);text-transform:uppercase;letter-spacing:.1em}
-.prophecy{padding:54px 0 70px}.prophecy-grid{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:start;margin-top:35px}.timeline{padding-left:26px;border-left:1px solid #ba9d6b}.timeline-entry{position:relative;margin:0 0 12px;background:#eae0c9;padding:18px 20px;border:1px solid #d6c7a1}.timeline-entry:before{content:"";position:absolute;left:-32px;top:28px;width:10px;height:10px;background:#aa824b;border:2px solid var(--cream);border-radius:50%}.timeline-entry h3{font-family:var(--serif);font-size:25px;font-weight:400;margin:0 0 4px;line-height:1.1}.timeline-entry p{font-size:16px;margin:0;color:#4f5149}.prophecy-grid .notes h3{font-size:22px}.prophecy-grid .notes h3:first-child{margin-top:0}.prophecy .illustration{width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:28px}.loading{padding:70px;text-align:center}
+.notes{font-family:var(--serif);font-size:20px;line-height:1.7;max-width:768px;padding:0 0 26px;color:#25333e;--note-size:20px;font-size:var(--note-size)}.content-col > .notes{width:100%;max-width:none}.notes h2{font-family:var(--serif);font-size:clamp(28px,3.3vw,41px);line-height:1.18;font-weight:400;letter-spacing:-.04em;margin:46px 0 21px;color:var(--ink);scroll-margin-top:calc(var(--header) + 26px)}.notes h3{font-family:var(--sans);font-size:1.04em;line-height:1.4;font-weight:670;margin:25px 0 7px;color:#355064;scroll-margin-top:calc(var(--header) + 26px)}.notes h2+h3{margin-top:9px}.notes p{margin:0 0 18px}.notes blockquote{border-left:3px solid #b38b4f;background:#e9e1cf;margin:24px 0;padding:16px 24px;font-style:italic;font-size:1.03em;line-height:1.5;color:#35483c}.notes .callout{font-size:1.21em;font-style:italic;line-height:1.35;border-top:1px solid #c0a877;border-bottom:1px solid #c0a877;padding:22px 5px;text-align:center;margin:30px 0;color:#90602d}.ref{display:inline;padding:0;border:0;background:none;color:#94632e;text-decoration:underline;text-decoration-color:#b18c5c;text-underline-offset:3px;font:inherit;cursor:pointer;text-align:inherit}.ref:hover{color:#5c411f;text-decoration-thickness:2px}.study-meta .ref:hover{color:white}.notes blockquote .ref{color:#5e633d}.reading-progress{height:3px;position:fixed;top:var(--header);left:0;background:#d3ab69;width:0;z-index:32}.study-end{padding:0 0 24px}.next-prev{display:grid;grid-template-columns:1fr 1fr;gap:14px}.next-prev a{border:1px solid var(--line);padding:18px 20px;display:block;background:#eee5d2}.next-prev a:hover{border-color:var(--bronze)}.next-prev strong{font-family:var(--serif);font-size:23px;font-weight:400;line-height:1.25;display:block;margin-top:7px}.next-prev span{font-size:13px;color:var(--bronze);text-transform:uppercase;letter-spacing:.1em}.loading{padding:70px;text-align:center}
 dialog{border:0;box-shadow:0 16px 50px #0005;color:var(--ink);background:var(--paper)}dialog::backdrop{background:#0a1522a8;backdrop-filter:blur(2px)}.drawer{position:fixed;inset:0 0 0 auto;max-height:100%;height:100%;width:min(100%,520px);max-width:100%;margin:0;padding:28px 32px 42px;overflow:auto}.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.close{font-size:32px;line-height:1;min-width:44px;min-height:44px;border:1px solid #c4b99d;color:var(--ink);background:none}.close:hover{background:#e6dbc3}.drawer h2{font-family:var(--serif);font-size:33px;font-weight:400;line-height:1.18;margin:22px 0}.verses h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:20px 0 12px}.verses p{font-family:var(--serif);font-size:19px;line-height:1.65;margin:0 0 12px}.verses sup{font-size:12px;font-family:var(--sans);color:#82663b;font-weight:650;margin-right:7px}
-@media(max-width:1000px){.container{width:calc(100% - 64px)}.study-layout{grid-template-columns:190px minmax(0,1fr);gap:30px}.chapter-grid{gap:25px}.feature-text{padding:35px}.hero h1{font-size:clamp(95px,16vw,168px)}}
-@media(max-width:700px){.container{width:calc(100% - 36px)}.hero{min-height:610px;background-position:60% center;align-items:flex-end}.hero:before{background:linear-gradient(0deg,#0a1420f5 0%,#0a1420c9 42%,#0a142023 100%)}.hero-content{padding:0 0 74px}.hero .eyebrow{font-size:11px;letter-spacing:.13em}.hero .eyebrow:before{width:22px}.hero h1{font-size:clamp(80px,20vw,125px);margin:22px 0 15px}.hero .subtitle{font-size:31px;max-width:410px}.hero .author{font-size:14px;margin-bottom:23px}.hero-foot{bottom:17px;font-size:11px;right:18px}.button{padding:11px 16px;font-size:14px;min-height:45px}.series-strip{font-size:11px;letter-spacing:.05em;gap:12px;padding:12px 9px}.series-strip span+span:before{margin-right:12px}.overview{padding:48px 0}.section-heading{align-items:flex-start;gap:14px;flex-direction:column;margin-bottom:23px}.section-heading h2{font-size:43px}.chapter-grid{grid-template-columns:1fr;gap:28px}.chapter-title{padding:15px 0}.study-card{grid-template-columns:37px 1fr 30px;gap:10px;min-height:87px;padding:14px 0}.study-card h3{font-size:24px}.study-card p{font-size:13px}.num{font-size:25px}.card-play{width:30px;height:30px}.feature{display:flex;flex-direction:column}.feature-art{min-height:260px;aspect-ratio:1.55;background-position:center}.feature-text{padding:32px 20px 40px}.feature h2{font-size:41px}.quote-band{padding:45px 0}.quote-band blockquote{font-size:27px}.footer-inner{flex-direction:column}.footer-inner>div:last-child{text-align:left}.study-banner .container{padding:25px 0 35px}.study-banner h1{font-size:clamp(40px,10vw,57px)}.breadcrumb{margin-bottom:16px}.study-meta{font-size:14px;gap:7px 12px}.study-layout{display:block;padding:21px 0 48px}.side{display:none}.mobile-select{display:block;width:100%;margin:0 0 23px}.mobile-select label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}.mobile-select select{width:100%;background:#eae0cb;color:var(--ink);border:1px solid #c5b691;padding:12px;min-height:46px}.video-bar h2{font-size:13px}.video-bar a{font-size:12px}.study-controls{margin-top:24px;flex-wrap:wrap}.study-controls h2{font-size:27px}.notes{--note-size:18px;line-height:1.65}.notes h2{font-size:30px;margin:32px 0 15px}.notes h3{font-size:19px;margin:21px 0 6px}.notes p{margin-bottom:15px}.notes blockquote{margin:20px 0;padding:12px 16px}.notes .callout{padding:20px 0}.next-prev{grid-template-columns:1fr}.prophecy{padding:35px 0 50px}.prophecy-grid{grid-template-columns:1fr;gap:20px}.drawer{padding:20px 20px 38px}.feature-art:after{background:none}}
-@media(max-width:370px){.hero h1{font-size:78px}.series-strip{gap:7px}.series-strip span+span:before{margin-right:7px}.hero .subtitle{font-size:27px}}
+@media(max-width:1000px){.container{width:calc(100% - 64px)}.study-layout{grid-template-columns:190px minmax(0,1fr);gap:30px}}
+@media(max-width:700px){.container{width:calc(100% - 36px)}.button{padding:11px 16px;font-size:14px;min-height:45px}.quote-band{padding:45px 0}.quote-band blockquote{font-size:27px}.footer-inner{flex-direction:column}.footer-inner>div:last-child{text-align:left}.study-banner .container{padding:25px 0 35px}.study-banner h1{font-size:clamp(40px,10vw,57px)}.breadcrumb{margin-bottom:16px}.study-meta{font-size:14px;gap:7px 12px}.study-layout{display:block;padding:21px 0 48px}.side{display:none}.mobile-select{display:block;width:100%;margin:0 0 23px}.mobile-select label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}.mobile-select select{width:100%;background:#eae0cb;color:var(--ink);border:1px solid #c5b691;padding:12px;min-height:46px}.video-bar h2{font-size:13px}.video-bar a{font-size:12px}.study-controls{margin-top:24px;flex-wrap:wrap}.study-controls h2{font-size:27px}.notes{--note-size:18px;line-height:1.65}.notes h2{font-size:30px;margin:32px 0 15px}.notes h3{font-size:19px;margin:21px 0 6px}.notes p{margin-bottom:15px}.notes blockquote{margin:20px 0;padding:12px 16px}.notes .callout{padding:20px 0}.next-prev{grid-template-columns:1fr}.drawer{padding:20px 20px 38px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 /* Cinematic journey and immersive scene navigation */
 :root{--night:#0b131c;--lapis:#101c2b;--brass:#caa36b;--ivory:#f3e7ca}
@@ -40,7 +32,6 @@ dialog{border:0;box-shadow:0 16px 50px #0005;color:var(--ink);background:var(--p
 .portal.entering .portal-image{animation:enter-gate .82s cubic-bezier(.6,.01,.28,.99) both}
 .portal.entering .portal-inner{animation:enter-fade .65s ease both;pointer-events:none}.portal.entering .portal-overlay{animation:portal-dark .75s ease both}
 @keyframes portal-pan{from{transform:scale(1.085)}to{transform:scale(1.01)}}@keyframes portal-title{from{transform:translateY(20px);opacity:0;filter:blur(5px)}to{transform:translateY(0);opacity:1;filter:blur(0)}}@keyframes enter-gate{0%{transform:scale(1.035)}100%{transform:scale(1.65) translate(-8%,2%)}}@keyframes enter-fade{0%{opacity:1;transform:translateZ(0)}100%{opacity:0;transform:translateZ(190px);filter:blur(7px)}}@keyframes portal-dark{0%{opacity:1}70%{opacity:.35}100%{background:#090f19;opacity:1}}
-.home-folio{background:#e8ddc4;padding:48px 0}.home-folio-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}.home-folio h2{font:400 clamp(34px,4.35vw,61px)/1.08 var(--serif);letter-spacing:-.04em;margin:15px 0 29px;max-width:630px}.home-folio-image{aspect-ratio:2.3/1;background:url('/daniel/assets/scene-2.jpg') center/cover;box-shadow:0 15px 35px #483d3829;border:1px solid #ae9467}
 .journey{background:var(--night);color:var(--ivory)}
 .journey-stage{position:relative;min-height:clamp(490px,calc(100svh - var(--header) - 185px),850px);display:grid;isolation:isolate;overflow:hidden;outline:none}
 .journey-stage:focus-visible{outline:2px solid #c9a875;outline-offset:-3px}
@@ -74,18 +65,12 @@ dialog{border:0;box-shadow:0 16px 50px #0005;color:var(--ink);background:var(--p
 .video-cover .vid-play{background:#0e1b2a9c;box-shadow:0 0 0 9px #d5b17a22,0 0 0 18px #d5b17a0f;transition:transform .25s,box-shadow .25s}.video-cover:hover .vid-play{box-shadow:0 0 0 13px #d5b17a33,0 0 0 24px #d5b17a13;transform:scale(1.08)}
 .section-select{display:none}.notes h2{border-top:1px solid #c8b898;padding-top:24px}.notes h2:first-child{border-top:0;padding-top:0}.notes .ref{white-space:normal;overflow-wrap:anywhere}
 .notes p[id]{scroll-margin-top:calc(var(--header) + 30px)}
-/* An original, interactive close-up of the five materials of Nebuchadnezzar's image. */
-.prophecy-page{background:#0e1a28;color:#eee4ce}
-.prophecy-intro{padding:45px 0 28px}.prophecy-intro .small-label{color:#d6b47a}.prophecy-intro h1{font:400 clamp(39px,6.3vw,76px)/1.03 var(--serif);letter-spacing:-.048em;margin:13px 0 24px;max-width:1050px}
-.statue-experience{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:42px;align-items:center;padding:14px 0 62px}.statue-stage{position:relative;min-height:550px;aspect-ratio:3/2;border:1px solid #a78d5c4d;background:url('/daniel/assets/prophecy-dream.jpg') center center/cover;isolation:isolate;overflow:hidden}.statue-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07121e67,transparent 20%,transparent 78%,#07121e33);pointer-events:none}.statue-stage:after{content:"";position:absolute;inset:8px;border:1px solid #c8ae783d;pointer-events:none;clip-path:polygon(0 0,12% 0,12% 2%,2% 2%,2% 12%,0 12%,0 100%,12% 100%,12% 98%,2% 98%,2% 88%,0 88%,0 0,100% 0,100% 12%,98% 12%,98% 2%,88% 2%,88% 0,100% 0,100% 100%,88% 100%,88% 98%,98% 98%,98% 88%,100% 88%,100% 100%)}
-.statue-point{position:absolute;left:50%;top:var(--y);width:28px;height:28px;background:#122538c9;color:#fff1c8;border:2px solid #f1cf8e;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 7px #e8c67d22;display:grid;place-items:center;z-index:2;font-size:12px;font-weight:650;transition:box-shadow .22s,background .22s}.statue-point.active{background:#eac781;color:#14263a;box-shadow:0 0 0 8px #e8c67d44,0 0 24px 11px #e8c67d48}.statue-point:hover{box-shadow:0 0 0 10px #e8c67d45}
-.statue-panel{max-height:560px;overflow:auto;scrollbar-width:thin;padding:0 7px 4px 0}.statue-tabs{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:20px;margin-bottom:24px;border-bottom:1px solid #be9f6b4d}.material-tab{background:#192b3f;border:1px solid #ad9669;color:#e4d7bc;font-family:var(--serif);font-size:20px;min-width:41px;min-height:40px}.material-tab.active{background:#d9b773;color:#142130}.statue-panel h2{font:400 clamp(27px,3.3vw,43px)/1.08 var(--serif);letter-spacing:-.04em;margin:0 0 22px;color:#f1e0ba}.statue-panel .notes{color:#e8dcc4;font-size:18px;line-height:1.62;padding:0}.statue-panel .notes h2,.statue-panel .notes h3{font-size:20px;color:#f2d79b;border:0;padding:0;margin:15px 0 8px}.statue-panel .notes p{margin-bottom:17px}.statue-panel .notes .ref{color:#edcd8a;text-decoration-color:#c9a772}.statue-panel .notes blockquote{background:#1d3043;color:#efe3c4;border-left-color:#cba56d}
-.prophecy-timeline-section{background:#eae0c8;color:#172633;padding:65px 0}.prophecy-timeline-section h2{font:400 clamp(37px,5vw,60px)/1.08 var(--serif);letter-spacing:-.04em;margin:0 0 34px}
-.prophecy-timeline-section .prophecy-grid{gap:52px;margin-top:0}.timeline-entry{background:#f2e8d3}.timeline-entry h3{font-size:25px}.timeline-entry button.stage-select{border:none;background:transparent;font:inherit;padding:0;text-align:left;width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;color:inherit}.timeline-entry.active{border-color:#9b743c;background:#d8c399;box-shadow:inset 4px 0 #9b743c}.timeline-entry.active:before{background:#735224;box-shadow:0 0 0 4px #a88a5645}.timeline-entry p{margin-top:7px}.timeline-entry h3{margin:0}.timeline-detail{position:sticky;top:calc(var(--header) + 26px)}.timeline-detail .selection{padding:23px 25px;border:1px solid #baa677;background:#f4edda;margin-bottom:25px}.timeline-detail h3{font:400 29px/1.15 var(--serif);margin:0 0 9px}.timeline-detail .selection p{font:400 19px/1.45 var(--serif);margin:0}.timeline-detail .notes h3{font-family:var(--serif);font-size:26px;line-height:1.2}
-@media(max-width:1000px){.portal h1{font-size:clamp(106px,15vw,160px)}.journey-inner{gap:22px}.rail-title{font-size:12px}.statue-experience{gap:25px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.statue-stage{min-height:480px}.statue-panel{max-height:480px}}
+/* An original, interactive close-up of the five materials of Nebuchadnezzar's image. */.statue-stage{position:relative;min-height:550px;aspect-ratio:3/2;border:1px solid #a78d5c4d;background:url('/daniel/assets/prophecy-dream.jpg') center center/cover;isolation:isolate;overflow:hidden}.statue-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07121e67,transparent 20%,transparent 78%,#07121e33);pointer-events:none}.statue-stage:after{content:"";position:absolute;inset:8px;border:1px solid #c8ae783d;pointer-events:none;clip-path:polygon(0 0,12% 0,12% 2%,2% 2%,2% 12%,0 12%,0 100%,12% 100%,12% 98%,2% 98%,2% 88%,0 88%,0 0,100% 0,100% 12%,98% 12%,98% 2%,88% 2%,88% 0,100% 0,100% 100%,88% 100%,88% 98%,98% 98%,98% 88%,100% 88%,100% 100%)}
+.statue-point{position:absolute;left:50%;top:var(--y);width:28px;height:28px;background:#122538c9;color:#fff1c8;border:2px solid #f1cf8e;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 7px #e8c67d22;display:grid;place-items:center;z-index:2;font-size:12px;font-weight:650;transition:box-shadow .22s,background .22s}.statue-point.active{background:#eac781;color:#14263a;box-shadow:0 0 0 8px #e8c67d44,0 0 24px 11px #e8c67d48}.statue-point:hover{box-shadow:0 0 0 10px #e8c67d45}.material-tab{background:#192b3f;border:1px solid #ad9669;color:#e4d7bc;font-family:var(--serif);font-size:20px;min-width:41px;min-height:40px}.material-tab.active{background:#d9b773;color:#142130}
+@media(max-width:1000px){.portal h1{font-size:clamp(106px,15vw,160px)}.journey-inner{gap:22px}.rail-title{font-size:12px}.statue-stage{min-height:480px}}
 @media(max-width:700px){
-.portal{height:calc(100svh - var(--header));min-height:620px;max-height:820px;display:flex;align-items:flex-end}.portal:after{inset:12px}.portal-image{background-position:60% center}.portal-overlay{background:linear-gradient(0deg,#0a1420f7 0%,#0a1420ce 40%,#08111c28 95%)}.portal-content{padding:0 0 110px;margin-top:auto;margin-bottom:0}.portal-inner{max-width:100%}.portal .eyebrow{font-size:11px;line-height:1.2;letter-spacing:.17em;margin-bottom:20px}.portal .eyebrow:before{width:22px}.portal h1{font-size:clamp(81px,20vw,126px);letter-spacing:-.04em;margin:0 0 24px}.portal .subtitle{font-size:clamp(29px,8vw,39px);margin-bottom:15px}.portal .author{font-size:14px;margin-bottom:24px}.portal-rule{margin-bottom:16px}.portal-actions{gap:16px}.enter-button{min-height:54px;font-size:15px;padding:9px 15px 9px 11px}.enter-ring{width:29px;height:29px}.portal-continue{font-size:13px}.portal-foot{left:18px;right:18px;bottom:25px;gap:14px;font-size:10px;letter-spacing:.08em}.home-folio{padding:35px 0}.home-folio-layout{grid-template-columns:1fr;gap:25px}.home-folio h2{font-size:37px}.home-folio-image{aspect-ratio:2.1}
-.journey-stage{min-height:max(490px,calc(100svh - var(--header) - 160px))}.journey-scene{align-items:flex-end}.journey-art{background-position:57% center}.journey-vignette{background:linear-gradient(0deg,#09131ff5 0%,#09131fd6 32%,#0a152a40 78%,#0a152a31)}.journey-inner{display:block;padding:70px 0 26px}.journey-copy{max-width:100%}.journey-copy h1{font-size:clamp(39px,10.8vw,59px);margin:13px 0 16px;line-height:1.04}.scene-ref{font-size:14px}.scene-quote{font-size:17px;line-height:1.34;-webkit-line-clamp:3;margin-bottom:14px;padding-left:10px}.journey-date{font-size:12px;margin-bottom:18px}.journey .actions{gap:10px}.journey .actions .button{min-height:46px;font-size:13px;padding:11px 13px}.journey-top-title{font-size:11px;letter-spacing:.08em}.journey-top{margin-bottom:10px}.console-inner{padding:11px 0 16px}.journey-controls button{width:36px;height:33px;font-size:25px}.rail-track{gap:5px}.rail-dot{width:34px;height:34px;font-size:14px;box-shadow:inset 0 0 0 3px #172534}.rail-step{padding:0;gap:4px}.rail-step.selected .rail-dot{box-shadow:inset 0 0 0 3px #b78e54}.rail-title{display:none}.rail-line{top:17px}.rail-chapters{font-size:11px;letter-spacing:.08em;margin-bottom:10px;gap:12px}.study-banner .container{padding:26px 0 42px}.study-layout{padding-top:21px}.section-select{display:block;padding:13px 0 0}.section-select label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}.section-select select{width:100%;min-height:45px;padding:9px 10px;background:#eee4ce;color:var(--ink);border:1px solid #c8b58f}.notes h2{padding-top:19px}.prophecy-intro{padding:28px 0 8px}.prophecy-intro h1{font-size:44px}.statue-experience{display:flex;flex-direction:column;gap:24px;align-items:stretch;padding-bottom:37px}.statue-stage{min-height:400px;aspect-ratio:unset;background-size:auto 100%;background-position:center}.statue-panel{max-height:unset;padding:0}.statue-panel .notes{font-size:18px}.statue-panel h2{font-size:31px}.statue-tabs{margin-bottom:17px;padding-bottom:15px;gap:9px}.material-tab{min-height:43px;min-width:45px}.prophecy-timeline-section{padding:43px 0}.prophecy-timeline-section h2{font-size:39px}.prophecy-timeline-section .prophecy-grid{gap:20px}.timeline-detail{position:static}.timeline-detail .selection{padding:20px}.timeline-detail .notes h3{font-size:25px}
+.portal{height:calc(100svh - var(--header));min-height:620px;max-height:820px;display:flex;align-items:flex-end}.portal:after{inset:12px}.portal-image{background-position:60% center}.portal-overlay{background:linear-gradient(0deg,#0a1420f7 0%,#0a1420ce 40%,#08111c28 95%)}.portal-content{padding:0 0 110px;margin-top:auto;margin-bottom:0}.portal-inner{max-width:100%}.portal .eyebrow{font-size:11px;line-height:1.2;letter-spacing:.17em;margin-bottom:20px}.portal .eyebrow:before{width:22px}.portal h1{font-size:clamp(81px,20vw,126px);letter-spacing:-.04em;margin:0 0 24px}.portal .subtitle{font-size:clamp(29px,8vw,39px);margin-bottom:15px}.portal .author{font-size:14px;margin-bottom:24px}.portal-rule{margin-bottom:16px}.portal-actions{gap:16px}.enter-button{min-height:54px;font-size:15px;padding:9px 15px 9px 11px}.enter-ring{width:29px;height:29px}.portal-continue{font-size:13px}.portal-foot{left:18px;right:18px;bottom:25px;gap:14px;font-size:10px;letter-spacing:.08em}
+.journey-stage{min-height:max(490px,calc(100svh - var(--header) - 160px))}.journey-scene{align-items:flex-end}.journey-art{background-position:57% center}.journey-vignette{background:linear-gradient(0deg,#09131ff5 0%,#09131fd6 32%,#0a152a40 78%,#0a152a31)}.journey-inner{display:block;padding:70px 0 26px}.journey-copy{max-width:100%}.journey-copy h1{font-size:clamp(39px,10.8vw,59px);margin:13px 0 16px;line-height:1.04}.scene-ref{font-size:14px}.scene-quote{font-size:17px;line-height:1.34;-webkit-line-clamp:3;margin-bottom:14px;padding-left:10px}.journey-date{font-size:12px;margin-bottom:18px}.journey .actions{gap:10px}.journey .actions .button{min-height:46px;font-size:13px;padding:11px 13px}.journey-top-title{font-size:11px;letter-spacing:.08em}.journey-top{margin-bottom:10px}.console-inner{padding:11px 0 16px}.journey-controls button{width:36px;height:33px;font-size:25px}.rail-track{gap:5px}.rail-dot{width:34px;height:34px;font-size:14px;box-shadow:inset 0 0 0 3px #172534}.rail-step{padding:0;gap:4px}.rail-step.selected .rail-dot{box-shadow:inset 0 0 0 3px #b78e54}.rail-title{display:none}.rail-line{top:17px}.rail-chapters{font-size:11px;letter-spacing:.08em;margin-bottom:10px;gap:12px}.study-banner .container{padding:26px 0 42px}.study-layout{padding-top:21px}.section-select{display:block;padding:13px 0 0}.section-select label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}.section-select select{width:100%;min-height:45px;padding:9px 10px;background:#eee4ce;color:var(--ink);border:1px solid #c8b58f}.notes h2{padding-top:19px}.statue-stage{min-height:400px;aspect-ratio:unset;background-size:auto 100%;background-position:center}.material-tab{min-height:43px;min-width:45px}
 }
 @media(max-width:370px){.portal h1{font-size:71px}.portal .subtitle{font-size:28px}.portal-actions{gap:10px}.portal-continue{font-size:12px}.rail-dot{height:31px;width:31px}.journey-stage{min-height:525px}.journey .actions .button{font-size:12px;padding:10px}}
 @media(prefers-reduced-motion:reduce){.portal-image,.portal-inner,.journey-scene,.journey-art,.study-banner h1{animation:none!important}.portal.entering .portal-overlay{background:#09131c}}
@@ -111,9 +96,6 @@ dialog{border:0;box-shadow:0 16px 50px #0005;color:var(--ink);background:var(--p
 }
 @media(max-width:370px){.rail-dot,.rail-step.selected .rail-dot{width:30px;height:30px;min-height:30px}.rail-line{top:15px}.portal{min-height:520px}}
 .reading-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.timeline-verses{border-top:1px solid #c4af84;margin:18px 0 0;padding:14px 0 0}
-.timeline-verses .small-label{display:block;margin-bottom:10px;font-size:11px}
-.timeline-detail .timeline-verses p{font-size:17px;line-height:1.5;margin-bottom:12px}.timeline-verses sup{color:#8b6839;font:600 11px var(--sans)}
 /* Final responsive corrections from browser inspection. */
 .journey-stage{min-height:clamp(450px,calc(100svh - var(--header) - 285px),800px)}
 .journey-scene[data-study="7"] .journey-art{background-size:auto 100%,cover;background-position:right center,center;background-repeat:no-repeat;background-color:#0c1623}
@@ -121,13 +103,8 @@ dialog{border:0;box-shadow:0 16px 50px #0005;color:var(--ink);background:var(--p
 @keyframes scene-camera-statue{from{transform:scale(1.025)}to{transform:scale(1)}}
 .study-controls{scroll-margin-top:15px}
 .side a.section-active{color:#805620;border-left:2px solid #a87b3d;padding-left:8px;font-weight:650}
-.statue-experience{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
-.statue-stage{width:100%;height:auto;min-height:0;aspect-ratio:3/2;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#0e1a28}
-.statue-panel{min-width:0;max-height:unset;overflow:visible;padding-top:6px}.statue-tabs{gap:7px}.material-tab{font-family:var(--sans);font-size:13px;padding:8px 11px;min-width:0;min-height:38px}.statue-panel h2{font-size:clamp(28px,3vw,40px)}
-.mobile-passage{display:none}
-
-.statue-panel .ref{overflow-wrap:anywhere}
-@media(max-width:700px){.journey-stage{min-height:max(485px,calc(100svh - var(--header) - 159px))}.journey-scene[data-study="7"] .journey-art{background-size:auto 100%,cover;background-position:67% center,center}.statue-stage{aspect-ratio:unset;min-height:400px;background-size:auto 100%;background-position:center}.statue-panel{max-height:none}.material-tab{min-height:43px;padding:8px 11px;font-size:13px}.timeline-detail .selection{display:none}.timeline-entry.active .mobile-passage{display:block}.timeline-entry .mobile-passage p{font-family:var(--serif);font-size:17px;line-height:1.48}.timeline-entry .mobile-passage .small-label{color:#725a34}} 
+.statue-stage{width:100%;height:auto;min-height:0;aspect-ratio:3/2;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#0e1a28}.material-tab{font-family:var(--sans);font-size:13px;padding:8px 11px;min-width:0;min-height:38px}
+@media(max-width:700px){.journey-stage{min-height:max(485px,calc(100svh - var(--header) - 159px))}.journey-scene[data-study="7"] .journey-art{background-size:auto 100%,cover;background-position:67% center,center}.statue-stage{aspect-ratio:unset;min-height:400px;background-size:auto 100%;background-position:center}.material-tab{min-height:43px;padding:8px 11px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.journey-scene[data-study="7"].active .journey-art{animation:none}}
 
 /* Spatial exhibition. The illustrated views remain available if WebGL is unsupported. */
@@ -152,21 +129,14 @@ dialog{border:0;box-shadow:0 16px 50px #0005;color:var(--ink);background:var(--p
 @keyframes spatial-emergence{0%{opacity:.08;filter:brightness(.6)}100%{opacity:1;filter:brightness(1)}}
 @keyframes spatial-copy{0%{opacity:0;transform:translateX(-11px)}100%{opacity:1;transform:translateX(0)}}
 .world-controls{position:absolute;right:clamp(18px,3.5vw,58px);bottom:25px;display:flex;align-items:center;gap:12px;color:#dbc79e;z-index:7;flex-wrap:wrap;justify-content:flex-end}
-.world-tools{display:flex;align-items:center;padding:3px;background:#081523d9;border:1px solid #c8a87175;box-shadow:0 8px 30px #0003;backdrop-filter:blur(8px)}
-.world-tools button{background:none;border:0;border-right:1px solid #c8a87136;color:#f1dfb8;width:39px;height:39px;display:grid;place-items:center}
-.world-tools button:last-child{border-right:0}.world-tools button:hover,.world-tools button[aria-pressed=true]{background:#dbc08a;color:#11202e}.world-tools svg{width:20px;height:20px;display:block}
 .world-guide{font-size:12px;font-weight:500;display:flex;align-items:center;gap:8px;color:#ede0c0;background:#071220be;padding:9px 11px;border:1px solid #d7bd8844;backdrop-filter:blur(4px)}
 .world-guide i{width:13px;height:13px;display:block;border:1px solid currentColor;border-radius:50%;position:relative}.world-guide i:after{content:"";position:absolute;inset:3px;border-radius:50%;background:currentColor}
-.world-expanded .portal-inner,.world-expanded .journey-copy{visibility:hidden}
-.world-expanded.portal .portal-overlay,.world-expanded .journey-vignette{opacity:.15}
-.world-expanded .portal-rule{opacity:0}
 .world-ready.statue-stage{aspect-ratio:1.35;min-height:420px;background:#0b1523}
 .statue-stage.world-ready>.world-layer{z-index:0}
 .statue-stage.world-ready:before{z-index:1}
 .world-ready .statue-point{z-index:4;transition:background .3s,box-shadow .3s;left:50%;}
 .world-ready .statue-point.point-outside{visibility:hidden}
 .statue-stage .world-controls{bottom:14px;right:14px;left:14px;justify-content:space-between}
-.statue-stage .world-tools button{width:36px;height:36px}
 .portal.world-ready.entering .world-controls{opacity:0;pointer-events:none}
 .portal.world-ready.entering .portal-inner{animation:enter-fade 1.1s ease both}
 .portal.world-ready.entering .portal-overlay{animation:portal-dark 1.42s ease both}
@@ -177,9 +147,9 @@ dialog{border:0;box-shadow:0 16px 50px #0005;color:var(--ink);background:var(--p
  .journey-stage.world-ready .journey-inner{padding:162px 0 65px}
  .journey-stage.world-ready .journey-vignette{background:linear-gradient(0deg,#07111df9 0%,#08121bdd 34%,#08142346 72%,transparent 100%)}
  .world-controls{bottom:14px;right:18px;left:18px;gap:8px;justify-content:space-between}
- .world-guide{padding:8px;font-size:11px}.world-tools{padding:2px}.world-tools button{width:32px;height:32px}.world-tools svg{width:17px;height:17px}
+ .world-guide{padding:8px;font-size:11px}
  .world-ready.statue-stage{min-height:470px;aspect-ratio:unset}
- .statue-stage .world-controls{left:8px;right:8px;bottom:9px}.statue-stage .world-tools button{width:31px;height:31px}
+ .statue-stage .world-controls{left:8px;right:8px;bottom:9px}
  .world-ready .statue-point{width:29px;height:29px}
 }
 @media(prefers-reduced-motion:reduce){.world-layer,.world-ready .journey-scene.active{animation:none!important}}
@@ -194,45 +164,16 @@ dialog{border:0;box-shadow:0 16px 50px #0005;color:var(--ink);background:var(--p
 @media(prefers-reduced-motion:reduce){.world-dust{display:none}}
 
 /* A spatial prophecy sequence. The original descriptions and Scripture stay in the active panel. */
-.timeline-space{position:sticky;top:calc(var(--header) + 22px);min-width:0;padding:0 0 12px}
-.timeline.spatial-deck{height:335px;position:relative;display:block;perspective:850px;isolation:isolate;overflow:hidden;padding:0;border:0;background:radial-gradient(ellipse at 50% 45%,#2f4253 0%,#162535 43%,#0b1522 100%);box-shadow:inset 0 0 50px #03071066;border:1px solid #bfa574}
-.timeline.spatial-deck:before{content:"";position:absolute;inset:48% -15% -60%;transform:rotateX(68deg);transform-origin:top;background:repeating-linear-gradient(90deg,#bd9e6744 0px,#bd9e6744 1px,transparent 1px,transparent 72px),repeating-linear-gradient(0deg,#bd9e6744 0px,#bd9e6744 1px,transparent 1px,transparent 66px);mask-image:linear-gradient(0deg,#000 70%,transparent);pointer-events:none}
-.spatial-deck .timeline-entry{position:absolute;left:11%;right:11%;top:17%;min-height:210px;z-index:var(--stack,1);display:flex;flex-direction:column;justify-content:center;padding:25px 24px;color:#efe3c9;border:1px solid #bda16c;background:linear-gradient(145deg,#162d3d,#09141e);box-shadow:0 20px 50px #02070abf, inset 0 0 0 6px #a78d5620;transform:translateX(calc(var(--offset,0)*73%)) translateZ(calc(var(--distance,0)*-170px)) rotateY(calc(var(--offset,0)*-32deg));opacity:calc(1 - var(--distance,0)*.35);transition:transform .72s cubic-bezier(.15,.85,.2,1),opacity .55s,background .5s;pointer-events:none;}
-.spatial-deck .timeline-entry.active{pointer-events:auto;box-shadow:0 22px 56px #02070ac0,0 0 20px #d7b07520,inset 0 0 0 6px #c9ad722b;background:linear-gradient(130deg,#223b4e,#101e2a)}
-.spatial-deck .timeline-entry:before{display:none}
-.spatial-deck .timeline-entry.time-distant{opacity:0}
-.spatial-deck .timeline-entry h3{font-size:clamp(24px,3.1vw,38px);line-height:1.07;color:#f8e9c4}
-.spatial-deck .timeline-entry p{margin:16px 0 0;color:#e3d5b7;font-size:16px}
-.spatial-deck .timeline-entry .ref{color:#e3c487}
-.time-console{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:14px}
-.time-console>button,.time-track button{min-width:37px;height:39px;display:grid;place-items:center;border:1px solid #9e8860;background:#f1e5c9;color:#24323b;font-size:20px}
-.time-console>button{padding:0;line-height:1;place-items:center}.time-console>button svg{display:block;width:22px;height:22px;pointer-events:none}.time-console>button:disabled{opacity:.4}
-.time-track{display:flex;justify-content:center;flex:1;gap:5px;position:relative}
-.time-track:before{content:"";position:absolute;left:10px;right:10px;top:50%;height:1px;background:#9e8860;z-index:0}
-.time-track button{position:relative;z-index:1;min-width:31px;width:100%;max-width:42px;font-family:var(--serif)}
-.time-track button[aria-pressed=true]{background:#172d3c;color:#f5e1b2;box-shadow:0 0 0 2px #a58a52}
-.time-position{text-align:center;color:#66583f;font-size:13px;margin-top:10px}
-.prophecy-timeline-section .timeline-detail{position:static}
-@media(max-width:700px){
- .timeline-space{position:static}.timeline.spatial-deck{height:285px}.spatial-deck .timeline-entry{top:12%;min-height:200px;padding:20px}
- .timeline.spatial-deck .mobile-passage{display:none!important}.timeline-detail .selection{display:block!important}.timeline-detail .selection h3{font-size:27px}
- .time-track button{min-width:28px}.time-console{gap:6px}.time-console>button{min-width:34px}.time-track{gap:3px}
-}
-@media(prefers-reduced-motion:reduce){.spatial-deck .timeline-entry{transition:none}}
 .world-mode-group{display:flex;align-items:center;gap:8px}
 .world-ready.world-illustrated .world-layer{visibility:hidden}
 .portal.world-ready.world-illustrated .portal-image,.journey-stage.world-ready.world-illustrated .journey-art{opacity:1}
 .world-illustrated .world-controls,.world-controls[hidden]{display:none!important}
-.world-illustrated .world-tools,.world-tools[hidden]{display:none!important}
 .world-ready.world-illustrated.statue-stage{background:url('/daniel/assets/prophecy-dream.jpg') center center/contain no-repeat,#0e1a28}
 @media(max-width:700px){
  .world-controls,.statue-stage .world-controls{position:absolute;inset:0;display:block;pointer-events:none;z-index:7}
  .world-mode-group{position:absolute;top:13px;left:12px;right:12px;justify-content:space-between;gap:7px;pointer-events:none}
- .world-tools,.statue-stage .world-tools{position:absolute;bottom:13px;left:18px;right:18px;justify-content:center;pointer-events:auto}
- .world-tools button,.statue-stage .world-tools button{flex:1;width:auto;min-width:0;height:42px}
  .world-guide{font-size:11px;padding:7px 8px}
  .statue-stage .world-controls{bottom:0}
- .statue-stage .world-tools{left:12px;right:12px;bottom:11px}
  .world-illustrated .world-mode-group{justify-content:flex-end}
  .portal.world-ready .portal-content{padding-bottom:78px}
  .journey-stage.world-ready .journey-inner{padding-bottom:80px}
@@ -242,21 +183,15 @@ dialog{border:0;box-shadow:0 16px 50px #0005;color:var(--ink);background:var(--p
 .world-ready.statue-stage{aspect-ratio:1.02;min-height:540px;background:#0b1523}
 .statue-stage.world-ready .world-controls{position:absolute;inset:0;pointer-events:none;display:block}
 .statue-stage .world-mode-group{position:absolute;top:14px;left:14px;right:14px;justify-content:space-between;pointer-events:none}
-.statue-stage .world-tools{position:absolute;bottom:13px;left:50%;right:auto;transform:translateX(-50%);pointer-events:auto}
-.statue-stage .world-tools button{width:44px;height:43px}
 .statue-stage.world-ready:not(.world-illustrated) .statue-point{width:27px;height:27px;box-shadow:0 0 0 4px #0e1b2866;border:1px solid #edce93;color:#f3dca9;background:#0b1825de;font-size:11px}
 .statue-stage.world-ready:not(.world-illustrated) .statue-point:before{content:"";position:absolute;right:100%;top:50%;width:var(--leader,20px);height:1px;background:linear-gradient(90deg,#e5c3899e,#e5c38955);pointer-events:none}
 .statue-stage.world-ready:not(.world-illustrated) .statue-point.active{color:#172432;background:#f1cf91;box-shadow:0 0 0 4px #e9ca8930}
 .statue-stage.world-ready:not(.world-illustrated) .statue-point:hover{box-shadow:0 0 0 7px #e9ca8930}
 .statue-stage.world-illustrated .statue-point:before{display:none}
-@media(min-width:821px){.statue-experience{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.statue-panel{padding-top:20px}}
-@media(max-width:820px){.statue-experience{display:flex;flex-direction:column;align-items:stretch;gap:28px}.world-ready.statue-stage{min-height:520px;max-height:650px;aspect-ratio:1.1}.statue-panel{padding-top:0}}
-@media(max-width:480px){.world-ready.statue-stage{min-height:480px;aspect-ratio:unset}.statue-stage .world-mode-group{top:12px;left:10px;right:10px}.statue-stage .world-tools{left:12px;right:12px;transform:none}.statue-stage .world-tools button{flex:1;width:auto;min-width:0;height:43px}}
+@media(max-width:820px){.world-ready.statue-stage{min-height:520px;max-height:650px;aspect-ratio:1.1}}
+@media(max-width:480px){.world-ready.statue-stage{min-height:480px;aspect-ratio:unset}.statue-stage .world-mode-group{top:12px;left:10px;right:10px}}
 /* Preserve the full model and controls above the fold at common desktop sizes. */
-.prophecy-intro{padding-top:30px;padding-bottom:15px}
-.prophecy-intro h1{font-size:clamp(40px,5.65vw,67px);margin-bottom:15px}
 @media(min-width:821px){.world-ready.statue-stage{aspect-ratio:1.12;min-height:530px}}
-@media(max-width:480px){.prophecy-intro{padding-top:23px;padding-bottom:4px}.prophecy-intro h1{font-size:40px;margin-bottom:12px}}
 
 /* Camera zoom must never scroll the sculpture viewport when a projected marker leaves the frame. */
 .world-ready.statue-stage{overflow:hidden;overflow:clip}
@@ -271,14 +206,9 @@ main:focus,#notes [data-source-page]:focus{outline:none}
 .drawer-head{position:sticky;top:0;z-index:2;background:var(--paper);padding:8px 0;margin:-8px 0 0}
 html:has(#scripture-dialog[open]){overflow:hidden}
 .statue-stage:focus-visible{outline:2px solid #d6b274;outline-offset:2px}
-.lesson-timeline .time-console{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
-.lesson-timeline .time-position{grid-column:1/-1;margin-top:3px}
-.lesson-timeline .time-console>button{min-width:36px;height:42px}
-.lesson-timeline .time-track button{height:42px}
 @media(min-width:701px) and (max-width:1120px){
  .journey-stage.world-ready .world-controls,.portal.world-ready .world-controls{position:absolute;inset:0;display:block;pointer-events:none}
  .journey-stage.world-ready .world-mode-group,.portal.world-ready .world-mode-group{position:absolute;top:13px;right:18px;pointer-events:auto}
- .journey-stage.world-ready .world-tools,.portal.world-ready .world-tools{position:absolute;bottom:13px;right:18px;pointer-events:auto}
  .journey-stage.world-ready .journey-inner{padding:64px 0 83px}
  .portal.world-ready .portal-content{padding-bottom:85px}
 }
@@ -309,16 +239,6 @@ html:has(#scripture-dialog[open]){overflow:hidden}
  .mobile-select select,.section-select select{width:100%;background:#eee4ce;border:1px solid #c8b58f;color:var(--ink);padding:10px 12px;min-height:46px}
 }
 @media(max-width:700px){
-
-
-
-
- .lesson-timeline .time-console{grid-template-columns:44px minmax(0,1fr) 44px;gap:7px}
- .lesson-timeline .time-track{grid-row:1;grid-column:1/-1;gap:3px;justify-content:space-between}
- .lesson-timeline .time-track button{max-width:none;min-width:0;height:43px}
- .lesson-timeline #time-prev{grid-row:2;grid-column:1}
- .lesson-timeline #time-next{grid-row:2;grid-column:3}
- .lesson-timeline .time-position{grid-column:2;grid-row:2;margin:0}
  .journey-controls button{width:44px;height:40px}
 }
 @media(max-width:700px) and (max-height:700px){
@@ -335,7 +255,7 @@ html:has(#scripture-dialog[open]){overflow:hidden}
 
 /* Higher contrast for small text and references on parchment backgrounds. */
 :root{--bronze:#825827}
-.side h2{color:#735f3e}.notes .ref{color:#795223}.notes .ref:hover{color:#53391c}.lesson-timeline .spatial-deck .timeline-entry .ref{color:#e3c487}
+.side h2{color:#735f3e}.notes .ref{color:#795223}.notes .ref:hover{color:#53391c}
 
 /* Featured lessons: the artwork is the opening exhibition, with one uninterrupted reading room below. */
 .featured-study{background:radial-gradient(ellipse at 28% 38%,#233445 0%,#142334 38%,#0b1522 90%);color:#f3e7ce;border-bottom:1px solid #a98a57;padding:32px 0 35px;scroll-margin-top:0}
@@ -424,33 +344,26 @@ html:has(#scripture-dialog[open]){overflow:hidden}
 
 /* Give the training chamber room to inspect the near tablet and far court
    together. The change is confined to Study 4's expanded camera. */
-@media(min-width:701px){
- .journey-stage.world-expanded:has(.world-sky[data-scene="3"]){min-height:clamp(540px,calc(100svh - 115px),810px)}
-}
 
 /* Study 5 has a layered night vista; its open view retains the skyline
    and the courtyard in the same frame. */
-@media(min-width:701px){
- .journey-stage.world-expanded:has(.world-sky[data-scene="4"]){min-height:clamp(540px,calc(100svh - 115px),810px)}
-}
 
 @media(min-width:701px){
- .journey-stage.world-ready:not(.world-expanded):has(.world-sky[data-scene="4"]){min-height:clamp(510px,calc(100svh - var(--header) - 116px),805px)}
+ .journey-stage.world-ready:has(.world-sky[data-scene="4"]){min-height:clamp(510px,calc(100svh - var(--header) - 116px),805px)}
 }
 @media(max-width:700px){
- .journey-stage.world-ready:not(.world-expanded):has(.world-sky[data-scene="4"]){min-height:max(660px,calc(100svh - var(--header) - 68px))}
- .journey-stage.world-ready:not(.world-expanded):has(.world-sky[data-scene="4"]) .journey-vignette{background:linear-gradient(0deg,#07111dfc 0%,#08121ae6 31%,#08142358 55%,transparent 78%)}
+ .journey-stage.world-ready:has(.world-sky[data-scene="4"]){min-height:max(660px,calc(100svh - var(--header) - 68px))}
+ .journey-stage.world-ready:has(.world-sky[data-scene="4"]) .journey-vignette{background:linear-gradient(0deg,#07111dfc 0%,#08121ae6 31%,#08142358 55%,transparent 78%)}
 }
 
 /* Study 6: the royal audience chamber has room for its tall architecture
    and the expanded inspection camera, without obscuring the lesson entry. */
 @media(min-width:701px){
  .journey-stage.world-ready:has(.world-sky[data-scene="5"]){min-height:clamp(530px,calc(100svh - var(--header) - 110px),820px)}
- .journey-stage.world-expanded:has(.world-sky[data-scene="5"]){min-height:clamp(540px,calc(100svh - 115px),810px)}
 }
 @media(max-width:700px){
- .journey-stage.world-ready:not(.world-expanded):has(.world-sky[data-scene="5"]){min-height:max(660px,calc(100svh - var(--header) - 68px))}
- .journey-stage.world-ready:not(.world-expanded):has(.world-sky[data-scene="5"]) .journey-vignette{background:linear-gradient(0deg,#07111dfc 0%,#08121ae6 31%,#08142358 55%,transparent 80%)}
+ .journey-stage.world-ready:has(.world-sky[data-scene="5"]){min-height:max(660px,calc(100svh - var(--header) - 68px))}
+ .journey-stage.world-ready:has(.world-sky[data-scene="5"]) .journey-vignette{background:linear-gradient(0deg,#07111dfc 0%,#08121ae6 31%,#08142358 55%,transparent 80%)}
 }
 
 /* Study 7: a large-scale dream, with independent drifting airborne haze.
@@ -465,268 +378,17 @@ html:has(#scripture-dialog[open]){overflow:hidden}
 @keyframes dream-haze{from{transform:translateX(-8%)}to{transform:translateX(12%)}}
 @media(prefers-reduced-motion:reduce){.dream-world .world-dust:before,.dream-world .world-dust:after{animation:none}}
 @media(min-width:701px){
- .journey-stage.world-expanded:has(.world-sky[data-scene="6"]){min-height:clamp(540px,calc(100svh - 115px),810px)}
- .journey-stage.world-ready:not(.world-expanded):has(.world-sky[data-scene="6"]){min-height:clamp(510px,calc(100svh - var(--header) - 116px),805px)}
+ .journey-stage.world-ready:has(.world-sky[data-scene="6"]){min-height:clamp(510px,calc(100svh - var(--header) - 116px),805px)}
 }
 @media(max-width:700px){
- .journey-stage.world-ready:not(.world-expanded):has(.world-sky[data-scene="6"]){min-height:max(780px,calc(100svh - var(--header)))}
- .journey-stage.world-ready:not(.world-expanded):has(.world-sky[data-scene="6"]) .journey-vignette{background:linear-gradient(0deg,#07111dfc 0%,#08121af2 31%,#081423cc 44%,#08142322 63%,transparent 76%)}
+ .journey-stage.world-ready:has(.world-sky[data-scene="6"]){min-height:max(780px,calc(100svh - var(--header)))}
+ .journey-stage.world-ready:has(.world-sky[data-scene="6"]) .journey-vignette{background:linear-gradient(0deg,#07111dfc 0%,#08121af2 31%,#081423cc 44%,#08142322 63%,transparent 76%)}
  .featured-statue .statue-stage{scroll-margin-top:calc(var(--header) + 10px)}
  .journey-stage:not(.world-ready):has(.journey-scene[data-study="7"]),.journey-stage.world-illustrated:has(.journey-scene[data-study="7"]){min-height:780px}
  .journey-scene[data-study="7"] .journey-art{background-image:linear-gradient(0deg,#0c1623 0%,#0c1623 46%,#0c162300 64%),var(--scene-image);background-size:100% 100%,auto 54%;background-position:center,100% top;background-repeat:no-repeat}
  .journey-scene[data-study="7"] .journey-art{animation:none!important;transform:none!important}
 }
 
-/* Study 8 – the same dream, transformed. A widescreen exhibit in the lesson
-   with a reversible, independently accessible film transport. */
-.kingdom-exhibit{margin-top:25px;min-width:0}
-.kingdom-stage{position:relative;isolation:isolate;overflow:hidden;border:1px solid #bca17180;background:#101c2b url('/daniel/assets/scene-8-kingdom.jpg') 65% center/cover no-repeat;width:100%;height:clamp(425px,64svh,680px);scroll-margin-top:calc(var(--header) + 10px)}
-.kingdom-stage.world-ready{background:#121c2b}
-.kingdom-stage.world-illustrated,.kingdom-stage.kingdom-static{background:#142131 url('/daniel/assets/scene-8-kingdom.jpg') 65% center/cover no-repeat}
-.kingdom-stage .world-layer{z-index:0}
-.kingdom-stage .world-model-status{left:50%}
-.kingdom-stage .world-controls{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-.kingdom-stage .world-mode-group,.kingdom-stage .world-tools{position:static;display:flex;pointer-events:auto;transform:none}
-.kingdom-stage .world-tools button{width:40px;height:40px}
-.kingdom-stage .world-guide{white-space:nowrap}
-.kingdom-unavailable{position:absolute;bottom:15px;left:15px;color:#fff0cc;background:#14202dec;padding:9px 12px;border:1px solid #ccb88870;font-size:13px}
-.kingdom-console{position:relative;background:#111e2c;border:1px solid #bca17180;border-top:0;padding:14px 17px 16px;color:#eee2c9;min-width:0}
-.kingdom-console[hidden],.world-sequence-button[hidden]{display:none!important}
-.kingdom-phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:13px}
-.kingdom-phases button{font:500 14px/1.18 var(--sans);color:#d8c6a6;min-height:43px;padding:9px 5px;border:1px solid #bca1714d;background:#172739;white-space:normal}
-.kingdom-phases button:hover,.kingdom-phases button[aria-pressed=true]{color:#17222e;background:#e1c38a;border-color:#e1c38a}
-.kingdom-phases button:disabled{opacity:.49}
-.kingdom-transport{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px}
-.kingdom-play,.world-sequence-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:9px 15px;color:#162332;background:#e2c68c;border:1px solid #e1c38a;font:650 14px/1 var(--sans);white-space:nowrap}
-.world-sequence-button:disabled,.kingdom-play:disabled{opacity:.62;cursor:wait}
-.kingdom-play:hover:not(:disabled),.world-sequence-button:hover:not(:disabled){background:#f5dfb3}
-.kingdom-scrub{width:100%;accent-color:#dfbd78;min-width:0;cursor:ew-resize;height:30px}
-.kingdom-clock{font:500 13px/1 var(--sans);font-variant-numeric:tabular-nums;color:#c8b99c;white-space:nowrap}
-.kingdom-active .world-mode-group{display:flex;gap:8px;align-items:center}
-.kingdom-active.world-expanded>.kingdom-console{position:absolute;left:clamp(16px,4vw,58px);right:clamp(16px,4vw,58px);bottom:23px;z-index:8;padding:13px 16px;background:#101e2df0;max-width:670px;border:1px solid #c8ae7890;box-shadow:0 12px 40px #0005;backdrop-filter:blur(12px)}
-.kingdom-active.world-expanded .world-sequence-button{display:none}
-.kingdom-active.world-expanded .world-controls{top:14px;bottom:auto;left:clamp(16px,4vw,58px);right:clamp(16px,4vw,58px);justify-content:space-between}
-.kingdom-world:after{background:radial-gradient(ellipse at 61% 44%,transparent 68%,#0a132657 100%),linear-gradient(180deg,#07111a17,transparent 65%,#0a111914)}
-.kingdom-active[data-sequence-phase="3"] .world-dust:before,.kingdom-active[data-sequence-phase="3"] .world-dust:after{opacity:.22}
-.kingdom-active[data-sequence-phase="2"] .world-dust:before{height:55%;opacity:.9;background:radial-gradient(ellipse at 52% 72%,#c1a78337 0%,#b5a08514 36%,transparent 67%)}
-.kingdom-stage:focus-visible{outline:2px solid #dabb7e;outline-offset:3px}
-@media(min-width:701px){
- .journey-stage.world-ready:has(.world-sky[data-scene="7"]){min-height:clamp(530px,calc(100svh - var(--header) - 110px),820px)}
- .journey-stage.world-expanded:has(.world-sky[data-scene="7"]){min-height:clamp(560px,calc(100svh - 85px),850px)}
- .journey-stage.kingdom-active .world-mode-group{flex-direction:column;align-items:flex-end}
- .journey-stage.kingdom-active.world-expanded .world-mode-group{flex-direction:row}
- .journey-stage.kingdom-active.world-expanded>.kingdom-console{max-width:min(760px,calc(100% - 32px))}
-}
-@media(max-width:700px){
- .kingdom-exhibit{margin-top:19px}
- .kingdom-stage{height:clamp(345px,50svh,475px)}
- .kingdom-stage .world-controls{inset:8px 8px auto}
- .kingdom-stage .world-mode-group{display:none}
- .kingdom-stage .world-tools{margin-left:auto;padding:2px}
- .kingdom-stage .world-tools button{width:34px;height:34px}
- .kingdom-stage .world-tools svg{width:17px;height:17px}
- .kingdom-console{padding:10px 9px 12px}
- .kingdom-phases{gap:4px;margin-bottom:9px}
- .kingdom-phases button{font-size:11px;min-height:45px;padding:6px 3px}
- .kingdom-transport{gap:8px}
- .kingdom-play{padding:10px;min-height:40px;font-size:13px;min-width:80px}
- .kingdom-clock{font-size:11px}
- .journey-stage.world-ready:not(.world-expanded):has(.world-sky[data-scene="7"]){min-height:max(780px,calc(100svh - var(--header)))}
- .journey-stage.world-ready:not(.world-expanded):has(.world-sky[data-scene="7"]) .journey-vignette{background:linear-gradient(0deg,#07111dfc 4%,#08121af4 32%,#081423d1 46%,#08142325 65%,transparent 78%)}
- .journey-stage.kingdom-active .world-mode-group{position:absolute;top:14px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center}
- .journey-stage.kingdom-active .world-sequence-button{min-height:40px;padding:8px 11px;font-size:12px}
- .journey-stage.world-expanded.kingdom-active{min-height:max(620px,calc(100svh - var(--header)))}
- .journey-stage.kingdom-active.world-expanded .world-controls{inset:0;display:block}
- .journey-stage.kingdom-active.world-expanded .world-mode-group{top:14px;left:12px;right:12px}
- .journey-stage.kingdom-active.world-expanded .world-tools{top:62px;bottom:auto;left:12px;right:12px}
- .kingdom-active.world-expanded>.kingdom-console{left:10px;right:10px;bottom:12px;padding:10px}
-}
-@media(prefers-reduced-motion:reduce){.kingdom-console *{transition:none!important}}
-@media(max-width:700px){
- .kingdom-stage{height:clamp(300px,44svh,390px)}
-}
-/* Mobile journey has a non-interactive overlay but the sequence launch is interactive. */
-.journey-stage.kingdom-active .world-sequence-button{pointer-events:auto;touch-action:manipulation}
-.journey-stage.kingdom-active .journey-scene.active,.kingdom-world.world-reveal{animation:none}
-.kingdom-stage[data-hero="loading"]{background:#141e2a url('/daniel/assets/scene-8-kingdom.jpg') 65% center/cover no-repeat}
-.kingdom-stage[data-hero="loading"] .world-layer{opacity:0}
-
-/* Study 8: authored cinematic journey. */
-.kingdom-film-plate,.kingdom-film-veil,.kingdom-film-lens{display:none;position:absolute;inset:0;pointer-events:none}
-.kingdom-world .kingdom-film-plate,.kingdom-world .kingdom-film-veil,.kingdom-world .kingdom-film-lens{display:block}
-.kingdom-film-plate{z-index:2;opacity:0;background:#1d2631 url('/daniel/assets/scene-8-kingdom.jpg') 65% 50%/cover no-repeat;transform-origin:77% 50%;will-change:transform,opacity}
-.kingdom-film-veil{z-index:3;opacity:0;background:
- radial-gradient(ellipse at 15% 68%,#d9b583ef 0%,#bd9b74c7 30%,transparent 69%),
- radial-gradient(ellipse at 75% 95%,#ab8357f0 0%,#c8ad8eaa 36%,transparent 72%),
- radial-gradient(ellipse at 53% 34%,#e1ceaeac 0%,#b5966e52 46%,transparent 75%);}
-.kingdom-film-lens{z-index:4;--impact:0;--intro:0;background:radial-gradient(ellipse at 57% 45%,transparent 49%,#080b1330 78%,#05060c8c 100%);box-shadow:inset 0 20px 65px #05080d37,inset 0 -40px 100px #060c1473}
-.kingdom-film-lens:before,.kingdom-film-lens:after{content:"";position:absolute;inset:0;pointer-events:none}
-.kingdom-film-lens:before{background:#080e16;opacity:var(--intro)}
-.kingdom-film-lens:after{background:radial-gradient(ellipse at 53% 70%,#eabf8f99,transparent 71%);opacity:var(--impact)}
-.journey-stage.kingdom-active{min-height:clamp(540px,calc(100svh - var(--header) - 54px),840px)}
-.journey-stage.kingdom-active.world-expanded{min-height:clamp(540px,calc(100svh - var(--header) - 54px),840px)}
-.journey-stage.kingdom-active .world-tools,.journey-stage.kingdom-active .world-guide{display:none}
-.journey-stage.kingdom-active .world-controls{position:absolute;inset:auto 24px 23px auto;display:flex;justify-content:flex-end;pointer-events:none}
-.journey-stage.kingdom-active .world-mode-group{position:static;display:flex;justify-content:flex-end;pointer-events:none}
-.journey-stage.kingdom-active .world-sequence-button{pointer-events:auto;padding:13px 17px;background:#122132d9;border:1px solid #d4b67a;color:#f2dbac}
-.journey-stage.kingdom-active .world-sequence-button:hover{background:#d9bc82;color:#132132}
-.journey-stage.kingdom-cinema .world-controls{display:none}
-.journey-stage.kingdom-cinema .journey-vignette{opacity:0}
-.journey-stage.kingdom-cinema .journey-inner{visibility:hidden}
-.journey-stage.kingdom-cinema .world-layer{cursor:default;touch-action:pan-y}
-.journey-stage.kingdom-cinema[data-hero="loading"] .world-layer{background:#0a131e url('/daniel/assets/scene-7-dream.jpg') 67% center/cover no-repeat}
-.journey-stage.kingdom-cinema[data-hero="loading"] .world-canvas,.journey-stage.kingdom-cinema[data-hero="loading"] .kingdom-film-lens{visibility:hidden}
-.journey-stage.kingdom-cinema>.world-model-status{left:50%;top:48%;z-index:8}
-.journey-stage.kingdom-cinema>.kingdom-console{
- position:absolute;z-index:9;left:0;right:0;bottom:0;max-width:none;width:auto;margin:0;padding:clamp(14px,2vw,28px) clamp(18px,4.4vw,58px) 21px;
- border:0;background:linear-gradient(0deg,#080e17f7,#080e17cb 57%,#080e1700);box-shadow:none;backdrop-filter:none;
-}
-.kingdom-film-header{display:flex;gap:14px;align-items:baseline;color:#f3e0bd;margin-bottom:12px}
-.kingdom-film-header span{font:600 11px/1.1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#d0b27f}
-.kingdom-film-header strong{font:400 clamp(19px,2.35vw,32px)/1.12 var(--serif);letter-spacing:-.015em}
-.kingdom-cinema .kingdom-phases{gap:0;margin-bottom:10px;border-bottom:1px solid #c9ad7a45}
-.kingdom-cinema .kingdom-phases button{background:transparent;border:0;border-bottom:2px solid transparent;color:#c9bdab;text-align:left;padding:7px 13px 9px 0;min-height:32px;font-size:12px}
-.kingdom-cinema .kingdom-phases button:is(:hover,[aria-pressed="true"]){background:transparent;color:#f4d999;border-bottom-color:#ebcb8c}
-.kingdom-cinema .kingdom-transport{grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:12px}
-.kingdom-cinema .kingdom-play{min-width:91px;min-height:42px;padding:8px 12px;background:#dfc48c;color:#102133}
-.kingdom-cinema .kingdom-clock{color:#e6d9bd}
-.kingdom-skip,.kingdom-open{white-space:nowrap;min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border:1px solid #d7bb856a;background:#102030c9;color:#f1dfb8;font:600 13px/1.2 var(--sans);text-decoration:none}
-.kingdom-open{background:#ddc18b;color:#111e2b;border-color:#ddc18b}
-.kingdom-skip:hover,.kingdom-open:hover{background:#f3dba9;color:#132132}
-.kingdom-cinema .kingdom-scrub{height:23px}
-.kingdom-cinema .world-dust{opacity:.46}
-.journey-stage.kingdom-active:not(.kingdom-cinema) .journey-vignette{background:linear-gradient(90deg,#07111bf5 0%,#0c1926d7 33%,#101d2a63 56%,transparent 84%),linear-gradient(0deg,#081321d9,transparent 20%)}
-.journey-stage.kingdom-active:not(.kingdom-cinema) .journey-art{opacity:0}
-.journey-stage.kingdom-active.world-illustrated .journey-art{opacity:1}
-.journey-stage.kingdom-active:not(.kingdom-cinema) .kingdom-film-lens,.journey-stage.kingdom-active:not(.kingdom-cinema) .kingdom-film-veil{opacity:0}
-@media(max-width:700px){
- .journey-stage.kingdom-active,.journey-stage.kingdom-active.world-expanded{min-height:max(670px,calc(100svh - var(--header)))}
- .journey-stage.kingdom-active .world-controls{inset:auto 12px 14px auto}
- .journey-stage.kingdom-cinema .kingdom-film-plate{background-position:73% center}
- .journey-stage.kingdom-cinema>.kingdom-console{padding:34px 13px 14px;background:linear-gradient(0deg,#070d17fa 0%,#070d17e7 58%,#070d17a5 78%,transparent)}
- .kingdom-film-header{display:block;margin-bottom:7px}
- .kingdom-film-header span{display:block;margin-bottom:6px}
- .kingdom-film-header strong{font-size:21px}
- .kingdom-cinema .kingdom-phases button{font-size:11px;padding-right:4px;min-height:38px;text-align:center}
- .kingdom-cinema .kingdom-transport{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
- .kingdom-cinema .kingdom-play{min-width:76px;min-height:40px;font-size:13px}
- .kingdom-cinema .kingdom-skip,.kingdom-cinema .kingdom-open{grid-column:auto;min-height:40px;padding:8px 11px;font-size:12px}
- .kingdom-cinema .kingdom-skip{grid-column:1/3;justify-self:stretch}
- .kingdom-cinema .kingdom-open{grid-column:3;justify-self:end}
- .journey-stage.kingdom-active:not(.kingdom-cinema) .journey-vignette{background:linear-gradient(0deg,#07111dfc 3%,#08121af4 29%,#081423d1 44%,#08142325 66%,transparent 82%)}
- .journey-stage.kingdom-active:not(.kingdom-cinema) .kingdom-film-plate{background-position:73% center}
- .journey-stage.kingdom-active:not(.kingdom-cinema) .journey-inner{padding-bottom:74px}
-}
-@media(prefers-reduced-motion:reduce){
- .kingdom-film-plate,.kingdom-film-veil,.kingdom-film-lens{will-change:auto}
-}
-
-/* Keep the stage at the same height through the title reveal. */
-@media(min-width:701px){
- .journey-stage.kingdom-active.world-ready:has(.world-sky[data-scene="7"]){min-height:clamp(540px,calc(100svh - var(--header) - 44px),840px)}
-}
-.journey-stage.kingdom-active.kingdom-cinema>.kingdom-console{max-width:none;left:0;right:0;bottom:0;box-shadow:none;border:0}
-@media(max-width:700px){
- .journey-stage.kingdom-active.world-ready:has(.world-sky[data-scene="7"]){min-height:max(670px,calc(100svh - var(--header)))}
- .journey-stage.kingdom-active.world-expanded>.kingdom-console{max-width:none;bottom:0;left:0;right:0}
-}
-.kingdom-film-header{position:relative;padding-right:114px}
-.kingdom-sound{margin-left:auto;position:absolute;right:0;top:0;display:inline-flex;align-items:center;gap:6px;padding:7px 9px;min-height:34px;background:#101a26a8;color:#e4cda3;border:1px solid #c6aa7250;font:500 12px/1 var(--sans)}
-.kingdom-sound svg{width:17px;height:17px}
-.kingdom-sound[aria-pressed="true"]{background:#d8bb82;color:#18202a}
-.journey-stage.kingdom-active:not(.kingdom-cinema) .journey-inner{animation:kingdom-title-reveal .85s ease-out both}
-@keyframes kingdom-title-reveal{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:700px){
- .kingdom-film-header{padding-right:94px}
- .kingdom-sound{top:0;min-height:32px;padding:6px 8px;font-size:11px}
- .kingdom-film-header strong{font-size:19px;max-width:100%}
-}
-@media(prefers-reduced-motion:reduce){.journey-stage.kingdom-active .journey-inner{animation:none!important}}
-.kingdom-film-lens{background:radial-gradient(ellipse at 57% 45%,transparent 49%,#080b1330 78%,#05060c8c 100%),radial-gradient(ellipse at 9% 9%,rgba(229,174,88,calc(var(--daylight,0)*.14)),transparent 54%)}
-@media(max-width:700px){
- .journey-stage.kingdom-active.kingdom-cinema.world-ready:has(.world-sky[data-scene="7"]){min-height:max(520px,calc(100svh - var(--header)))}
- .kingdom-cinema .kingdom-film-header{padding-right:0;padding-top:0}
- .kingdom-cinema .kingdom-film-header span{margin-bottom:10px}
- .kingdom-cinema .kingdom-film-header strong{display:block;margin:0;max-width:100%;padding-right:0}
- .kingdom-cinema .kingdom-sound{top:-16px}
-}
-
-/* Study 8: native full-frame cinema. Mobile layout deliberately does NOT use
-   viewport-height transforms, cover cropping or GPU camera projection. */
-.journey-stage.kingdom-video-stage{background:#0a111b;overflow:hidden}
-.journey-stage.kingdom-video-stage.kingdom-film-active{display:flex;flex-flow:column nowrap;min-height:0!important;height:auto!important;aspect-ratio:auto!important;isolation:isolate}
-.journey-stage.kingdom-video-stage.kingdom-film-active>.journey-scene{visibility:hidden;pointer-events:none;position:absolute!important;inset:0}
-.kingdom-native-film{position:relative;z-index:3;width:100%;max-width:100%;background:#0d1520;color:#f0e4ce}
-.kingdom-native-film[hidden],.kingdom-native-replay[hidden],.kingdom-native-play-overlay[hidden],.kingdom-native-start[hidden]{display:none!important}
-.kingdom-native-screen{position:relative;width:100%;aspect-ratio:16/9;background:#151e29;overflow:hidden;isolation:isolate;max-height:calc(100svh - var(--header) - 128px);min-height:0}
-.kingdom-native-screen>video,.kingdom-native-screen>img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;object-position:center;max-width:100%;background:transparent}
-.kingdom-native-video{opacity:0;transition:opacity .18s linear}
-.kingdom-native-screen.has-frame .kingdom-native-video{opacity:1}
-.kingdom-native-poster{opacity:1}
-.kingdom-native-screen.has-frame .kingdom-native-poster{opacity:0}
-.kingdom-native-play-overlay{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:22px;background:linear-gradient(0deg,#08131c55,#08131c30);text-align:center}
-.kingdom-native-start{border:1px solid #e0c38d;background:#0e1927d9;color:#f0d8a5;border-radius:5px;display:flex;align-items:center;gap:12px;padding:15px 22px;font:600 15px/1 var(--sans);box-shadow:0 8px 42px #0008}
-.kingdom-native-start:hover{background:#e0c38d;color:#101c29}
-.kingdom-native-status{font:500 13px/1.45 var(--sans);color:#fff;text-shadow:0 1px 8px #000;max-width:26ch}
-.kingdom-native-status:empty{display:none}
-.kingdom-native-transport{padding:16px clamp(16px,4vw,48px) 20px;border-top:1px solid #c8a66a35;background:linear-gradient(0deg,#0a131f,#101b27)}
-.kingdom-native-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.kingdom-native-title>div:first-child{display:flex;align-items:baseline;gap:12px;min-width:0}
-.kingdom-native-title>div:first-child>span{font:600 11px/1.3 var(--sans);color:#c4a576;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
-.kingdom-native-title strong{font:400 clamp(20px,2.6vw,30px)/1.12 var(--serif);color:#f0dfbc}
-.kingdom-native-options{display:flex;gap:7px;flex:none}
-.kingdom-native-options button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 10px;border:1px solid #bc9d655e;background:#121e2c;color:#f0d8a5;white-space:nowrap;font:600 12px/1 var(--sans)}
-.kingdom-native-options button[aria-pressed="true"]{background:#d4b378;color:#0c1723}
-.kingdom-native-options svg{width:18px;height:18px}
-.kingdom-native-phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #be9b5f55;margin-bottom:10px}
-.kingdom-native-phases button{min-height:36px;border:0;border-bottom:2px solid transparent;color:#cfc4b3;background:none;text-align:left;padding:7px 6px 8px;font:500 13px/1.15 var(--sans)}
-.kingdom-native-phases button[aria-pressed="true"]{border-bottom-color:#e0c489;color:#f4dca6}
-.kingdom-native-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:10px;align-items:center}
-.kingdom-native-play,.kingdom-native-skip,.kingdom-native-open{display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:42px;padding:9px 13px;border:1px solid #c7aa765e;background:#121e2d;color:#f2dfba;font:600 13px/1.2 var(--sans);white-space:nowrap;text-decoration:none}
-.kingdom-native-play,.kingdom-native-open{background:#dcc08b;color:#102031;border-color:#dcc08b}
-.kingdom-native-play{min-width:90px}
-.kingdom-native-scrub{width:100%;accent-color:#cfad72;min-width:0;cursor:pointer}
-.kingdom-native-clock{font:500 12px/1.2 var(--sans);white-space:nowrap;color:#ded3c0;font-variant-numeric:tabular-nums}
-.kingdom-native-screen:fullscreen,.kingdom-native-screen:-webkit-full-screen{width:100%;height:100%;max-height:none;aspect-ratio:auto;background:#000}
-.kingdom-native-screen:fullscreen video,.kingdom-native-screen:-webkit-full-screen video{object-fit:contain}
-.journey-stage.kingdom-video-stage:not(.kingdom-film-active) .journey-art{opacity:1!important;animation:none!important;transform:none!important;background-position:center!important}
-.kingdom-native-replay{position:absolute;right:clamp(14px,3vw,32px);bottom:24px;z-index:8;min-height:43px;background:#102032e8;border:1px solid #d3b57a;color:#f2d8a3;font:600 13px/1.1 var(--sans);padding:12px 15px}
-.journey-stage.kingdom-video-stage:not(.kingdom-film-active) .journey-vignette{opacity:1}
-@media(max-width:700px){
- .kingdom-native-screen{max-height:none;width:100%;aspect-ratio:16/9}
- .kingdom-native-transport{padding:12px 13px 15px}
- .kingdom-native-title{align-items:flex-start;gap:6px}
- .kingdom-native-title>div:first-child{display:grid;gap:6px;padding-top:2px}
- .kingdom-native-title strong{font-size:19px}
- .kingdom-native-options button{padding:6px 8px;min-height:36px}
- .kingdom-native-sound span{font-size:11px}
- .kingdom-native-phases button{font-size:11px;text-align:center;padding:9px 2px}
- .kingdom-native-controls{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
- .kingdom-native-play{min-width:73px}
- .kingdom-native-clock{font-size:11px}
- .kingdom-native-skip{grid-column:1/3}
- .kingdom-native-open{grid-column:3}
- .journey-stage.kingdom-video-stage:not(.kingdom-film-active){min-height:530px;min-height:max(530px,calc(100svh - var(--header) - 110px));}
- .journey-stage.kingdom-video-stage:not(.kingdom-film-active) .journey-art{background-size:100% auto!important;background-repeat:no-repeat;background-position:center top!important}
- .journey-stage.kingdom-video-stage:not(.kingdom-film-active) .journey-vignette{background:linear-gradient(0deg,#0a1420 7%,#0b1724 36%,#0b1724d1 52%,transparent 78%)}
- .journey-stage.kingdom-video-stage:not(.kingdom-film-active) .journey-inner{padding-bottom:79px}
- .kingdom-native-replay{right:14px;bottom:16px}
-}
-@media(max-width:360px){.kingdom-native-sound span{display:none}.kingdom-native-title strong{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.kingdom-native-video{transition:none}}
-/* Keep the journal's first panel at the top during the change in stage height. */
-.journey-stage.kingdom-video-stage{overflow-anchor:none}
-@media(max-width:700px){
- .journey-stage.kingdom-video-stage:not(.kingdom-film-active){height:auto;min-height:0}
- .journey-stage.kingdom-video-stage:not(.kingdom-film-active) .journey-inner{padding:calc(56.25vw + 20px) 0 78px}
- .journey-stage.kingdom-video-stage:not(.kingdom-film-active) .journey-vignette{background:linear-gradient(0deg,#0a1420 0%,#0b1724 55%,#0b1724c9 63%,transparent 80%)}
-}
-@media(min-width:701px) and (min-height:450px){
- .kingdom-native-screen{max-height:calc(100svh - var(--header) - 190px)}
-}
-@media(max-width:700px){
- .journey-stage.kingdom-video-stage:not(.kingdom-film-active) .journey-art{inset:0!important}
-}
 
 /* Study 8: peaceful, continuous spatial mountain. A photo-textured relief
    mesh is rendered only once its texture is available. The static artwork
@@ -744,11 +406,7 @@ html:has(#scripture-dialog[open]){overflow:hidden}
 .journey-stage.mountain-view .journey-copy h1{text-wrap:balance}
 .journey-stage.mountain-view .mountain-controls[hidden]{display:none!important}
 .journey-stage.mountain-view .mountain-controls{pointer-events:none;z-index:8}
-.mountain-controls .world-mode-group,.mountain-controls .world-tools{pointer-events:auto}
-.journey-stage.mountain-view.world-expanded{min-height:clamp(490px,calc(100svh - var(--header)),900px)}
-.journey-stage.mountain-view.world-expanded .journey-vignette{opacity:0}
-.journey-stage.mountain-view.world-expanded .journey-inner{visibility:hidden;pointer-events:none}
-.journey-stage.mountain-view .mountain-controls .world-tools button{touch-action:manipulation}
+.mountain-controls .world-mode-group{pointer-events:auto}
 @media(max-width:700px){
  .journey-stage.mountain-view{--mountain-visual:calc(100vw * 9 / 16);min-height:0!important;display:grid;overflow:hidden}
  .journey-stage.mountain-view .mountain-layer{bottom:auto;height:var(--mountain-visual);width:100%}
@@ -761,19 +419,10 @@ html:has(#scripture-dialog[open]){overflow:hidden}
  .journey-stage.mountain-view .journey-date{margin-bottom:18px}
  .journey-stage.mountain-view .mountain-controls{position:absolute;inset:0 0 auto;height:var(--mountain-visual)}
  .journey-stage.mountain-view .mountain-controls .world-mode-group{position:absolute;top:10px;right:10px;left:auto}
- .journey-stage.mountain-view .mountain-controls .world-tools{position:absolute;bottom:10px;right:10px;left:auto;padding:2px}
- .journey-stage.mountain-view .mountain-controls .world-tools button{width:44px;height:44px}
- .journey-stage.mountain-view.world-expanded{--mountain-visual:calc(100vw * 3 / 4);min-height:var(--mountain-visual)!important;height:var(--mountain-visual)}
- .journey-stage.mountain-view.world-expanded .journey-scene.active{visibility:hidden;height:0}
- .journey-stage.mountain-view.world-expanded .journey-inner{padding:0}
-}
-@media(max-width:360px){
- .journey-stage.mountain-view .mountain-controls .world-tools button{width:40px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){.mountain-canvas{transition:none}}
 
 /* The scenes are explored directly by dragging, without a camera toolbar. */
-.world-tools{display:none!important}
 
 /* Keep the passive exploration hint aligned to the lower-right scene corner. */
 :is(.portal,.journey-stage,.statue-stage).world-ready > .world-controls{

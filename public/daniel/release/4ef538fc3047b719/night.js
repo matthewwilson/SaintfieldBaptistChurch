@@ -10,7 +10,7 @@ let seed=82917;
 const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 const tone=(c,k)=>c.map(v=>Math.min(1,v*k));
 const unit=a=>{let l=Math.hypot(...a)||1;return a.map(x=>x/l)};
-const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
 function trim(m,x,y,z,w,h,d,c=C.stone,b=.03){bevel(m,x,y,z,w,h,d,c,STONE,b)}
 function brickWall(m,x,y,z,w,h,d,c=C.adobe,detail=true){
  // Mortar core, then worn bevelled courses of sun-dried masonry.
@@ -50,7 +50,7 @@ function mat(m,x,z,w,d,angle,index){
  // Each woven warp ridge is separate geometry, leaving an undulating
  // surface rather than a flat carpet graphic.
  for(let i=0;i<94;i++){
-  const u=w*((i+.5)/94-.5),sgn=i%2?1:-1;
+  const u=w*((i+.5)/94-.5);
   for(let j=0;j<25;j++){
    let a=(j/25-.5)*d,b=((j+1)/25-.5)*d;
    let y=.064+.003*Math.sin(j*2+i*1.9),c=tone(base,.94+.10*rand());
@@ -373,7 +373,7 @@ function palm(m,x,z,y,h){
  }
  const count=near?24:10,segments=near?24:10;
  for(let j=0;j<count;j++){
-  const t=j/count,inner=j<7,mid=j>=7&&j<15;
+  const inner=j<7,mid=j>=7&&j<15;
   const ang=j*2.399963+(rand()-.5)*.34,dir=[Math.cos(ang),0,Math.sin(ang)],side=[-Math.sin(ang),0,Math.cos(ang)];
   const len=h*((inner?.23:mid?.43:.38)+rand()*.096);
   const lift=h*(inner?.29:mid?.155:.085)+rand()*.14,drop=h*(inner?.025:mid?.080:.23);

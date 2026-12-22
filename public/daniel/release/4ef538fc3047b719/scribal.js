@@ -1,7 +1,7 @@
 /* Study 4: an original, atmospheric interpretation of scribal training.
    Clay inscriptions are non-linguistic wedge-shaped impressions, not scripture
    or a purported transcription of an archaeological artefact. */
-import { palaceColours as C,palaceMaterials as M,bevel,ring,rosette,oilLamp,resetPalaceProps } from './banquet.js';
+import { palaceMaterials as M,bevel,ring,rosette,oilLamp,resetPalaceProps } from './banquet.js';
 const PI=Math.PI,TAU=2*PI;
 const rgb=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const T={wall:rgb('aca082'),stone:rgb('c3ae88'),sand:rgb('a99476'),brick:rgb('b19a78'),mortar:rgb('938167'),wood:rgb('775037'),end:rgb('61432e'),reed:rgb('c3a36b'),clay:rgb('b68a6a'),blue:rgb('31546a'),darkBlue:rgb('203e55'),gold:rgb('b49a5f'),mat:rgb('b0a17a'),trim:rgb('845239'),shadow:rgb('5f5143')};
@@ -96,7 +96,7 @@ function stylus(m,x,y,z,len,angle){
  const side=[-dz,0,dx],P=(t,k,h)=>[x+len*t*dx+side[0]*k,y+h,z+len*t*dz+side[2]*k];
  const q=[P(.33,-.023,-.014),P(.33,.023,-.014),P(.33,0,.022),P(.50,-.025,-.010),P(.50,.025,-.010),P(.50,-.007,.004)];
  m.quad(q[0],q[1],q[4],q[3],tone(T.reed,.85),REED);m.quad(q[0],q[3],q[5],q[2],T.reed,REED);m.quad(q[2],q[5],q[4],q[1],tone(T.reed,1.1),REED);m.tri(q[3],q[4],q[5],tone(T.reed,.59),REED);
- for(const f of [-.28,.11]){const p=P(f,0,0);m.taperBetween(P(f-.009,0,0),P(f+.009,0,0),.020,.020,tone(T.reed,.78),REED,-1,10)}
+ for(const f of [-.28,.11]){m.taperBetween(P(f-.009,0,0),P(f+.009,0,0),.020,.020,tone(T.reed,.78),REED,-1,10)}
 }
 function cup(m,x,y,z,s){
  const p=[[0,0],[.23,.01],[.255,.032],[.26,.051],[.282,.10],[.333,.19],[.35,.28],[.364,.37],[.37,.40],[.362,.414],[.345,.414],[.34,.385],[.32,.28],[.292,.19],[.22,.085],[0,.073]].map(([a,b])=>[a*s,b*s]);
@@ -173,8 +173,8 @@ function rotateLast(m,start,x,z,angle){
  const c=Math.cos(angle),s=Math.sin(angle);
  for(let i=start;i<m.v.length;i+=11){const a=m.v[i]-x,b=m.v[i+2]-z,nx=m.v[i+3],nz=m.v[i+5];m.v[i]=x+a*c+b*s;m.v[i+2]=z-a*s+b*c;m.v[i+3]=nx*c+nz*s;m.v[i+5]=-nx*s+nz*c;}
 }
-function shelves(m,x,z,mirror=false){
- const W=3.48,H=3.39;
+function shelves(m,x,z){
+ const W=3.48;
  bevel(m,x,.18,z,W,.34,.91,T.stone,M.plaster,.035);
  m.box(x,1.94,z-.38,W,3.19,.16,T.shadow,M.wood);
  for(let j=0;j<=4;j++)bevel(m,x,.40+j*.70,z,W,.115,.69,T.wood,M.wood,.021);
@@ -328,7 +328,7 @@ export function buildScribalChamber(m){
   for(const z of [-3.29,1.88,7.1]){
    m.box(a*6.76,1.48,z,.145,.30,4.5,T.darkBlue,M.blue);
    for(let i=0;i<8;i++){
-    const theta=i*.64,z0=z-2.0+i*.57;
+    const z0=z-2.0+i*.57;
     const P=(r,t,h)=>[a*(6.65-h),1.48+r*Math.sin(t),z0+r*Math.cos(t)];
     for(let k=0;k<8;k++){let t=k*TAU/8;m.tri(P(.035,t,.012),P(.11,t-.29,.022),P(.158,t,.006),T.gold,M.bronze);m.tri(P(.035,t,.012),P(.158,t,.006),P(.11,t+.29,.022),T.gold,M.bronze);}
    }

@@ -8,8 +8,6 @@ let seed=9216;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;retu
 const tone=(c,t)=>c.map(v=>Math.min(1,v*t)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));const sm=(x,a,b)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const unit=a=>{let l=Math.hypot(...a)||1;return a.map(x=>x/l)};
-const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const minus=(a,b)=>a.map((v,i)=>v-b[i]);
 function bevel(m,x,y,z,w,h,d,c,mat,b=.035){
  b=Math.min(b,w*.19,h*.35,d*.19);
  const ring=(r,Y)=>[[-w/2+r,-d/2+b],[-w/2+b,-d/2+r],[w/2-b,-d/2+r],[w/2-r,-d/2+b],[w/2-r,d/2-b],[w/2-b,d/2-r],[-w/2+b,d/2-r],[-w/2+r,d/2-b]].map(([X,Z])=>[x+X,y+Y,z+Z]);

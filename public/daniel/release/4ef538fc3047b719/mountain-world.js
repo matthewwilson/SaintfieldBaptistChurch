@@ -106,7 +106,7 @@ export function mountMountainWorld(host){
  const on=(el,name,fn,options)=>{el.addEventListener(name,fn,options);handlers.push(()=>el.removeEventListener(name,fn,options))};
  function invalidate(){dirty=true;if(!frame&&ready&&visible&&!document.hidden)frame=requestAnimationFrame(draw)}
  function fallback(){
-  ready=false;cancelAnimationFrame(frame);frame=0;layer.classList.remove('mountain-painted');host.classList.remove('world-ready','world-expanded');host.classList.remove('world-dragging');controls.hidden=true;drag=null;host.dataset.rendering='mountain-still';
+  ready=false;cancelAnimationFrame(frame);frame=0;layer.classList.remove('mountain-painted');host.classList.remove('world-ready');host.classList.remove('world-dragging');controls.hidden=true;drag=null;host.dataset.rendering='mountain-still';
   const content=host.querySelector('.journey-inner');if(content)content.inert=false;
  }
  function resize(){
@@ -189,6 +189,6 @@ export function mountMountainWorld(host){
  return {kind:'mountain-world',dispose(){
   if(disposed)return;disposed=true;alive=false;cancelAnimationFrame(frame);handlers.forEach(fn=>fn());resizeObserver.disconnect();intersection.disconnect();
   if(gl){try{gl.deleteBuffer(vb);gl.deleteBuffer(ib);gl.deleteTexture(tex);gl.deleteProgram(p);if(!gl.isContextLost())gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}}
-  layer.remove();controls.remove();host.classList.remove('mountain-view','world-ready','world-expanded','world-dragging');delete host.dataset.rendering;delete host.dataset.firstFrame;
+  layer.remove();controls.remove();host.classList.remove('mountain-view','world-ready','world-dragging');delete host.dataset.rendering;delete host.dataset.firstFrame;
  }};
 }

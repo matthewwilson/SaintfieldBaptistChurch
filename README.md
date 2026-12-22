@@ -62,3 +62,5 @@ npm run build
 ```
 
 The importer rebases asset URLs to `/daniel/`, stamps the module graph and notes together and updates the entry point last. It copies only referenced production assets rather than importing local repositories, old animations or image experiments. Existing release folders are retained so cached pages can finish loading. Commit the updated distribution under `public/daniel/`. The existing CI and FTPS deployment run when changes are merged to `master`.
+
+When importing a subsequent standalone build, carry forward any fixes made to the checked-in release. In particular, the current release removes the retired Study 8 cinema and its rock texture. Study 8 uses the mountain landscape renderer.

@@ -63,7 +63,6 @@ let fontSize=Number(storage.get('daniel-size',0));
 if(!Number.isFinite(fontSize)||fontSize<16||fontSize>28)fontSize=null;
 let routeId=null;
 const dateLabel=s=>new Date(s.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-const archive='https://www.saintfieldbaptist.org.uk/sermons/series/Daniel%20-%20Living%20Today/';
 const videoUrl=s=>s.platform==='youtube'?'https://www.youtube.com/watch?v='+s.videoId:'https://www.sermonaudio.com/sermons/'+s.videoId;
 function sceneImage(n){return '/daniel/assets/scene-'+n+(n===6?'-audience':n===7?'-dream':n===8?'-kingdom':'')+'.jpg'}
 function label(n){return String(n).padStart(2,'0')}
@@ -87,8 +86,8 @@ function updateJourney(index,record=true){
  const scene=document.createElement('div');scene.className='journey-scene active';scene.dataset.study=String(sceneIndex+1);scene.innerHTML=sceneMarkup(sceneIndex);stage.append(scene);
  if(sceneIndex===7){
   clearWorld();
-  // Study 8 is a quiet landscape, independent from the former film.
-  stage.classList.remove('world-expanded','kingdom-active','kingdom-cinema','kingdom-playing','world-illustrated');
+  // Study 8 is a quiet landscape, with its own renderer.
+  stage.classList.remove('world-illustrated');
   world=mountMountainWorld(stage);
  }else{
   if(world?.kind==='mountain-world')clearWorld();
@@ -392,9 +391,9 @@ async function openScripture(reference){
  scriptureDialog.scrollTop=0;
  try{
   const bible=await getBible();if(request!==scriptureRequest||!scriptureDialog.open)return;const result=resolveScripture(bible,reference);
-  area.innerHTML=result.passages.map((p,i)=>(result.passages.length>1?'<h3>'+e(p.reference)+'</h3>':'')+p.verses.map((v,j)=>'<p><sup>'+((j&&p.verses[j-1].chapter!==v.chapter)?v.chapter+':':'')+v.number+'</sup> '+italicise(v.text)+'</p>').join('')).join('')+result.unavailable.map(r=>'<p>Scripture reference unavailable: '+e(r)+'</p>').join('');
+  area.innerHTML=result.passages.map(p=>(result.passages.length>1?'<h3>'+e(p.reference)+'</h3>':'')+p.verses.map((v,j)=>'<p><sup>'+((j&&p.verses[j-1].chapter!==v.chapter)?v.chapter+':':'')+v.number+'</sup> '+italicise(v.text)+'</p>').join('')).join('')+result.unavailable.map(r=>'<p>Scripture reference unavailable: '+e(r)+'</p>').join('');
   if(!area.innerHTML)area.innerHTML='<p>This reference could not be resolved.</p>';
- }catch(err){if(request===scriptureRequest&&scriptureDialog.open)area.textContent='Scripture could not be loaded. Please try again.'}
+ }catch{if(request===scriptureRequest&&scriptureDialog.open)area.textContent='Scripture could not be loaded. Please try again.'}
 }
 document.addEventListener('click',ev=>{
 

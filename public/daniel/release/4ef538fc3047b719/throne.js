@@ -287,7 +287,7 @@ function throne(m){
  for(let i=0;i<5;i++)rosette(m,-.64+i*.32,Y+.16,fz+.46,.083,C.lightGold,M.gold);
 }
 function fireTongue(m,x,y,z,s,phase){
- const n=26,k=20,pts=[],norms=[];
+ const n=26,k=20,pts=[];
  // Asymmetric open tongues swept upwards around a gently curving centreline.
  for(let i=0;i<=k;i++){
   let t=i/k,width=.113*s*Math.pow(Math.sin(PI*(t*.97+.015)),.72)*(1-.38*t);

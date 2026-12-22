@@ -108,7 +108,7 @@ function leg(m,x,z,h){
  for(const y of [.17,.29,h-.28,h-.18])ring(m,x,y,z,y>.8?.20:.17,.011,C.edge,M.wood,24)
 }
 function chair(m,x,z,back=false){
- const h=.80,w=1.04,d=.82;
+ const w=1.04,d=.82;
  for(const xx of [-1,1])for(const zz of [-1,1]){let X=x+xx*.4,Z=z+zz*.31;
   m.lathe(X,0,Z,[[0,0],[.085,0],[.09,.06],[.064,.11],[.065,.27],[.052,.57],[.095,.65],[.095,.74],[0,.74]],C.wood,M.wood,-1,14)}
  bevel(m,x,.67,z,w,.14,d,C.wood,M.wood,.045);bevel(m,x,.79,z,w*.93,.19,d*.96,C.red,M.cloth,.075);
@@ -249,5 +249,5 @@ export function buildRoyalBanquet(m){
 }
 
 // Shared workshop primitives. Their existing banquet geometry is unchanged.
-export { C as palaceColours, M as palaceMaterials, bevel, tube, ring, rosette, cup, bowl, plate, ewer, bread, grapes, fruit, oilLamp, flame };
+export { C as palaceColours, M as palaceMaterials, bevel, tube, ring, rosette, cup, bowl, plate, ewer, bread, grapes, fruit, oilLamp };
 export function resetPalaceProps(seedValue){seed=seedValue;}

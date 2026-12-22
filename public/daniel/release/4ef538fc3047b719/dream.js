@@ -23,7 +23,6 @@ function height(x,z){
  const hinter=smooth(17,43,r)*(noise(x*.065,z*.065)*2.25+noise(x*.19,z*.19)*.53-.7);
  return .655*shelf+(1-shelf)*(-.14+broad+grit+hinter);
 }
-export const dreamGroundHeight=(x,z)=>height(x,z);
 function terrain(m){
  // Denser triangles in the foreground, expanding continuously at distance.
  const rings=[0,.33,.70,1.1,1.6,2.05,2.55,3.05,3.65,4.35,5.15,6.1,7.2,8.4,9.8,11.4,13.2,15.2,17.5,20,23,26.5,30.5,35,40,46,53,61,70,80,91,103,118];
