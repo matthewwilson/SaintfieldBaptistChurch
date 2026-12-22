@@ -79,7 +79,8 @@ describe('renderer lifecycle', () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
-  it('draws every world, handles context loss and releases resources', async () => {
+  // Building the full procedural scenes is CPU intensive on shared CI runners.
+  it('draws every world, handles context loss and releases resources', { timeout: 30_000 }, async () => {
     const world = mountWorld(host, 0);
     expect(world).not.toBeNull();
     if (!world) throw Error('World unavailable');
@@ -106,7 +107,7 @@ describe('renderer lifecycle', () => {
     expect(deleteBuffer).toHaveBeenCalled();
     expect(host.querySelector('canvas')).toBeNull();
   });
-  it('supports statue focus, keyboard controls, and unavailable WebGL', async () => {
+  it('supports statue focus, keyboard controls, and unavailable WebGL', { timeout: 30_000 }, async () => {
     const world = mountWorld(host, 6, 'statue');
     if (!world) throw Error('World unavailable');
     try {

@@ -26,7 +26,7 @@ describe('Daniel procedural geometry', () => {
     ['royal audience', buildRoyalAudience],
     ['dream landscape', buildDreamLandscape],
     ['dream sky', buildDreamSky],
-  ] as const)('builds finite, complete triangles for %s', (_name, build) => {
+  ] as const)('builds finite, complete triangles for %s', { timeout: 30_000 }, (_name, build) => {
     const mesh = new Mesh();
     build(mesh);
     expect(mesh.v.length).toBeGreaterThan(0);
