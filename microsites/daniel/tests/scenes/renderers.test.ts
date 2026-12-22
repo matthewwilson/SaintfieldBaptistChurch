@@ -132,6 +132,31 @@ describe('renderer lifecycle', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     expect(mountWorld(host, 0)).toBeNull();
   });
+  it('renders decorative banners without direct camera controls', { timeout: 30_000 }, () => {
+    const banner = mountWorld(host, 0, 'banner');
+    if (!banner) throw Error('World unavailable');
+    try {
+      nextFrame?.(performance.now() + 100);
+      expect(host.classList.contains('world-banner')).toBe(true);
+      expect(host.querySelector('.world-guide')).toBeNull();
+      host.dispatchEvent(new Event('pointerdown'));
+      expect(host.classList.contains('world-dragging')).toBe(false);
+      expect(host.querySelector('.world-tilt-button')).not.toBeNull();
+    } finally {
+      banner.dispose();
+    }
+    const mountain = mountMountainWorld(host, 'banner');
+    try {
+      host.querySelector('img')?.dispatchEvent(new Event('load'));
+      nextFrame?.(performance.now() + 100);
+      expect(host.dataset.rendering).toBe('mountain-webgl');
+      expect(host.querySelector('.world-guide')).toBeNull();
+      host.dispatchEvent(new Event('pointerdown'));
+      expect(host.classList.contains('world-dragging')).toBe(false);
+    } finally {
+      mountain.dispose();
+    }
+  });
   it('retains the illustrated mountain on failed WebGL startup and disposes', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     const world = mountMountainWorld(host);

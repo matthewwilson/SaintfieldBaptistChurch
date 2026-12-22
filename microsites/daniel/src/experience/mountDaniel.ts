@@ -418,6 +418,10 @@ export function mountDaniel(main: HTMLElement, onError: (error: unknown) => void
         ? '<a href="#study-' + next.id + '"><span>Next study</span><strong>' + e(next.title) + '</strong></a>'
         : '<a href="#studies"><span>Studies 1–8</span><strong>All studies</strong></a>') +
       '</div></div></article></div>';
+    if (!featured) {
+      const banner = required(main, '.study-banner');
+      world = id === 8 ? mountMountainWorld(banner, 'banner') : mountWorld(banner, id - 1, 'banner');
+    }
     const notes = required<HTMLElement>(document, '#notes');
     let imageReader: ReturnType<typeof mountImageExplorer> | null = null;
     if (id === 7) {

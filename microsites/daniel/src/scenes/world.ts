@@ -1237,9 +1237,12 @@ function program(gl: WebGLRenderingContext, vs: string, fs: string) {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) ?? 'Program linking failed');
   return p;
 }
-export function mountWorld(element: HTMLElement | null, index: number, mode = 'journey') {
+export type WorldMode = 'journey' | 'portal' | 'statue' | 'banner';
+
+export function mountWorld(element: HTMLElement | null, index: number, mode: WorldMode = 'journey') {
   if (!element) return null;
   const host = element;
+  const banner = mode === 'banner';
   const canvas = document.createElement('canvas');
   canvas.className = 'world-canvas';
   canvas.setAttribute('aria-hidden', 'true');
@@ -1273,9 +1276,11 @@ export function mountWorld(element: HTMLElement | null, index: number, mode = 'j
   const controls = document.createElement('div');
   controls.className = 'world-controls';
   controls.setAttribute('role', 'group');
-  controls.setAttribute('aria-label', '3D scene instructions');
+  controls.setAttribute('aria-label', banner ? 'Scene motion' : '3D scene instructions');
   controls.innerHTML =
-    '<div class="world-mode-group"><span class="world-guide"><i></i><span>Drag to explore</span></span><button class="world-tilt-button" type="button" hidden aria-pressed="false">Enable tilt</button></div>';
+    '<div class="world-mode-group">' +
+    (banner ? '' : '<span class="world-guide"><i></i><span>Drag to explore</span></span>') +
+    '<button class="world-tilt-button" type="button" hidden aria-pressed="false">Enable tilt</button></div>';
   let gl: WebGLRenderingContext,
     p: WebGLProgram,
     sp: WebGLProgram,
@@ -1436,8 +1441,8 @@ export function mountWorld(element: HTMLElement | null, index: number, mode = 'j
   const tiltButton = controls.querySelector<HTMLButtonElement>('.world-tilt-button');
   handlers.push(
     mountDeviceTilt(tiltButton, (x, y) => {
-      targetTiltAngle = x * 0.1;
-      targetTiltElevation = -y * 0.065;
+      targetTiltAngle = x * (banner ? 0.055 : 0.1);
+      targetTiltElevation = -y * (banner ? 0.035 : 0.065);
       dirty = true;
     }),
   );
@@ -1582,7 +1587,7 @@ export function mountWorld(element: HTMLElement | null, index: number, mode = 'j
     focusY = focusAim = null;
     focusZoom = focusDistance = 1;
     selected = mode === 'statue' ? 0 : -1;
-    launch = anim && !redMotion ? performance.now() : 0;
+    launch = anim && !banner && !redMotion ? performance.now() : 0;
     sky.dataset.scene = String(index);
     wrap.classList.toggle('dream-world', index === 6);
     const atmospheric = [0, 6].includes(index) && mode !== 'statue';
@@ -1612,8 +1617,10 @@ export function mountWorld(element: HTMLElement | null, index: number, mode = 'j
         scene.sky[2] +
         ' 100%)';
     dirty = true;
-    wrap.classList.add('world-reveal');
-    setTimeout(() => wrap.classList.remove('world-reveal'), 720);
+    if (!banner) {
+      wrap.classList.add('world-reveal');
+      setTimeout(() => wrap.classList.remove('world-reveal'), 720);
+    }
   }
 
   function resize() {
@@ -1689,7 +1696,7 @@ export function mountWorld(element: HTMLElement | null, index: number, mode = 'j
       const blend = clamp((focusZoom - 1) * 1.6, 0, 1);
       pos = mix([scene.cam[0], scene.cam[1] + focusY - scene.target[1], scene.cam[2]], focused, blend);
     }
-    if (mode !== 'statue' && mobile) {
+    if (!banner && mode !== 'statue' && mobile) {
       target[1] +=
         index === 0
           ? 0.65
@@ -1785,8 +1792,13 @@ export function mountWorld(element: HTMLElement | null, index: number, mode = 'j
       E = mix(E, [0, 2.9, -1.0], v);
       target = mix(target, [0, 3.6, -12], v);
     }
-    const shift =
-        mode === 'statue'
+    // The banner is much shallower than the exhibition scene. Frame a
+    // steady focal point to the right of the unchanged study heading.
+    const shift = banner
+        ? mobile
+          ? 0.32
+          : 0.48
+        : mode === 'statue'
           ? 0
           : mobile
             ? 0.07
@@ -1803,8 +1815,9 @@ export function mountWorld(element: HTMLElement | null, index: number, mode = 'j
                       : index === 6
                         ? 0.35
                         : 0.37,
-      shiftY =
-        mode === 'statue'
+      shiftY = banner
+        ? 0
+        : mode === 'statue'
           ? 0.065
           : mobile
             ? index === 0
@@ -1827,31 +1840,35 @@ export function mountWorld(element: HTMLElement | null, index: number, mode = 'j
               : 0.015;
     const VP = matMul(
       perspective(
-        ((mode === 'statue'
-          ? 48
-          : mobile
-            ? index === 0
-              ? 66
-              : index === 2
-                ? 63
-                : index === 3
-                  ? 67
-                  : index === 4
-                    ? 80
-                    : index === 5
-                      ? 71
-                      : index === 6
-                        ? 63
-                        : 59
-            : index === 3
-              ? 52
-              : index === 4
-                ? 58
-                : index === 5
-                  ? 50
-                  : index === 6
-                    ? 46
-                    : 48) *
+        ((banner
+          ? mobile
+            ? 54
+            : 34
+          : mode === 'statue'
+            ? 48
+            : mobile
+              ? index === 0
+                ? 66
+                : index === 2
+                  ? 63
+                  : index === 3
+                    ? 67
+                    : index === 4
+                      ? 80
+                      : index === 5
+                        ? 71
+                        : index === 6
+                          ? 63
+                          : 59
+              : index === 3
+                ? 52
+                : index === 4
+                  ? 58
+                  : index === 5
+                    ? 50
+                    : index === 6
+                      ? 46
+                      : 48) *
           PI) /
           180 +
           (index === 4 ? Math.max(0, zoom - 1) * 0.35 : 0),
@@ -2016,58 +2033,60 @@ export function mountWorld(element: HTMLElement | null, index: number, mode = 'j
       dirty = true;
     }),
   );
-  handlers.push(
-    off(host, 'pointerdown', (e) => {
-      if (
-        host.classList.contains('world-illustrated') ||
-        (e.target instanceof Element && e.target.closest('button,a,input,select,.journey-copy,.portal-inner'))
-      )
-        return;
-      pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
-      host.setPointerCapture(e.pointerId);
-      host.classList.add('world-dragging');
-    }),
-  );
-  handlers.push(
-    off(host, 'pointermove', (e) => {
-      if (!pointer || e.pointerId !== pointer.id) return;
-      const dx = e.clientX - pointer.x,
-        dy = e.clientY - pointer.y;
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      rotate(-dx * 0.007);
-      targetElevation = clamp(targetElevation + dy * 0.003, -0.18, 0.5);
-      dirty = true;
-    }),
-  );
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+  if (!banner) {
     handlers.push(
-      off(host, type, () => {
-        pointer = null;
-        host.classList.remove('world-dragging');
+      off(host, 'pointerdown', (e) => {
+        if (
+          host.classList.contains('world-illustrated') ||
+          (e.target instanceof Element && e.target.closest('button,a,input,select,.journey-copy,.portal-inner'))
+        )
+          return;
+        pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+        host.setPointerCapture(e.pointerId);
+        host.classList.add('world-dragging');
       }),
     );
-  handlers.push(
-    off(host, 'keydown', (e) => {
-      if (e.target !== host) return;
-      if (e.key === 'Home') {
-        e.preventDefault();
-        targetAngle = targetElevation = 0;
-        targetZoom = 1;
-        focusAim = null;
-        focusDistance = 1;
+    handlers.push(
+      off(host, 'pointermove', (e) => {
+        if (!pointer || e.pointerId !== pointer.id) return;
+        const dx = e.clientX - pointer.x,
+          dy = e.clientY - pointer.y;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        rotate(-dx * 0.007);
+        targetElevation = clamp(targetElevation + dy * 0.003, -0.18, 0.5);
         dirty = true;
-      } else if (e.key === '+' || e.key === '=') {
-        e.preventDefault();
-        targetZoom = clamp(targetZoom * 0.82, 0.54, 1.6);
-        dirty = true;
-      } else if (e.key === '-') {
-        e.preventDefault();
-        targetZoom = clamp(targetZoom * 1.2, 0.54, 1.6);
-        dirty = true;
-      }
-    }),
-  );
+      }),
+    );
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+      handlers.push(
+        off(host, type, () => {
+          pointer = null;
+          host.classList.remove('world-dragging');
+        }),
+      );
+    handlers.push(
+      off(host, 'keydown', (e) => {
+        if (e.target !== host) return;
+        if (e.key === 'Home') {
+          e.preventDefault();
+          targetAngle = targetElevation = 0;
+          targetZoom = 1;
+          focusAim = null;
+          focusDistance = 1;
+          dirty = true;
+        } else if (e.key === '+' || e.key === '=') {
+          e.preventDefault();
+          targetZoom = clamp(targetZoom * 0.82, 0.54, 1.6);
+          dirty = true;
+        } else if (e.key === '-') {
+          e.preventDefault();
+          targetZoom = clamp(targetZoom * 1.2, 0.54, 1.6);
+          dirty = true;
+        }
+      }),
+    );
+  }
   const observer = new IntersectionObserver((entries) => {
     visible = entries[0]?.isIntersecting ?? true;
     dirty = true;

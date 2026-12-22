@@ -3,6 +3,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DanielApp from '../../src/app/DanielApp';
 import content from '../../src/data/content.json';
+import { mountMountainWorld } from '../../src/scenes/mountain-world';
+import { mountWorld } from '../../src/scenes/world';
 
 vi.mock('../../src/scenes/world.js', () => ({ mountWorld: vi.fn(() => null) }));
 vi.mock('../../src/scenes/mountain-world.js', () => ({
@@ -53,6 +55,13 @@ describe('Daniel study navigation', () => {
     expect(container.querySelector('#main')?.textContent).toContain(study.title);
     expect(container.querySelector('#note-0')?.textContent).toBe(study.blocks[0].text);
     expect(container.querySelectorAll('[data-source-page]').length).toBeGreaterThanOrEqual(study.blocks.length);
+    if (study.id === 7) {
+      expect(mountWorld).toHaveBeenLastCalledWith(container.querySelector('.statue-stage'), 6, 'statue');
+    } else if (study.id === 8) {
+      expect(mountMountainWorld).toHaveBeenLastCalledWith(container.querySelector('.study-banner'), 'banner');
+    } else {
+      expect(mountWorld).toHaveBeenLastCalledWith(container.querySelector('.study-banner'), study.id - 1, 'banner');
+    }
   });
   it('recovers from an invalid study URL and traverses the journey', () => {
     open('#study-99');

@@ -146,7 +146,8 @@ function mesh() {
     indices: new Uint16Array(indices),
   };
 }
-export function mountMountainWorld(host: HTMLElement) {
+export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner' = 'journey') {
+  const banner = mode === 'banner';
   const layer = document.createElement('div');
   layer.className = 'mountain-layer';
   layer.setAttribute('aria-hidden', 'true');
@@ -167,9 +168,11 @@ export function mountMountainWorld(host: HTMLElement) {
   controls.className = 'world-controls mountain-controls';
   controls.hidden = true;
   controls.setAttribute('role', 'group');
-  controls.setAttribute('aria-label', '3D mountain scene instructions');
+  controls.setAttribute('aria-label', banner ? 'Scene motion' : '3D mountain scene instructions');
   controls.innerHTML =
-    '<div class="world-mode-group"><span class="world-guide"><i></i><span>Drag to explore</span></span><button class="world-tilt-button" type="button" hidden aria-pressed="false">Enable tilt</button></div>';
+    '<div class="world-mode-group">' +
+    (banner ? '' : '<span class="world-guide"><i></i><span>Drag to explore</span></span>') +
+    '<button class="world-tilt-button" type="button" hidden aria-pressed="false">Enable tilt</button></div>';
   host.append(controls);
   let alive = true,
     ready = false,
@@ -220,8 +223,8 @@ export function mountMountainWorld(host: HTMLElement) {
   const tiltButton = controls.querySelector<HTMLButtonElement>('.world-tilt-button');
   handlers.push(
     mountDeviceTilt(tiltButton, (tilt, lift) => {
-      targetTiltX = tilt * 0.075;
-      targetTiltY = lift * 0.045;
+      targetTiltX = tilt * (banner ? 0.05 : 0.075);
+      targetTiltY = lift * (banner ? 0.03 : 0.045);
       invalidate();
     }),
   );
@@ -267,7 +270,7 @@ export function mountMountainWorld(host: HTMLElement) {
     z = lerp(z, tz, ease);
     tiltX = lerp(tiltX, targetTiltX, ease);
     tiltY = lerp(tiltY, targetTiltY, ease);
-    const idle = motion.matches ? 0 : Math.sin(now * 0.00015) * 0.075;
+    const idle = banner || motion.matches ? 0 : Math.sin(now * 0.00015) * 0.075;
     const aspect = canvas.width / canvas.height;
     const fit = aspect > ASPECT ? [1, aspect / ASPECT] : [ASPECT / aspect, 1];
     // Desktop crop is centred vertically; mobiles have the full 16:9 image.
@@ -318,46 +321,48 @@ export function mountMountainWorld(host: HTMLElement) {
     }
     invalidate();
   }
-  on(host, 'pointerdown', (e) => {
-    if (
-      !ready ||
-      (e.target instanceof Element && e.target.closest('button,a,input,select,.journey-copy')) ||
-      e.button !== 0
-    )
-      return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false };
-  });
-  on(host, 'pointermove', (e) => {
-    if (!drag || drag.id !== e.pointerId) return;
-    const dx = e.clientX - drag.x,
-      dy = e.clientY - drag.y;
-    if (!drag.active) {
-      if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
-      if (e.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) {
-        drag = null;
+  if (!banner) {
+    on(host, 'pointerdown', (e) => {
+      if (
+        !ready ||
+        (e.target instanceof Element && e.target.closest('button,a,input,select,.journey-copy')) ||
+        e.button !== 0
+      )
         return;
-      }
-      drag.active = true;
-      host.setPointerCapture(e.pointerId);
-      host.classList.add('world-dragging');
-    }
-    tx = clamp(tx - dx * 0.006, -0.72, 0.72);
-    ty = clamp(ty + dy * 0.005, -0.27, 0.27);
-    drag.x = e.clientX;
-    drag.y = e.clientY;
-    invalidate();
-  });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
-    on(host, type, () => {
-      drag = null;
-      host.classList.remove('world-dragging');
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false };
     });
-  on(host, 'keydown', (e) => {
-    if (e.target === host && ['Home', '+', '=', '-'].includes(e.key)) {
-      e.preventDefault();
-      action(e.key === 'Home' ? 'reset' : e.key === '-' ? 'minus' : 'plus');
-    }
-  });
+    on(host, 'pointermove', (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+        if (e.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) {
+          drag = null;
+          return;
+        }
+        drag.active = true;
+        host.setPointerCapture(e.pointerId);
+        host.classList.add('world-dragging');
+      }
+      tx = clamp(tx - dx * 0.006, -0.72, 0.72);
+      ty = clamp(ty + dy * 0.005, -0.27, 0.27);
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      invalidate();
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+      on(host, type, () => {
+        drag = null;
+        host.classList.remove('world-dragging');
+      });
+    on(host, 'keydown', (e) => {
+      if (e.target === host && ['Home', '+', '=', '-'].includes(e.key)) {
+        e.preventDefault();
+        action(e.key === 'Home' ? 'reset' : e.key === '-' ? 'minus' : 'plus');
+      }
+    });
+  }
   on(document, 'visibilitychange', () => {
     if (document.hidden) {
       cancelAnimationFrame(frame);
