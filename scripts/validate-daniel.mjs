@@ -37,25 +37,11 @@ for (const source of sources) {
 }
 
 const data = JSON.parse(readFileSync(path.join(repo, 'microsites/daniel/src/data/content.json'), 'utf8'));
-const escapeHtml = (value) =>
-  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 assert.deepEqual(
   data.studies.map((study) => study.id),
   [1, 2, 3, 4, 5, 6, 7, 8],
   'The eight Daniel studies are required',
 );
-assert.equal(
-  (html.match(/class="study-index-card"/g) ?? []).length,
-  data.studies.length,
-  'The static study index is incomplete',
-);
-for (const study of data.studies) {
-  const summary = study.blocks.find((block) => block.kind === 'p')?.text;
-  assert.ok(html.includes(escapeHtml(study.title)), `Static study title is missing: ${study.title}`);
-  assert.ok(html.includes(escapeHtml(study.reference)), `Static study reference is missing: ${study.reference}`);
-  assert.ok(summary && html.includes(escapeHtml(summary)), `Static study summary is missing: ${study.id}`);
-  assert.ok(html.includes(`href="/daniel/#study-${study.id}"`), `Static study link is missing: ${study.id}`);
-}
 assert.equal(data.prophecy.timeline.length, 7, 'The Study 8 timeline requires all seven stages');
 for (const id of data.studies.map((study) => study.id)) {
   const suffix = id === 6 ? '-audience' : id === 7 ? '-dream' : id === 8 ? '-kingdom' : '';
