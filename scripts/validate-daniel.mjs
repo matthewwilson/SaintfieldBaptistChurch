@@ -36,7 +36,7 @@ for (const source of sources) {
   }
 }
 
-const data = JSON.parse(readFileSync(path.join(repo, 'microsites/daniel/src/content.json'), 'utf8'));
+const data = JSON.parse(readFileSync(path.join(repo, 'microsites/daniel/src/data/content.json'), 'utf8'));
 assert.deepEqual(
   data.studies.map((study) => study.id),
   [1, 2, 3, 4, 5, 6, 7, 8],

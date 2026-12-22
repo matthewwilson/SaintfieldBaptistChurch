@@ -3,9 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mountDaniel } = vi.hoisted(() => ({ mountDaniel: vi.fn(() => vi.fn()) }));
-vi.mock('../../../microsites/daniel/src/legacyApp.js', () => ({ mountDaniel }));
+vi.mock('../src/experience/mountDaniel.js', () => ({ mountDaniel }));
 
-import DanielApp from '../../../microsites/daniel/src/DanielApp.tsx';
+import DanielApp from '../src/app/DanielApp.tsx';
 
 describe('Daniel microsite React entry', () => {
   let container;

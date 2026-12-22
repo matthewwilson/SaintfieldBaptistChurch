@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { mountDaniel } from './legacyApp.js';
+import { mountDaniel } from '../experience/mountDaniel.js';
 import './styles.css';
 
 function LoadingScreen({ loading, failed }: { loading: boolean; failed: boolean }) {

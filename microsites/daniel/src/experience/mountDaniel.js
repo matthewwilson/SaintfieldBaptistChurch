@@ -1,8 +1,8 @@
 // biome-ignore-all lint/suspicious/useIterableCallbackReturn: These concise callbacks intentionally perform DOM and render-builder side effects.
-import { resolveScripture } from './biblekit.js';
-import data from './content.json';
-import { mountMountainWorld } from './mountain-world.js';
-import { mountWorld } from './world.js';
+import { resolveScripture } from '../data/biblekit.js';
+import data from '../data/content.json';
+import { mountMountainWorld } from '../scenes/mountain-world.js';
+import { mountWorld } from '../scenes/world.js';
 
 export function mountDaniel(main, onError = () => {}) {
   let world = null;
