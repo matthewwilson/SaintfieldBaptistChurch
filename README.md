@@ -52,6 +52,8 @@ It is served directly from `public/daniel/index.html` and uses hash-based naviga
 
 The checked-in distribution contains the current content-addressed module release, the study notes and the required world assets. The compact KJV data is generated from `data/bible/kjv.json` during the normal prebuild, rather than maintaining a separate Bible dataset. The production build validates that the microsite, its dependencies, assets and sitemap entry are present.
 
+Both production workflows compare the complete `dist/daniel/` output, including generated KJV data, with the microsite's last successful FTPS deployment state. They skip the Daniel upload step if the files are identical. The church website deployment excludes `daniel/`, and Daniel has its own state file under that directory. Missing deployment state triggers an upload, so a first publication or failed deployment can recover on the next scheduled run.
+
 To update Daniel from a reviewed standalone build:
 
 ```bash

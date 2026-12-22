@@ -67,7 +67,27 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_TLS_SERVER_NAME: ${{ vars.FTP_TLS_SERVER_NAME }}
-      - name: Deploy
+      - name: Check Daniel deployment
+        id: daniel
+        run: npx tsx scripts/check-daniel-deployment.ts
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_TLS_SERVER_NAME: ${{ vars.FTP_TLS_SERVER_NAME }}
+      - name: Deploy Daniel
+        if: steps.daniel.outputs.changed == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@4.1.0
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/daniel/
+          server-dir: /daniel/
+          protocol: ftps
+          port: 21
+          state-name: .daniel-deploy-state.json
+      - name: Deploy church website
         uses: SamKirkland/FTP-Deploy-Action@4.1.0
         with:
           server: ${{ secrets.FTP_HOST }}
@@ -79,3 +99,8 @@ jobs:
           port: 21
           # A fresh state avoids stale paths left by interrupted deployments.
           state-name: .sermon-site-deploy-state.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            daniel/**
