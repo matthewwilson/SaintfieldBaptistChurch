@@ -1,13 +1,7 @@
 // Adapted from QuietTime's BibleKit data model and KJV resource, copyright Matthew Wilson.
-                                      
-                                                  
-                                                                                                                 
-                                                                               
-                                                                               
-                                                                                       
 
-export function resolveScripture(bible       , text                           )                   {
-  const result                   = { passages: [], unavailable: [] };
+export function resolveScripture(bible, text) {
+  const result = { passages: [], unavailable: [] };
   if (!text) return result;
   for (const raw of text.split(';')) {
     const reference = raw.trim();
@@ -51,7 +45,7 @@ export function resolveScripture(bible       , text                           ) 
       result.unavailable.push(reference);
       continue;
     }
-    const verses                   = [];
+    const verses = [];
     let valid = true;
     for (let number = startChapter; number <= endChapter; number++) {
       const chapter = book.chapters.find((item) => Number(item.number) === number);
@@ -62,7 +56,11 @@ export function resolveScripture(bible       , text                           ) 
       const all = chapter.paragraphs
         .flatMap((paragraph) => paragraph.contents)
         .filter((content) => content.type === 'VERSE' && content.number)
-        .map((content) => ({ chapter: number, number: Number(content.number), text: content.text.trim() }));
+        .map((content) => ({
+          chapter: number,
+          number: Number(content.number),
+          text: content.text.trim(),
+        }));
       const lower = number === startChapter ? (startVerse ?? 1) : 1;
       const upper = number === endChapter ? (endVerse ?? all.length) : all.length;
       if (

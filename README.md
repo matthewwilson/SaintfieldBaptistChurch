@@ -47,22 +47,10 @@ The KJV text comes from the local QuietTime BibleKit resource in `data/bible/kjv
 
 ## Daniel Bible study microsite
 
-The standalone site is hosted at [saintfieldbaptist.org.uk/daniel/](https://www.saintfieldbaptist.org.uk/daniel/).
-It is served directly from `public/daniel/index.html` and uses hash-based navigation, so no changes to the host's existing SPA rewrite rules are needed. Vite copies the directory into `dist/daniel/` and the normal production workflow deploys it alongside the rest of the church website.
+The React microsite source lives in `microsites/daniel/` and shares the root React, React DOM, React Router, Vite and tooling versions. It builds to `public/daniel/`; the main site build then copies it to `dist/daniel/`. The public URL is [saintfieldbaptist.org.uk/daniel/](https://www.saintfieldbaptist.org.uk/daniel/). Study navigation retains its existing hash URLs, so study links do not depend on a host rewrite rule.
 
-The checked-in distribution contains the current content-addressed module release, the study notes and the required world assets. The compact KJV data is generated from `data/bible/kjv.json` during the normal prebuild, rather than maintaining a separate Bible dataset. The production build validates that the microsite, its dependencies, assets and sitemap entry are present.
+Run `npm run build:daniel` to build the microsite by itself. `npm start` and `npm run build` generate the compact KJV data from `data/bible/kjv.json` and build Daniel automatically. Vite emits hashed JS and CSS under `public/daniel/release/`; source assets and the standalone PDF live under `microsites/daniel/public/assets/`. `public/daniel/` is generated and should not be committed.
+
+`npm run validate:daniel` checks the generated microsite, its hashed entry points, study data, assets, canonical URL and sitemap inclusion. The root `npm run typecheck` includes the Daniel React TSX entry. Biome lint includes the microsite source.
 
 Both production workflows compare the complete `dist/daniel/` output, including generated KJV data, with the microsite's last successful FTPS deployment state. They skip the Daniel upload step if the files are identical. The church website deployment excludes `daniel/`, and Daniel has its own state file under that directory. Missing deployment state triggers an upload, so a first publication or failed deployment can recover on the next scheduled run.
-
-To update Daniel from a reviewed standalone build:
-
-```bash
-npm run import:daniel -- /path/to/daniel-site-immersive/dist
-npm run generate:daniel
-npm run validate:daniel
-npm run build
-```
-
-The importer rebases asset URLs to `/daniel/`, stamps the module graph and notes together and updates the entry point last. It copies only referenced production assets rather than importing local repositories, old animations or image experiments. Existing release folders are retained so cached pages can finish loading. Commit the updated distribution under `public/daniel/`. The existing CI and FTPS deployment run when changes are merged to `master`.
-
-When importing a subsequent standalone build, carry forward any fixes made to the checked-in release. In particular, the current release removes the retired Study 8 cinema and its rock texture. Study 8 uses the mountain landscape renderer.

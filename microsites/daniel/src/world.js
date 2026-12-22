@@ -1,124 +1,336 @@
+// biome-ignore-all lint/correctness/useHookAtTopLevel: WebGLRenderingContext.useProgram is not a React hook.
+// biome-ignore-all lint/suspicious/useIterableCallbackReturn: Renderer callbacks intentionally return WebGL buffer values.
 /* Daniel – interactive, dependency-free WebGL exhibition.
    All environments are original procedural 3D illustrations. No source PDF imagery. */
-import { buildRoyalBanquet } from "./banquet.js";
-import { buildBabylonGate } from "./babylon.js";
-import { buildRoyalProvisions } from "./provisions.js";
-import { buildScribalChamber } from "./scribal.js";
-import { buildNightDwelling } from "./night.js";
-import { buildRoyalAudience } from "./throne.js";
-import { buildDreamLandscape, buildDreamSky } from "./dream.js";
-const PI=Math.PI, TAU=PI*2;
-const rnd=(n)=>{const f=Math.sin(n*127.1+311.7)*43758.5453;return f-Math.floor(f)};
-const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s);
-const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm=a=>mul(a,1/(Math.hypot(...a)||1));
-const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const ease=t=>t*t*(3-2*t);
-const col=h=>[parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255];
-const defaultStone=col('c3a67c');
-let statueHeroData=null,statueHeroPromise=null,gateGeometry=null;
-async function requestStatueHero(){
- if(statueHeroData)return statueHeroData;
- if(!statueHeroPromise)statueHeroPromise=(async()=>{
-  const r=await fetch('/daniel/assets/statue-hero.bin.gz?v=7');if(!r.ok)throw Error('Detailed model unavailable');
-  // Some production hosts attach Content-Encoding: gzip to .gz files,
-  // in which case fetch has already decoded the response.
-  let bytes=await r.arrayBuffer();
-  const header=new Uint8Array(bytes,0,Math.min(2,bytes.byteLength));
-  if(header[0]===0x1f&&header[1]===0x8b){
-   if(typeof DecompressionStream==='undefined')throw Error('Compressed mesh not supported');
-   bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  }
-  const view=new DataView(bytes);
-  if(view.getUint32(0,false)!==0x44414e33)throw Error('Invalid statue mesh');
-  const num=view.getUint32(4,true);if(bytes.byteLength!==8+num*16||num>1800000)throw Error('Invalid statue geometry');
-  const data=new Float32Array(num*11);
-  for(let i=0,j=0,o=8;i<num;i++,o+=16){
-   data[j++]=view.getInt16(o,true)/1000;data[j++]=view.getInt16(o+2,true)/1000+.66;data[j++]=view.getInt16(o+4,true)/1000;
-   data[j++]=view.getInt16(o+6,true)/32767;data[j++]=view.getInt16(o+8,true)/32767;data[j++]=view.getInt16(o+10,true)/32767;
-   data[j++]=view.getUint8(o+12)/255;data[j++]=view.getUint8(o+13)/255;data[j++]=view.getUint8(o+14)/255;
-   const m=view.getUint8(o+15);data[j++]=m>>4;data[j++]=m&15;
-  }
-  statueHeroData=data;return data;
- })().catch(err=>{statueHeroPromise=null;throw err});
- return statueHeroPromise;
-}
-class Mesh{
- constructor(){this.v=[]}
- tri(a,b,c,color,mat=0,part=-1,ns){
-  const n=norm(cross(sub(b,a),sub(c,a)));
-  [a,b,c].forEach((p,i)=>this.v.push(...p,...(ns?ns[i]:n),...color,mat,part));
- }
- quad(a,b,c,d,color,mat=0,part=-1){this.tri(a,b,c,color,mat,part);this.tri(a,c,d,color,mat,part)}
- box(x,y,z,w,h,d,color=defaultStone,mat=0,part=-1,ry=0){
-  const c=Math.cos(ry),s=Math.sin(ry);
-  const p=(a,b,k)=>[x+a*c+k*s,y+b,z-a*s+k*c];
-  const v=[p(-w/2,-h/2,-d/2),p(w/2,-h/2,-d/2),p(w/2,h/2,-d/2),p(-w/2,h/2,-d/2),p(-w/2,-h/2,d/2),p(w/2,-h/2,d/2),p(w/2,h/2,d/2),p(-w/2,h/2,d/2)];
-  [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]].forEach(f=>this.quad(...f.map(i=>v[i]),color,mat,part));
- }
- // Lathed vessels, columns, armour and capitals.
- lathe(x,y,z,profile,color,mat=0,part=-1,n=24,ratio=1){
-  const pt=(r,h,a)=>[x+r*Math.cos(a),y+h,z+r*ratio*Math.sin(a)];
-  for(let k=0;k<profile.length-1;k++){
-   const [r,h]=profile[k],[r2,h2]=profile[k+1],dh=h2-h,dr=r2-r;
-   for(let j=0;j<n;j++){
-    const a=j/n*TAU,b=(j+1)/n*TAU;
-    const q=[pt(r,h,a),pt(r,h,b),pt(r2,h2,b),pt(r2,h2,a)];
-    const na=norm([dh*Math.cos(a),-dr,dh*Math.sin(a)/ratio]),nb=norm([dh*Math.cos(b),-dr,dh*Math.sin(b)/ratio]);
-    this.tri(q[0],q[2],q[1],color,mat,part,[na,nb,nb]);this.tri(q[0],q[3],q[2],color,mat,part,[na,na,nb])
-   }
-  }
- }
- ellipsoid(x,y,z,rx,ry,rz,color,mat=0,part=-1,rot=0,n=20,m=12){
-  const c=Math.cos(rot),s=Math.sin(rot);
-  const point=(a,b)=>{
-   const p=[Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b)];
-   const q=[p[0]*rx,p[1]*ry,p[2]*rz],nn=norm([p[0]/rx,p[1]/ry,p[2]/rz]);
-   return [[x+q[0]*c-q[1]*s,y+q[0]*s+q[1]*c,z+q[2]],[nn[0]*c-nn[1]*s,nn[0]*s+nn[1]*c,nn[2]]]
-  };
-  for(let j=0;j<n;j++)for(let k=0;k<m;k++){
-   const a=j/n*TAU,b=(j+1)/n*TAU,u=k/m*PI-PI/2,v=(k+1)/m*PI-PI/2;
-   const q=[point(a,u),point(b,u),point(b,v),point(a,v)];
-   this.tri(q[0][0],q[2][0],q[1][0],color,mat,part,[q[0][1],q[2][1],q[1][1]]);
-   this.tri(q[0][0],q[3][0],q[2][0],color,mat,part,[q[0][1],q[3][1],q[2][1]]);
-  }
- }
- taperBetween(a,b,ra,rb,color,mat=0,part=-1,n=12){
-  const d=norm(sub(b,a)),side=norm(cross(d,Math.abs(d[1])>.95?[1,0,0]:[0,1,0])),up=cross(d,side);
-  const ring=(p,r,t)=>add(p,add(mul(side,Math.cos(t)*r),mul(up,Math.sin(t)*r)));
-  for(let i=0;i<n;i++){
-   const t=i/n*TAU,s=(i+1)/n*TAU;
-   this.quad(ring(a,ra,t),ring(a,ra,s),ring(b,rb,s),ring(b,rb,t),color,mat,part);
-   this.tri(a,ring(a,ra,s),ring(a,ra,t),color,mat,part);this.tri(b,ring(b,rb,t),ring(b,rb,s),color,mat,part)
-  }
- }
-}
-const SCENES=[
- {build:buildBabylonGate,cam:[-4.35,3.25,24.6],target:[.40,6.0,-.5],sky:['#142638','#bd8970','#edc090'],fog:[.43,.34,.275],sun:[.62,.36,.70],light:[1,.80,.57],look:'Ishtar Gate'},
- {build:buildRoyalBanquet,cam:[-3.1,3.0,8.85],target:[.45,2.00,-.18],sky:['#1d2431','#a16c45','#d1ab75'],fog:[.22,.16,.125],sun:[-.30,.54,.83],light:[1,.76,.52],look:'Royal banquet hall'},
- {build:buildRoyalProvisions,cam:[2.08,3.61,6.88],target:[.18,1.89,-.12],sky:['#222937','#b98e62','#e3c297'],fog:[.20,.155,.12],sun:[.72,.43,.55],light:[1,.81,.60],look:'Royal provisions'},
- {build:buildScribalChamber,cam:[2.01,3.56,6.47],target:[1.42,1.94,.48],sky:['#273646','#b28b61','#f4d39d'],fog:[.205,.163,.126],sun:[.75,.42,.51],light:[1,.85,.66],look:'Palace library'},
- {build:buildNightDwelling,cam:[-1.13,4.04,8.13],target:[1.02,1.94,-3.4],sky:['#071225','#20334d','#43536a'],fog:[.085,.126,.202],sun:[.30,.23,-.925],light:[.63,.77,1],look:'Babylon at night'},
- {build:buildRoyalAudience,cam:[-2.85,2.65,3.15],target:[.20,3.25,-8.02],sky:['#283341','#a68b6a','#d9c097'],fog:[.135,.105,.085],sun:[.76,.47,.45],light:[1,.82,.60],look:'Royal audience chamber'},
- {build:buildDreamLandscape,cam:[-3.0,1.95,14.1],target:[0,5.62,0],sky:['#081425','#364457','#8e7466'],fog:[.25,.285,.335],sun:[-.73,.69,.48],light:[1,.84,.65],look:'Nebuchadnezzar’s dream'},
+
+import { buildBabylonGate } from './babylon.js';
+import { buildRoyalBanquet } from './banquet.js';
+import { buildDreamLandscape, buildDreamSky } from './dream.js';
+import { buildNightDwelling } from './night.js';
+import { buildRoyalProvisions } from './provisions.js';
+import { buildScribalChamber } from './scribal.js';
+import { buildRoyalAudience } from './throne.js';
+
+const PI = Math.PI,
+  TAU = PI * 2;
+const rnd = (n) => {
+  const f = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return f - Math.floor(f);
+};
+const add = (a, b) => a.map((v, i) => v + b[i]),
+  sub = (a, b) => a.map((v, i) => v - b[i]),
+  mul = (a, s) => a.map((v) => v * s);
+const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0),
+  cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm = (a) => mul(a, 1 / (Math.hypot(...a) || 1));
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = (t) => t * t * (3 - 2 * t);
+const col = (h) => [
+  parseInt(h.slice(0, 2), 16) / 255,
+  parseInt(h.slice(2, 4), 16) / 255,
+  parseInt(h.slice(4, 6), 16) / 255,
 ];
-const isolated={...SCENES[6],cam:[-.72,3.15,15.15],target:[0,5.42,0],look:'The image'};
-function matMul(a,b){let r=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)r[i*4+j]+=a[k*4+j]*b[i*4+k];return r}
-function view(eye,target){
- const f=norm(sub(eye,target)),r=norm(cross([0,1,0],f)),u=cross(f,r);
- return new Float32Array([r[0],u[0],f[0],0,r[1],u[1],f[1],0,r[2],u[2],f[2],0,-dot(r,eye),-dot(u,eye),-dot(f,eye),1])
+const defaultStone = col('c3a67c');
+let statueHeroData = null,
+  statueHeroPromise = null,
+  gateGeometry = null;
+async function requestStatueHero() {
+  if (statueHeroData) return statueHeroData;
+  if (!statueHeroPromise)
+    statueHeroPromise = (async () => {
+      const r = await fetch('/daniel/assets/statue-hero.bin.gz?v=7');
+      if (!r.ok) throw Error('Detailed model unavailable');
+      // Some production hosts attach Content-Encoding: gzip to .gz files,
+      // in which case fetch has already decoded the response.
+      let bytes = await r.arrayBuffer();
+      const header = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+      if (header[0] === 0x1f && header[1] === 0x8b) {
+        if (typeof DecompressionStream === 'undefined') throw Error('Compressed mesh not supported');
+        bytes = await new Response(
+          new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),
+        ).arrayBuffer();
+      }
+      const view = new DataView(bytes);
+      if (view.getUint32(0, false) !== 0x44414e33) throw Error('Invalid statue mesh');
+      const num = view.getUint32(4, true);
+      if (bytes.byteLength !== 8 + num * 16 || num > 1800000) throw Error('Invalid statue geometry');
+      const data = new Float32Array(num * 11);
+      for (let i = 0, j = 0, o = 8; i < num; i++, o += 16) {
+        data[j++] = view.getInt16(o, true) / 1000;
+        data[j++] = view.getInt16(o + 2, true) / 1000 + 0.66;
+        data[j++] = view.getInt16(o + 4, true) / 1000;
+        data[j++] = view.getInt16(o + 6, true) / 32767;
+        data[j++] = view.getInt16(o + 8, true) / 32767;
+        data[j++] = view.getInt16(o + 10, true) / 32767;
+        data[j++] = view.getUint8(o + 12) / 255;
+        data[j++] = view.getUint8(o + 13) / 255;
+        data[j++] = view.getUint8(o + 14) / 255;
+        const m = view.getUint8(o + 15);
+        data[j++] = m >> 4;
+        data[j++] = m & 15;
+      }
+      statueHeroData = data;
+      return data;
+    })().catch((err) => {
+      statueHeroPromise = null;
+      throw err;
+    });
+  return statueHeroPromise;
 }
-function perspective(fov,aspect,near,far,shiftX=0,shiftY=0){let f=1/Math.tan(fov/2);return new Float32Array([f/aspect,0,0,0,0,f,0,0,-shiftX,-shiftY,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0])}
-function ortho(l,r,b,t,n,f){return new Float32Array([2/(r-l),0,0,0,0,2/(t-b),0,0,0,0,-2/(f-n),0,-(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1])}
-function project(m,p){let v=[...p,1],out=[];for(let j=0;j<4;j++)out[j]=v.reduce((s,x,i)=>s+x*m[i*4+j],0);return [out[0]/out[3],out[1]/out[3],out[2]/out[3]]}
-const VS=`
+class Mesh {
+  constructor() {
+    this.v = [];
+  }
+  tri(a, b, c, color, mat = 0, part = -1, ns) {
+    const n = norm(cross(sub(b, a), sub(c, a)));
+    [a, b, c].forEach((p, i) => this.v.push(...p, ...(ns ? ns[i] : n), ...color, mat, part));
+  }
+  quad(a, b, c, d, color, mat = 0, part = -1) {
+    this.tri(a, b, c, color, mat, part);
+    this.tri(a, c, d, color, mat, part);
+  }
+  box(x, y, z, w, h, d, color = defaultStone, mat = 0, part = -1, ry = 0) {
+    const c = Math.cos(ry),
+      s = Math.sin(ry);
+    const p = (a, b, k) => [x + a * c + k * s, y + b, z - a * s + k * c];
+    const v = [
+      p(-w / 2, -h / 2, -d / 2),
+      p(w / 2, -h / 2, -d / 2),
+      p(w / 2, h / 2, -d / 2),
+      p(-w / 2, h / 2, -d / 2),
+      p(-w / 2, -h / 2, d / 2),
+      p(w / 2, -h / 2, d / 2),
+      p(w / 2, h / 2, d / 2),
+      p(-w / 2, h / 2, d / 2),
+    ];
+    [
+      [0, 3, 2, 1],
+      [4, 5, 6, 7],
+      [0, 4, 7, 3],
+      [1, 2, 6, 5],
+      [3, 7, 6, 2],
+      [0, 1, 5, 4],
+    ].forEach((f) => this.quad(...f.map((i) => v[i]), color, mat, part));
+  }
+  // Lathed vessels, columns, armour and capitals.
+  lathe(x, y, z, profile, color, mat = 0, part = -1, n = 24, ratio = 1) {
+    const pt = (r, h, a) => [x + r * Math.cos(a), y + h, z + r * ratio * Math.sin(a)];
+    for (let k = 0; k < profile.length - 1; k++) {
+      const [r, h] = profile[k],
+        [r2, h2] = profile[k + 1],
+        dh = h2 - h,
+        dr = r2 - r;
+      for (let j = 0; j < n; j++) {
+        const a = (j / n) * TAU,
+          b = ((j + 1) / n) * TAU;
+        const q = [pt(r, h, a), pt(r, h, b), pt(r2, h2, b), pt(r2, h2, a)];
+        const na = norm([dh * Math.cos(a), -dr, (dh * Math.sin(a)) / ratio]),
+          nb = norm([dh * Math.cos(b), -dr, (dh * Math.sin(b)) / ratio]);
+        this.tri(q[0], q[2], q[1], color, mat, part, [na, nb, nb]);
+        this.tri(q[0], q[3], q[2], color, mat, part, [na, na, nb]);
+      }
+    }
+  }
+  ellipsoid(x, y, z, rx, ry, rz, color, mat = 0, part = -1, rot = 0, n = 20, m = 12) {
+    const c = Math.cos(rot),
+      s = Math.sin(rot);
+    const point = (a, b) => {
+      const p = [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)];
+      const q = [p[0] * rx, p[1] * ry, p[2] * rz],
+        nn = norm([p[0] / rx, p[1] / ry, p[2] / rz]);
+      return [
+        [x + q[0] * c - q[1] * s, y + q[0] * s + q[1] * c, z + q[2]],
+        [nn[0] * c - nn[1] * s, nn[0] * s + nn[1] * c, nn[2]],
+      ];
+    };
+    for (let j = 0; j < n; j++)
+      for (let k = 0; k < m; k++) {
+        const a = (j / n) * TAU,
+          b = ((j + 1) / n) * TAU,
+          u = (k / m) * PI - PI / 2,
+          v = ((k + 1) / m) * PI - PI / 2;
+        const q = [point(a, u), point(b, u), point(b, v), point(a, v)];
+        this.tri(q[0][0], q[2][0], q[1][0], color, mat, part, [q[0][1], q[2][1], q[1][1]]);
+        this.tri(q[0][0], q[3][0], q[2][0], color, mat, part, [q[0][1], q[3][1], q[2][1]]);
+      }
+  }
+  taperBetween(a, b, ra, rb, color, mat = 0, part = -1, n = 12) {
+    const d = norm(sub(b, a)),
+      side = norm(cross(d, Math.abs(d[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0])),
+      up = cross(d, side);
+    const ring = (p, r, t) => add(p, add(mul(side, Math.cos(t) * r), mul(up, Math.sin(t) * r)));
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * TAU,
+        s = ((i + 1) / n) * TAU;
+      this.quad(ring(a, ra, t), ring(a, ra, s), ring(b, rb, s), ring(b, rb, t), color, mat, part);
+      this.tri(a, ring(a, ra, s), ring(a, ra, t), color, mat, part);
+      this.tri(b, ring(b, rb, t), ring(b, rb, s), color, mat, part);
+    }
+  }
+}
+const SCENES = [
+  {
+    build: buildBabylonGate,
+    cam: [-4.35, 3.25, 24.6],
+    target: [0.4, 6.0, -0.5],
+    sky: ['#142638', '#bd8970', '#edc090'],
+    fog: [0.43, 0.34, 0.275],
+    sun: [0.62, 0.36, 0.7],
+    light: [1, 0.8, 0.57],
+    look: 'Ishtar Gate',
+  },
+  {
+    build: buildRoyalBanquet,
+    cam: [-3.1, 3.0, 8.85],
+    target: [0.45, 2.0, -0.18],
+    sky: ['#1d2431', '#a16c45', '#d1ab75'],
+    fog: [0.22, 0.16, 0.125],
+    sun: [-0.3, 0.54, 0.83],
+    light: [1, 0.76, 0.52],
+    look: 'Royal banquet hall',
+  },
+  {
+    build: buildRoyalProvisions,
+    cam: [2.08, 3.61, 6.88],
+    target: [0.18, 1.89, -0.12],
+    sky: ['#222937', '#b98e62', '#e3c297'],
+    fog: [0.2, 0.155, 0.12],
+    sun: [0.72, 0.43, 0.55],
+    light: [1, 0.81, 0.6],
+    look: 'Royal provisions',
+  },
+  {
+    build: buildScribalChamber,
+    cam: [2.01, 3.56, 6.47],
+    target: [1.42, 1.94, 0.48],
+    sky: ['#273646', '#b28b61', '#f4d39d'],
+    fog: [0.205, 0.163, 0.126],
+    sun: [0.75, 0.42, 0.51],
+    light: [1, 0.85, 0.66],
+    look: 'Palace library',
+  },
+  {
+    build: buildNightDwelling,
+    cam: [-1.13, 4.04, 8.13],
+    target: [1.02, 1.94, -3.4],
+    sky: ['#071225', '#20334d', '#43536a'],
+    fog: [0.085, 0.126, 0.202],
+    sun: [0.3, 0.23, -0.925],
+    light: [0.63, 0.77, 1],
+    look: 'Babylon at night',
+  },
+  {
+    build: buildRoyalAudience,
+    cam: [-2.85, 2.65, 3.15],
+    target: [0.2, 3.25, -8.02],
+    sky: ['#283341', '#a68b6a', '#d9c097'],
+    fog: [0.135, 0.105, 0.085],
+    sun: [0.76, 0.47, 0.45],
+    light: [1, 0.82, 0.6],
+    look: 'Royal audience chamber',
+  },
+  {
+    build: buildDreamLandscape,
+    cam: [-3.0, 1.95, 14.1],
+    target: [0, 5.62, 0],
+    sky: ['#081425', '#364457', '#8e7466'],
+    fog: [0.25, 0.285, 0.335],
+    sun: [-0.73, 0.69, 0.48],
+    light: [1, 0.84, 0.65],
+    look: 'Nebuchadnezzar’s dream',
+  },
+];
+const isolated = {
+  ...SCENES[6],
+  cam: [-0.72, 3.15, 15.15],
+  target: [0, 5.42, 0],
+  look: 'The image',
+};
+function matMul(a, b) {
+  const r = new Float32Array(16);
+  for (let i = 0; i < 4; i++)
+    for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[i * 4 + j] += a[k * 4 + j] * b[i * 4 + k];
+  return r;
+}
+function view(eye, target) {
+  const f = norm(sub(eye, target)),
+    r = norm(cross([0, 1, 0], f)),
+    u = cross(f, r);
+  return new Float32Array([
+    r[0],
+    u[0],
+    f[0],
+    0,
+    r[1],
+    u[1],
+    f[1],
+    0,
+    r[2],
+    u[2],
+    f[2],
+    0,
+    -dot(r, eye),
+    -dot(u, eye),
+    -dot(f, eye),
+    1,
+  ]);
+}
+function perspective(fov, aspect, near, far, shiftX = 0, shiftY = 0) {
+  const f = 1 / Math.tan(fov / 2);
+  return new Float32Array([
+    f / aspect,
+    0,
+    0,
+    0,
+    0,
+    f,
+    0,
+    0,
+    -shiftX,
+    -shiftY,
+    (far + near) / (near - far),
+    -1,
+    0,
+    0,
+    (2 * far * near) / (near - far),
+    0,
+  ]);
+}
+function ortho(l, r, b, t, n, f) {
+  return new Float32Array([
+    2 / (r - l),
+    0,
+    0,
+    0,
+    0,
+    2 / (t - b),
+    0,
+    0,
+    0,
+    0,
+    -2 / (f - n),
+    0,
+    -(r + l) / (r - l),
+    -(t + b) / (t - b),
+    -(f + n) / (f - n),
+    1,
+  ]);
+}
+function project(m, p) {
+  const v = [...p, 1],
+    out = [];
+  for (let j = 0; j < 4; j++) out[j] = v.reduce((s, x, i) => s + x * m[i * 4 + j], 0);
+  return [out[0] / out[3], out[1] / out[3], out[2] / out[3]];
+}
+const VS = `
 attribute vec3 aPosition,aNormal,aColour;attribute float aMat,aPart;
 uniform mat4 uVP,uLightVP;uniform float uTime,uNight,uThrone;
 varying vec3 vPos,vNormal,vColour,vOriginal;varying float vMat,vPart;varying vec4 vShadow;
 void main(){vec3 p=aPosition,n=aNormal;
 if((uNight+uThrone)>.5&&abs(aMat-8.)<.4){p.x+=sin(uTime*7.1+p.y*32.+p.z*5.)*.013;p.z+=cos(uTime*5.9+p.y*23.)*.007;if(uThrone>.5&&aPart>=0.){p.x+=sin(uTime*8.2+p.z*14.)*.045*aPart;p.y+=sin(uTime*6.8+p.x*10.+p.z*9.)*.07*aPart;}}if(uNight>.5&&abs(aMat-39.)<.4){float bend=.013+.006*max(p.y,0.);p.x+=sin(uTime*.85+p.z*.14+p.y*.37)*bend;p.z+=cos(uTime*.63+p.x*.21)*bend*.51;}vPos=p;vNormal=n;vOriginal=aPosition;vColour=aColour;vMat=aMat;vPart=aPart;vShadow=uLightVP*vec4(p,1.);gl_Position=uVP*vec4(p,1.);}
 `;
-const FS=`
+const FS = `
 precision highp float;
 varying vec3 vPos,vNormal,vColour,vOriginal;varying float vMat,vPart;varying vec4 vShadow;
 uniform vec3 uEye,uSun,uLight,uFog;uniform float uTime,uSelected,uShadowEnabled,uNight;
@@ -1101,246 +1313,865 @@ void main(){
  gl_FragColor=vec4(clamp(reflected,0.,1.),1.);
 }
 `;
-const SHADOW_VS=`attribute vec3 aPosition;uniform mat4 uLightVP;void main(){gl_Position=uLightVP*vec4(aPosition,1.);}`;
-const SHADOW_FS=`precision mediump float;void main(){float d=gl_FragCoord.z;vec2 enc=fract(vec2(1.,255.)*d);enc.x-=enc.y/255.;gl_FragColor=vec4(enc,0.,1.);}`;
-function program(gl,vs,fs){
- const mk=(type,source)=>{const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw Error(log)}return sh};
- const p=gl.createProgram(),v=mk(gl.VERTEX_SHADER,vs),f=mk(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p
+const SHADOW_VS = `attribute vec3 aPosition;uniform mat4 uLightVP;void main(){gl_Position=uLightVP*vec4(aPosition,1.);}`;
+const SHADOW_FS = `precision mediump float;void main(){float d=gl_FragCoord.z;vec2 enc=fract(vec2(1.,255.)*d);enc.x-=enc.y/255.;gl_FragColor=vec4(enc,0.,1.);}`;
+function program(gl, vs, fs) {
+  const mk = (type, source) => {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, source);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(sh);
+      gl.deleteShader(sh);
+      throw Error(log);
+    }
+    return sh;
+  };
+  const p = gl.createProgram(),
+    v = mk(gl.VERTEX_SHADER, vs),
+    f = mk(gl.FRAGMENT_SHADER, fs);
+  gl.attachShader(p, v);
+  gl.attachShader(p, f);
+  gl.linkProgram(p);
+  gl.deleteShader(v);
+  gl.deleteShader(f);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  return p;
 }
-export function mountWorld(host,index,mode='journey'){
- if(!host)return null;
- const canvas=document.createElement('canvas');canvas.className='world-canvas';canvas.setAttribute('aria-hidden','true');
- const sky=document.createElement('div');sky.className='world-sky';
- const wrap=document.createElement('div');wrap.className='world-layer';wrap.append(sky,canvas);
- const dust=document.createElement('div');dust.className='world-dust';dust.setAttribute('aria-hidden','true');dust.innerHTML=Array.from({length:18},(_,i)=>'<i style="--x:'+(8+rnd(i+70)*90)+'%;--y:'+(8+rnd(i+17)*80)+'%;--s:'+(1+rnd(i+91)*2)+'px;--delay:-'+(rnd(i+30)*16)+'s;--speed:'+(13+rnd(i+20)*14)+'s"></i>').join('');wrap.append(dust);
- const modelStatus=document.createElement('div');modelStatus.className='world-model-status';modelStatus.setAttribute('role','status');
- const controls=document.createElement('div');controls.className='world-controls';controls.setAttribute('role','group');controls.setAttribute('aria-label','3D scene instructions');
- controls.innerHTML='<div class="world-mode-group"><span class="world-guide"><i></i><span>Drag to explore</span></span></div>';
- let gl,p,sp,buffer,shadowTex,shadowFbo,shadowDepth,shadowVP,envTex;
- try{
-  gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
-  if(!gl)return null;
-  p=program(gl,VS,FS);sp=program(gl,SHADOW_VS,SHADOW_FS);
-  buffer=gl.createBuffer();shadowTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shadowTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1024,1024,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  shadowFbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,shadowTex,0);
-  shadowDepth=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,shadowDepth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,1024,1024);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,shadowDepth);
-  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Shadow framebuffer unavailable');gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  envTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,envTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([90,100,113,255]));
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);
- }catch(err){console.warn('3D preview unavailable:',err.message);return null}
- const U=Object.fromEntries(['uVP','uLightVP','uEye','uSun','uLight','uFog','uTime','uSelected','uShadowEnabled','uNight','uShadow','uHero','uEnv','uEnvReady','uBanquet','uProvisions','uScribal','uThrone','uDream'].map(n=>[n,gl.getUniformLocation(p,n)]));
- const attr=[['aPosition',3,0],['aNormal',3,3],['aColour',3,6],['aMat',1,9],['aPart',1,10]].map(([n,size,off])=>[gl.getAttribLocation(p,n),size,off]);
- const shadowAttr=gl.getAttribLocation(sp,'aPosition'),shadowU=gl.getUniformLocation(sp,'uLightVP');
- let scene,count=0,shadowCount=0,opaqueCount=0,heroActive=false,sceneGeneration=0,angle=0,elevation=0,zoom=1,targetAngle=0,targetElevation=0,targetZoom=1,selected=-1,frame=0,disposed=false,visible=true,redMotion=matchMedia('(prefers-reduced-motion: reduce)').matches,launch=0,enter=0,focusY=null,focusZoom=1,focusAim=null,focusDistance=1;
- let previous=0,pointer=null,dirty=true,lastFrame=0;
- let coords=[],envReady=false,envRequested=false,contextLost=false,hasAnimatedMaterials=false;
- function prepareEnvironment(){
-  if(envRequested)return;envRequested=true;const skyImage=new Image();
-  skyImage.onload=()=>{if(disposed||contextLost)return;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,envTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,skyImage);gl.activeTexture(gl.TEXTURE0);envReady=true;dirty=true;host.dataset.environment='sky';};
-  skyImage.onerror=()=>{envRequested=false;};skyImage.src='/daniel/assets/sky-dusk.jpg';
- }
- const off=(el,type,fn,opts)=>{el.addEventListener(type,fn,opts);return ()=>el.removeEventListener(type,fn,opts)};
- const handlers=[];
- function shadow(){
-  const centre=index===6?[0,5,0]:index===0?[0,5,-3]:index===5?[0,4,-5]:[0,2,-2],radius=index===6?10:index===1?10.2:index===2?8.9:index===3?13.5:index===4?12.7:index===5?16:index===0?35:22;
-  shadowVP=matMul(ortho(-radius,radius,-radius,radius,.1,100),view(add(centre,mul(norm(scene.sun),45)),centre));
-  gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFbo);gl.viewport(0,0,1024,1024);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.enable(gl.DEPTH_TEST);gl.useProgram(sp);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  gl.enableVertexAttribArray(shadowAttr);gl.vertexAttribPointer(shadowAttr,3,gl.FLOAT,false,44,0);gl.uniformMatrix4fv(shadowU,false,shadowVP);
-  gl.drawArrays(gl.TRIANGLES,0,shadowCount);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
- }
- function uploadScene(hero=false){
-  const mesh=new Mesh();let geometry;
-  heroActive=hero;
-  if(index===0&&gateGeometry){geometry=gateGeometry;}
-  else{
-   scene.build(mesh);
-   const dome=new Mesh();if(index===6)buildDreamSky(dome);
-   const solids=mesh.v.length+(hero?statueHeroData.length:0);
-   geometry=new Float32Array(solids+dome.v.length);geometry.set(mesh.v);if(hero)geometry.set(statueHeroData,mesh.v.length);
-   geometry.set(dome.v,solids);if(index===6)mesh.dreamSolidCount=solids/11;
-   if(index===0)gateGeometry=geometry;
+export function mountWorld(host, index, mode = 'journey') {
+  if (!host) return null;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'world-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  const sky = document.createElement('div');
+  sky.className = 'world-sky';
+  const wrap = document.createElement('div');
+  wrap.className = 'world-layer';
+  wrap.append(sky, canvas);
+  const dust = document.createElement('div');
+  dust.className = 'world-dust';
+  dust.setAttribute('aria-hidden', 'true');
+  dust.innerHTML = Array.from(
+    { length: 18 },
+    (_, i) =>
+      '<i style="--x:' +
+      (8 + rnd(i + 70) * 90) +
+      '%;--y:' +
+      (8 + rnd(i + 17) * 80) +
+      '%;--s:' +
+      (1 + rnd(i + 91) * 2) +
+      'px;--delay:-' +
+      rnd(i + 30) * 16 +
+      's;--speed:' +
+      (13 + rnd(i + 20) * 14) +
+      's"></i>',
+  ).join('');
+  wrap.append(dust);
+  const modelStatus = document.createElement('div');
+  modelStatus.className = 'world-model-status';
+  modelStatus.setAttribute('role', 'status');
+  const controls = document.createElement('div');
+  controls.className = 'world-controls';
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', '3D scene instructions');
+  controls.innerHTML =
+    '<div class="world-mode-group"><span class="world-guide"><i></i><span>Drag to explore</span></span></div>';
+  let gl, p, sp, buffer, shadowTex, shadowFbo, shadowDepth, shadowVP, envTex;
+  try {
+    gl = canvas.getContext('webgl', {
+      alpha: true,
+      antialias: true,
+      premultipliedAlpha: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: false,
+    });
+    if (!gl) return null;
+    p = program(gl, VS, FS);
+    sp = program(gl, SHADOW_VS, SHADOW_FS);
+    buffer = gl.createBuffer();
+    shadowTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    shadowFbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shadowTex, 0);
+    shadowDepth = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, shadowDepth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, 1024, 1024);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, shadowDepth);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+      throw Error('Shadow framebuffer unavailable');
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    envTex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, envTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([90, 100, 113, 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+  } catch (err) {
+    console.warn('3D preview unavailable:', err.message);
+    return null;
   }
-  // For this room alone, flames render additively over the opaque geometry.
-  // Keep individual fire triangles out of the shadow map.
-  count=geometry.length/11;opaqueCount=mesh.dreamSolidCount||count;
-  if(index===5){
-   let fireFloats=0;for(let k=0;k<geometry.length;k+=33)if(Math.abs(geometry[k+9]-8)<.4)fireFloats+=33;
-   const sorted=new Float32Array(geometry.length);let a=0,b=geometry.length-fireFloats;
-   opaqueCount=b/11;
-   for(let k=0;k<geometry.length;k+=33){
-    const fire=Math.abs(geometry[k+9]-8)<.4;const offset=fire?b:a;
-    for(let j=0;j<33;j++)sorted[offset+j]=geometry[k+j];
-    if(fire)b+=33;else a+=33;
-   }
-   geometry=sorted;
+  const U = Object.fromEntries(
+    [
+      'uVP',
+      'uLightVP',
+      'uEye',
+      'uSun',
+      'uLight',
+      'uFog',
+      'uTime',
+      'uSelected',
+      'uShadowEnabled',
+      'uNight',
+      'uShadow',
+      'uHero',
+      'uEnv',
+      'uEnvReady',
+      'uBanquet',
+      'uProvisions',
+      'uScribal',
+      'uThrone',
+      'uDream',
+    ].map((n) => [n, gl.getUniformLocation(p, n)]),
+  );
+  const attr = [
+    ['aPosition', 3, 0],
+    ['aNormal', 3, 3],
+    ['aColour', 3, 6],
+    ['aMat', 1, 9],
+    ['aPart', 1, 10],
+  ].map(([n, size, off]) => [gl.getAttribLocation(p, n), size, off]);
+  const shadowAttr = gl.getAttribLocation(sp, 'aPosition'),
+    shadowU = gl.getUniformLocation(sp, 'uLightVP');
+  let scene,
+    count = 0,
+    shadowCount = 0,
+    opaqueCount = 0,
+    heroActive = false,
+    sceneGeneration = 0,
+    angle = 0,
+    elevation = 0,
+    zoom = 1,
+    targetAngle = 0,
+    targetElevation = 0,
+    targetZoom = 1,
+    selected = -1,
+    frame = 0,
+    disposed = false,
+    visible = true,
+    redMotion = matchMedia('(prefers-reduced-motion: reduce)').matches,
+    launch = 0,
+    enter = 0,
+    focusY = null,
+    focusZoom = 1,
+    focusAim = null,
+    focusDistance = 1;
+  let previous = 0,
+    pointer = null,
+    dirty = true,
+    lastFrame = 0;
+  let coords = [],
+    envReady = false,
+    envRequested = false,
+    contextLost = false,
+    hasAnimatedMaterials = false;
+  function prepareEnvironment() {
+    if (envRequested) return;
+    envRequested = true;
+    const skyImage = new Image();
+    skyImage.onload = () => {
+      if (disposed || contextLost) return;
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, envTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, skyImage);
+      gl.activeTexture(gl.TEXTURE0);
+      envReady = true;
+      dirty = true;
+      host.dataset.environment = 'sky';
+    };
+    skyImage.onerror = () => {
+      envRequested = false;
+    };
+    skyImage.src = '/daniel/assets/sky-dusk.jpg';
   }
-  shadowCount=index===5||index===6?opaqueCount:mesh.banquetShadowCount||count;heroActive=hero;hasAnimatedMaterials=false;
-  if(index!==6){for(let k=9;k<geometry.length;k+=11){if(Math.abs(geometry[k]-8)<.4){hasAnimatedMaterials=true;break}}}
-  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,geometry,gl.STATIC_DRAW);shadow();dirty=true;
- }
- function loadScene(i,anim=true){
-  if(contextLost)return;
-  if(host.dataset.hero==='fallback')setFallback(false);
-  index=i;scene=mode==='statue'?isolated:SCENES[i];const generation=++sceneGeneration;delete host.dataset.firstFrame;
-  const useHero=index===6&&!!statueHeroData;
-  delete host.dataset.heroRevision;
-  if(index===6){
-   prepareEnvironment();
-   host.dataset.hero=useHero?'ready':'loading';
-   modelStatus.textContent=useHero?'':'Loading 3D statue…';
-  }else{
-   delete host.dataset.hero;modelStatus.textContent='';if(index===0)prepareEnvironment();
-   // Fetch while approaching Study 7, so its exhibit can often open immediately.
-   if(index===5)requestStatueHero().catch(()=>{});
+  const off = (el, type, fn, opts) => {
+    el.addEventListener(type, fn, opts);
+    return () => el.removeEventListener(type, fn, opts);
+  };
+  const handlers = [];
+  function shadow() {
+    const centre = index === 6 ? [0, 5, 0] : index === 0 ? [0, 5, -3] : index === 5 ? [0, 4, -5] : [0, 2, -2],
+      radius =
+        index === 6
+          ? 10
+          : index === 1
+            ? 10.2
+            : index === 2
+              ? 8.9
+              : index === 3
+                ? 13.5
+                : index === 4
+                  ? 12.7
+                  : index === 5
+                    ? 16
+                    : index === 0
+                      ? 35
+                      : 22;
+    shadowVP = matMul(
+      ortho(-radius, radius, -radius, radius, 0.1, 100),
+      view(add(centre, mul(norm(scene.sun), 45)), centre),
+    );
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+    gl.viewport(0, 0, 1024, 1024);
+    gl.clearColor(1, 1, 1, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(sp);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.enableVertexAttribArray(shadowAttr);
+    gl.vertexAttribPointer(shadowAttr, 3, gl.FLOAT, false, 44, 0);
+    gl.uniformMatrix4fv(shadowU, false, shadowVP);
+    gl.drawArrays(gl.TRIANGLES, 0, shadowCount);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
-  // Before the final mesh is ready, draw only the dream landscape.
-  // Never upload or display an earlier sculpt.
-  uploadScene(useHero);
-  if(index===6&&!useHero){
-   requestStatueHero().then(()=>{
-    if(disposed||contextLost||generation!==sceneGeneration||index!==6)return;
-    uploadScene(true);
-    host.dataset.hero='ready';host.dataset.heroRevision='7';modelStatus.textContent=''
-   }).catch(err=>{
-    if(disposed||contextLost||generation!==sceneGeneration||index!==6)return;
-    host.dataset.hero='fallback';modelStatus.textContent='';
-    // A failed download leaves a deliberate illustrated view, not the retired prototype.
-    setFallback(true);
-    console.warn('Detailed statue unavailable; using illustrated view:',err.message);
-   });
-  }else if(useHero){host.dataset.heroRevision='7';}
-  angle=targetAngle=0;elevation=targetElevation=0;zoom=targetZoom=1;focusY=focusAim=null;focusZoom=focusDistance=1;
-  selected=mode==='statue'?0:-1;launch=anim&&!redMotion?performance.now():0;
-  sky.dataset.scene=String(index);wrap.classList.toggle('dream-world',index===6);
-  const atmospheric=[0,6].includes(index)&&mode!=='statue';
-  if(index===6){sky.style.background='linear-gradient(180deg,#061323d9,#1524378f 57%,#161c31c2),url(/daniel/assets/sky-dusk.jpg) center 54% / cover';}
-  else if(atmospheric){sky.style.background='linear-gradient(180deg,#07122120,#8c755d36),url(/daniel/assets/sky-dusk.jpg) center 65% / cover';}
-  else if(index===2){sky.style.background='linear-gradient(180deg,#d7af7960,#a47f5460),url(/daniel/assets/sky-dusk.jpg) center 62% / cover';}
-  else if(index===4){sky.style.background='linear-gradient(180deg,#041027ac,#0d243a9c),url(/daniel/assets/sky-dusk.jpg) center 45% / cover';}
-  else if(index===5){sky.style.background='radial-gradient(ellipse at 84% 23%,#fff1ba 0%,#e9b879 21%,#9c8b7a 53%,#485d71 91%)';}
-  else sky.style.background='radial-gradient(ellipse at 70% 45%,'+scene.sky[2]+'55,transparent 55%),linear-gradient(180deg,'+scene.sky[0]+' 0%,'+scene.sky[1]+' 72%,'+scene.sky[2]+' 100%)';
-  dirty=true;wrap.classList.add('world-reveal');setTimeout(()=>wrap.classList.remove('world-reveal'),720);
- }
+  function uploadScene(hero = false) {
+    const mesh = new Mesh();
+    let geometry;
+    heroActive = hero;
+    if (index === 0 && gateGeometry) {
+      geometry = gateGeometry;
+    } else {
+      scene.build(mesh);
+      const dome = new Mesh();
+      if (index === 6) buildDreamSky(dome);
+      const solids = mesh.v.length + (hero ? statueHeroData.length : 0);
+      geometry = new Float32Array(solids + dome.v.length);
+      geometry.set(mesh.v);
+      if (hero) geometry.set(statueHeroData, mesh.v.length);
+      geometry.set(dome.v, solids);
+      if (index === 6) mesh.dreamSolidCount = solids / 11;
+      if (index === 0) gateGeometry = geometry;
+    }
+    // For this room alone, flames render additively over the opaque geometry.
+    // Keep individual fire triangles out of the shadow map.
+    count = geometry.length / 11;
+    opaqueCount = mesh.dreamSolidCount || count;
+    if (index === 5) {
+      let fireFloats = 0;
+      for (let k = 0; k < geometry.length; k += 33) if (Math.abs(geometry[k + 9] - 8) < 0.4) fireFloats += 33;
+      const sorted = new Float32Array(geometry.length);
+      let a = 0,
+        b = geometry.length - fireFloats;
+      opaqueCount = b / 11;
+      for (let k = 0; k < geometry.length; k += 33) {
+        const fire = Math.abs(geometry[k + 9] - 8) < 0.4;
+        const offset = fire ? b : a;
+        for (let j = 0; j < 33; j++) sorted[offset + j] = geometry[k + j];
+        if (fire) b += 33;
+        else a += 33;
+      }
+      geometry = sorted;
+    }
+    shadowCount = index === 5 || index === 6 ? opaqueCount : mesh.banquetShadowCount || count;
+    heroActive = hero;
+    hasAnimatedMaterials = false;
+    if (index !== 6) {
+      for (let k = 9; k < geometry.length; k += 11) {
+        if (Math.abs(geometry[k] - 8) < 0.4) {
+          hasAnimatedMaterials = true;
+          break;
+        }
+      }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, geometry, gl.STATIC_DRAW);
+    shadow();
+    dirty = true;
+  }
+  function loadScene(i, anim = true) {
+    if (contextLost) return;
+    if (host.dataset.hero === 'fallback') setFallback(false);
+    index = i;
+    scene = mode === 'statue' ? isolated : SCENES[i];
+    const generation = ++sceneGeneration;
+    delete host.dataset.firstFrame;
+    const useHero = index === 6 && !!statueHeroData;
+    delete host.dataset.heroRevision;
+    if (index === 6) {
+      prepareEnvironment();
+      host.dataset.hero = useHero ? 'ready' : 'loading';
+      modelStatus.textContent = useHero ? '' : 'Loading 3D statue…';
+    } else {
+      delete host.dataset.hero;
+      modelStatus.textContent = '';
+      if (index === 0) prepareEnvironment();
+      // Fetch while approaching Study 7, so its exhibit can often open immediately.
+      if (index === 5) requestStatueHero().catch(() => {});
+    }
+    // Before the final mesh is ready, draw only the dream landscape.
+    // Never upload or display an earlier sculpt.
+    uploadScene(useHero);
+    if (index === 6 && !useHero) {
+      requestStatueHero()
+        .then(() => {
+          if (disposed || contextLost || generation !== sceneGeneration || index !== 6) return;
+          uploadScene(true);
+          host.dataset.hero = 'ready';
+          host.dataset.heroRevision = '7';
+          modelStatus.textContent = '';
+        })
+        .catch((err) => {
+          if (disposed || contextLost || generation !== sceneGeneration || index !== 6) return;
+          host.dataset.hero = 'fallback';
+          modelStatus.textContent = '';
+          // A failed download leaves a deliberate illustrated view, not the retired prototype.
+          setFallback(true);
+          console.warn('Detailed statue unavailable; using illustrated view:', err.message);
+        });
+    } else if (useHero) {
+      host.dataset.heroRevision = '7';
+    }
+    angle = targetAngle = 0;
+    elevation = targetElevation = 0;
+    zoom = targetZoom = 1;
+    focusY = focusAim = null;
+    focusZoom = focusDistance = 1;
+    selected = mode === 'statue' ? 0 : -1;
+    launch = anim && !redMotion ? performance.now() : 0;
+    sky.dataset.scene = String(index);
+    wrap.classList.toggle('dream-world', index === 6);
+    const atmospheric = [0, 6].includes(index) && mode !== 'statue';
+    if (index === 6) {
+      sky.style.background =
+        'linear-gradient(180deg,#061323d9,#1524378f 57%,#161c31c2),url(/daniel/assets/sky-dusk.jpg) center 54% / cover';
+    } else if (atmospheric) {
+      sky.style.background =
+        'linear-gradient(180deg,#07122120,#8c755d36),url(/daniel/assets/sky-dusk.jpg) center 65% / cover';
+    } else if (index === 2) {
+      sky.style.background =
+        'linear-gradient(180deg,#d7af7960,#a47f5460),url(/daniel/assets/sky-dusk.jpg) center 62% / cover';
+    } else if (index === 4) {
+      sky.style.background =
+        'linear-gradient(180deg,#041027ac,#0d243a9c),url(/daniel/assets/sky-dusk.jpg) center 45% / cover';
+    } else if (index === 5) {
+      sky.style.background = 'radial-gradient(ellipse at 84% 23%,#fff1ba 0%,#e9b879 21%,#9c8b7a 53%,#485d71 91%)';
+    } else
+      sky.style.background =
+        'radial-gradient(ellipse at 70% 45%,' +
+        scene.sky[2] +
+        '55,transparent 55%),linear-gradient(180deg,' +
+        scene.sky[0] +
+        ' 0%,' +
+        scene.sky[1] +
+        ' 72%,' +
+        scene.sky[2] +
+        ' 100%)';
+    dirty = true;
+    wrap.classList.add('world-reveal');
+    setTimeout(() => wrap.classList.remove('world-reveal'), 720);
+  }
 
- function resize(){
-  const width=host.clientWidth,height=host.clientHeight;if(!width||!height)return;
-  const dpr=Math.min(devicePixelRatio||1,mode==='statue'?1.5:1.35,Math.sqrt(1520000/(width*height)));
-  const w=Math.floor(width*dpr),h=Math.floor(height*dpr);
-  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true}
- }
- function draw(time){
-  if(disposed)return;frame=requestAnimationFrame(draw);
-  if(contextLost||!visible||document.hidden||host.classList.contains('world-illustrated'))return;
-  // Avoid burning battery when a settled scene is not being manipulated.
-  if(time-lastFrame<33)return;
-  lastFrame=time;resize();
-  const dt=Math.min(.05,(time-previous)/1000||.03);previous=time;
-  const settling=Math.abs(angle-targetAngle)+Math.abs(elevation-targetElevation)+Math.abs(zoom-targetZoom)>.0005;
-  const focusMoving=mode==='statue'&&(focusAim!==null?(focusY===null||Math.abs(focusAim-focusY)>.001||Math.abs(focusZoom-focusDistance)>.001):focusY!==null);
-  if((redMotion||!hasAnimatedMaterials)&&!dirty&&!settling&&!focusMoving&&!enter&&(!launch||time-launch>1300))return;
-  const smooth=redMotion?1:Math.min(1,dt*7);
-  angle+=(targetAngle-angle)*smooth;elevation+=(targetElevation-elevation)*smooth;zoom+=(targetZoom-zoom)*smooth;
-  let target=scene.target.slice(),pos=scene.cam.slice();
-  if(mode==='statue'){if(focusAim!==null){focusY=focusY??scene.target[1];focusY+=(focusAim-focusY)*smooth;focusZoom+=(focusDistance-focusZoom)*smooth}else if(focusY!==null){focusY+=(scene.target[1]-focusY)*smooth;focusZoom+=(1-focusZoom)*smooth;if(Math.abs(focusY-scene.target[1])<.01&&Math.abs(focusZoom-1)<.01)focusY=null}}
-  const mobile=host.clientWidth<640,aspect=canvas.width/Math.max(canvas.height,1);
-  if(mode==='statue'&&focusY!==null){
-   target[1]=focusY;
-   const dir=norm([scene.cam[0]-scene.target[0],.09,scene.cam[2]-scene.target[2]]);
-   const focused=add(target,mul(dir,15.15/focusZoom));focused[1]+=.17;
-   const blend=clamp((focusZoom-1)*1.6,0,1);pos=mix([scene.cam[0],scene.cam[1]+focusY-scene.target[1],scene.cam[2]],focused,blend);
+  function resize() {
+    const width = host.clientWidth,
+      height = host.clientHeight;
+    if (!width || !height) return;
+    const dpr = Math.min(devicePixelRatio || 1, mode === 'statue' ? 1.5 : 1.35, Math.sqrt(1520000 / (width * height)));
+    const w = Math.floor(width * dpr),
+      h = Math.floor(height * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      dirty = true;
+    }
   }
-  if(mode!=='statue'&&mobile){
-   target[1]+=index===0?.65:index===1?.18:index===2?.13:index===3?.05:index===4?.48:index===5?.32:index===6?-.10:1.4;pos[1]+=index===0?.75:index===1?.68:index===2?.48:index===3?.48:index===4?.40:index===5?.30:index===6?.05:1.1;pos[2]+=index===0?4.0:index===1?1.0:index===2?2.42:index===3?2.07:index===4?2.20:index===5?1.90:index===6?5.0:1;
+  function draw(time) {
+    if (disposed) return;
+    frame = requestAnimationFrame(draw);
+    if (contextLost || !visible || document.hidden || host.classList.contains('world-illustrated')) return;
+    // Avoid burning battery when a settled scene is not being manipulated.
+    if (time - lastFrame < 33) return;
+    lastFrame = time;
+    resize();
+    const dt = Math.min(0.05, (time - previous) / 1000 || 0.03);
+    previous = time;
+    const settling =
+      Math.abs(angle - targetAngle) + Math.abs(elevation - targetElevation) + Math.abs(zoom - targetZoom) > 0.0005;
+    const focusMoving =
+      mode === 'statue' &&
+      (focusAim !== null
+        ? focusY === null || Math.abs(focusAim - focusY) > 0.001 || Math.abs(focusZoom - focusDistance) > 0.001
+        : focusY !== null);
+    if (
+      (redMotion || !hasAnimatedMaterials) &&
+      !dirty &&
+      !settling &&
+      !focusMoving &&
+      !enter &&
+      (!launch || time - launch > 1300)
+    )
+      return;
+    const smooth = redMotion ? 1 : Math.min(1, dt * 7);
+    angle += (targetAngle - angle) * smooth;
+    elevation += (targetElevation - elevation) * smooth;
+    zoom += (targetZoom - zoom) * smooth;
+    let target = scene.target.slice(),
+      pos = scene.cam.slice();
+    if (mode === 'statue') {
+      if (focusAim !== null) {
+        focusY = focusY ?? scene.target[1];
+        focusY += (focusAim - focusY) * smooth;
+        focusZoom += (focusDistance - focusZoom) * smooth;
+      } else if (focusY !== null) {
+        focusY += (scene.target[1] - focusY) * smooth;
+        focusZoom += (1 - focusZoom) * smooth;
+        if (Math.abs(focusY - scene.target[1]) < 0.01 && Math.abs(focusZoom - 1) < 0.01) focusY = null;
+      }
+    }
+    const mobile = host.clientWidth < 640,
+      aspect = canvas.width / Math.max(canvas.height, 1);
+    if (mode === 'statue' && focusY !== null) {
+      target[1] = focusY;
+      const dir = norm([scene.cam[0] - scene.target[0], 0.09, scene.cam[2] - scene.target[2]]);
+      const focused = add(target, mul(dir, 15.15 / focusZoom));
+      focused[1] += 0.17;
+      const blend = clamp((focusZoom - 1) * 1.6, 0, 1);
+      pos = mix([scene.cam[0], scene.cam[1] + focusY - scene.target[1], scene.cam[2]], focused, blend);
+    }
+    if (mode !== 'statue' && mobile) {
+      target[1] +=
+        index === 0
+          ? 0.65
+          : index === 1
+            ? 0.18
+            : index === 2
+              ? 0.13
+              : index === 3
+                ? 0.05
+                : index === 4
+                  ? 0.48
+                  : index === 5
+                    ? 0.32
+                    : index === 6
+                      ? -0.1
+                      : 1.4;
+      pos[1] +=
+        index === 0
+          ? 0.75
+          : index === 1
+            ? 0.68
+            : index === 2
+              ? 0.48
+              : index === 3
+                ? 0.48
+                : index === 4
+                  ? 0.4
+                  : index === 5
+                    ? 0.3
+                    : index === 6
+                      ? 0.05
+                      : 1.1;
+      pos[2] +=
+        index === 0
+          ? 4.0
+          : index === 1
+            ? 1.0
+            : index === 2
+              ? 2.42
+              : index === 3
+                ? 2.07
+                : index === 4
+                  ? 2.2
+                  : index === 5
+                    ? 1.9
+                    : index === 6
+                      ? 5.0
+                      : 1;
+    }
+    const delta = sub(pos, target),
+      radius = Math.hypot(delta[0], delta[2]) * zoom,
+      theta = Math.atan2(delta[0], delta[2]) + angle;
+    if ([0, 4, 6].includes(index) && mode !== 'statue')
+      sky.style.backgroundPosition = 'center, ' + (50 + angle * 8) + '% ' + (index === 4 ? 45 : 65) + '%';
+    const t = launch ? clamp((time - launch) / 1300, 0, 1) : 1;
+    const fly = 1 + (1 - ease(t)) * 0.23;
+    let E = [
+      target[0] + Math.sin(theta) * radius * fly,
+      target[1] + delta[1] * zoom + elevation * Math.max(radius, 6),
+      target[2] + Math.cos(theta) * radius * fly,
+    ];
+    if (index === 0) {
+      E[0] = clamp(E[0], -8.45, 8.45);
+      E[1] = clamp(E[1], 1.6, 13.8);
+    }
+    if (index === 2) {
+      E[0] = clamp(E[0], -5.74, 5.74);
+      E[1] = clamp(E[1], 1.9, 5.28);
+      E[2] = Math.min(10.5, E[2]);
+    }
+    if (index === 3) {
+      E[0] = clamp(E[0], -5.72, 5.72);
+      E[1] = clamp(E[1], 1.95, 5.72);
+      E[2] = Math.min(11.55, E[2]);
+    }
+    if (index === 4) {
+      // Avoid moving through the canopy supports while zooming into the lamp.
+      const near = 1 - ease(clamp((zoom - 0.59) / 0.39, 0, 1));
+      E[0] = clamp(E[0], -5.65 + 3.62 * near, 6.36);
+      E[1] = clamp(E[1], 2.3, 6.6);
+      E[2] = clamp(E[2], 4.02, 8.25);
+    }
+    if (index === 5) {
+      E[0] = clamp(E[0], -5.23, 5.23);
+      E[1] = clamp(E[1], 1.8, 6.05);
+      E[2] = clamp(E[2], -3.25, 11.5);
+    }
+    if (index === 6) E[1] = clamp(E[1], 1.08, 16.0);
+    if (enter) {
+      const v = ease(clamp((time - enter) / 1450, 0, 1));
+      E = mix(E, [0, 2.9, -1.0], v);
+      target = mix(target, [0, 3.6, -12], v);
+    }
+    const shift =
+        mode === 'statue'
+          ? 0
+          : mobile
+            ? 0.07
+            : index === 1
+              ? 0.29
+              : index === 2
+                ? 0.43
+                : index === 3
+                  ? 0.27
+                  : index === 4
+                    ? 0.31
+                    : index === 5
+                      ? 0.31
+                      : index === 6
+                        ? 0.35
+                        : 0.37,
+      shiftY =
+        mode === 'statue'
+          ? 0.065
+          : mobile
+            ? index === 0
+              ? 0.36
+              : index === 1
+                ? 0.41
+                : index === 2
+                  ? 0.46
+                  : index === 3
+                    ? 0.46
+                    : index === 4
+                      ? 0.3
+                      : index === 5
+                        ? 0.43
+                        : index === 6
+                          ? 0.58
+                          : 0.25
+            : index === 6
+              ? 0.105
+              : 0.015;
+    const VP = matMul(
+      perspective(
+        ((mode === 'statue'
+          ? 48
+          : mobile
+            ? index === 0
+              ? 66
+              : index === 2
+                ? 63
+                : index === 3
+                  ? 67
+                  : index === 4
+                    ? 80
+                    : index === 5
+                      ? 71
+                      : index === 6
+                        ? 63
+                        : 59
+            : index === 3
+              ? 52
+              : index === 4
+                ? 58
+                : index === 5
+                  ? 50
+                  : index === 6
+                    ? 46
+                    : 48) *
+          PI) /
+          180 +
+          (index === 4 ? Math.max(0, zoom - 1) * 0.35 : 0),
+        aspect,
+        0.18,
+        155,
+        shift,
+        shiftY,
+      ),
+      view(E, target),
+    );
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(p);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    attr.forEach(([a, size, off]) => {
+      if (a >= 0) {
+        gl.enableVertexAttribArray(a);
+        gl.vertexAttribPointer(a, size, gl.FLOAT, false, 44, off * 4);
+      }
+    });
+    gl.uniformMatrix4fv(U.uVP, false, VP);
+    gl.uniformMatrix4fv(U.uLightVP, false, shadowVP);
+    gl.uniform3fv(U.uEye, E);
+    gl.uniform3fv(U.uSun, norm(scene.sun));
+    gl.uniform3fv(U.uLight, scene.light);
+    gl.uniform3fv(U.uFog, scene.fog);
+    gl.uniform1f(U.uTime, redMotion ? 0 : time / 1000);
+    gl.uniform1f(U.uSelected, selected);
+    gl.uniform1f(U.uShadowEnabled, 1);
+    gl.uniform1f(U.uNight, index === 4 ? 1 : 0);
+    gl.uniform1f(U.uHero, heroActive ? 1 : 0);
+    gl.uniform1f(U.uBanquet, index === 1 ? 1 : 0);
+    gl.uniform1f(U.uProvisions, index === 2 ? 1 : 0);
+    gl.uniform1f(U.uScribal, index === 3 ? 1 : 0);
+    gl.uniform1f(U.uThrone, index === 5 ? 1 : 0);
+    gl.uniform1f(U.uDream, index === 6 ? 1 : 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, envTex);
+    gl.uniform1i(U.uEnv, 1);
+    gl.uniform1f(U.uEnvReady, envReady ? 1 : 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+    gl.uniform1i(U.uShadow, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, opaqueCount);
+    if (index === 6 && opaqueCount < count) {
+      gl.depthMask(false);
+      gl.drawArrays(gl.TRIANGLES, opaqueCount, count - opaqueCount);
+      gl.depthMask(true);
+    }
+    if (index === 5 && opaqueCount < count) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.depthMask(false);
+      gl.drawArrays(gl.TRIANGLES, opaqueCount, count - opaqueCount);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+    if (host.dataset.firstFrame !== 'ready') {
+      host.dataset.firstFrame = 'ready';
+      host.dispatchEvent(new Event('daniel-world-frame'));
+    }
+    if (mode === 'statue' && heroActive) {
+      const levels = [9.1, 7.36, 5.3, 2.25, 0.42];
+      // Keep navigational markers on the edge of the sculpt rather than masking the face and surfaces.
+      const widths = [0.6, 1.69, 1.13, 1.04, 1.04];
+      coords = levels.map((y, i) => project(VP, [Math.cos(theta) * widths[i], 0.66 + y, -Math.sin(theta) * widths[i]]));
+      host.querySelectorAll('.statue-point').forEach((b, i) => {
+        const pos = coords[i];
+        if (!pos) return;
+        const x = (pos[0] * 0.5 + 0.5) * host.clientWidth,
+          y = (0.5 - pos[1] * 0.5) * host.clientHeight;
+        const marker = clamp(x + 36, 26, host.clientWidth - 26);
+        const outside = x > host.clientWidth - 49 || y < 57 || y > host.clientHeight - 66 || x < 0;
+        b.style.left = marker + 'px';
+        b.style.top = clamp(y, 26, host.clientHeight - 26) + 'px';
+        b.style.setProperty('--leader', clamp(marker - x - 13, 0, 36) + 'px');
+        b.classList.toggle('point-outside', outside);
+        b.tabIndex = outside ? -1 : 0;
+      });
+    }
+    dirty = settling || focusMoving || t < 1 || !!enter;
   }
-  const delta=sub(pos,target),radius=Math.hypot(delta[0],delta[2])*zoom,theta=Math.atan2(delta[0],delta[2])+angle;
-  if([0,4,6].includes(index)&&mode!=='statue')sky.style.backgroundPosition='center, '+(50+angle*8)+'% '+(index===4?45:65)+'%';
-  const t=launch?clamp((time-launch)/1300,0,1):1;
-  const fly=1+(1-ease(t))*.23;
-  let E=[target[0]+Math.sin(theta)*radius*fly,target[1]+delta[1]*zoom+elevation*Math.max(radius,6),target[2]+Math.cos(theta)*radius*fly];
-  if(index===0){E[0]=clamp(E[0],-8.45,8.45);E[1]=clamp(E[1],1.6,13.8);}
-  if(index===2){E[0]=clamp(E[0],-5.74,5.74);E[1]=clamp(E[1],1.9,5.28);E[2]=Math.min(10.5,E[2]);}
-  if(index===3){E[0]=clamp(E[0],-5.72,5.72);E[1]=clamp(E[1],1.95,5.72);E[2]=Math.min(11.55,E[2]);}
-  if(index===4){
-   // Avoid moving through the canopy supports while zooming into the lamp.
-   const near=1-ease(clamp((zoom-.59)/.39,0,1));
-   E[0]=clamp(E[0],-5.65+3.62*near,6.36);
-   E[1]=clamp(E[1],2.30,6.6);E[2]=clamp(E[2],4.02,8.25);
+  const maxAngle = mode === 'statue' ? PI * 4 : 1.0;
+  function rotate(by) {
+    targetAngle =
+      mode === 'statue'
+        ? targetAngle + by
+        : clamp(
+            targetAngle + by,
+            index === 0
+              ? -0.4
+              : index === 1
+                ? -0.55
+                : index === 2
+                  ? -1.11
+                  : index === 3
+                    ? -0.92
+                    : index === 4
+                      ? -0.48
+                      : index === 5
+                        ? -0.42
+                        : -maxAngle,
+            index === 0
+              ? 0.6
+              : index === 1
+                ? 0.9
+                : index === 2
+                  ? 0.45
+                  : index === 3
+                    ? 0.72
+                    : index === 4
+                      ? 0.65
+                      : index === 5
+                        ? 0.81
+                        : maxAngle,
+          );
+    dirty = true;
   }
-  if(index===5){
-   E[0]=clamp(E[0],-5.23,5.23);
-   E[1]=clamp(E[1],1.80,6.05);
-   E[2]=clamp(E[2],-3.25,11.5);
+  function setFallback(yes) {
+    host.classList.toggle('world-illustrated', yes);
+    host.dataset.rendering = yes ? 'illustrated' : 'webgl';
+    if (yes && host.dataset.firstFrame !== 'ready') {
+      host.dataset.firstFrame = 'ready';
+      host.dispatchEvent(new Event('daniel-world-frame'));
+    }
+    controls.inert = yes;
+    controls.hidden = yes;
+    if (yes) {
+      if (mode === 'statue')
+        host.querySelectorAll('.statue-point').forEach((btn) => {
+          btn.style.left = '50%';
+          btn.style.top = 'var(--y)';
+          btn.classList.remove('point-outside');
+          btn.tabIndex = 0;
+        });
+    } else dirty = true;
   }
-  if(index===6)E[1]=clamp(E[1],1.08,16.0);
-  if(enter){const v=ease(clamp((time-enter)/1450,0,1));E=mix(E,[0,2.9,-1.0],v);target=mix(target,[0,3.6,-12],v)}
-  let shift=mode==='statue'?0:mobile?.07:index===1?.29:index===2?.43:index===3?.27:index===4?.31:index===5?.31:index===6?.35:.37,shiftY=mode==='statue'?.065:mobile?(index===0?.36:index===1?.41:index===2?.46:index===3?.46:index===4?.30:index===5?.43:index===6?.58:.25):index===6?.105:.015;
-  const VP=matMul(perspective((mode==='statue'?48:mobile?(index===0?66:index===2?63:index===3?67:index===4?80:index===5?71:index===6?63:59):index===3?52:index===4?58:index===5?50:index===6?46:48)*PI/180+(index===4?Math.max(0,zoom-1)*.35:0),aspect,.18,155,shift,shiftY),view(E,target));
-  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(p);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);attr.forEach(([a,size,off])=>{if(a>=0){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,44,off*4)}});
-  gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniformMatrix4fv(U.uLightVP,false,shadowVP);gl.uniform3fv(U.uEye,E);
-  gl.uniform3fv(U.uSun,norm(scene.sun));gl.uniform3fv(U.uLight,scene.light);gl.uniform3fv(U.uFog,scene.fog);gl.uniform1f(U.uTime,redMotion?0:time/1000);gl.uniform1f(U.uSelected,selected);gl.uniform1f(U.uShadowEnabled,1);gl.uniform1f(U.uNight,index===4?1:0);gl.uniform1f(U.uHero,heroActive?1:0);gl.uniform1f(U.uBanquet,index===1?1:0);gl.uniform1f(U.uProvisions,index===2?1:0);gl.uniform1f(U.uScribal,index===3?1:0);gl.uniform1f(U.uThrone,index===5?1:0);gl.uniform1f(U.uDream,index===6?1:0);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,envTex);gl.uniform1i(U.uEnv,1);gl.uniform1f(U.uEnvReady,envReady?1:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shadowTex);gl.uniform1i(U.uShadow,0);
-  gl.drawArrays(gl.TRIANGLES,0,opaqueCount);
-  if(index===6&&opaqueCount<count){gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,opaqueCount,count-opaqueCount);gl.depthMask(true);}
-  if(index===5&&opaqueCount<count){
-   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
-   gl.drawArrays(gl.TRIANGLES,opaqueCount,count-opaqueCount);gl.depthMask(true);gl.disable(gl.BLEND);
-  }
-  if(host.dataset.firstFrame!=='ready'){host.dataset.firstFrame='ready';host.dispatchEvent(new Event('daniel-world-frame'));}
-  if(mode==='statue'&&heroActive){
-   const levels=[9.10,7.36,5.30,2.25,.42];
-   // Keep navigational markers on the edge of the sculpt rather than masking the face and surfaces.
-   const widths=[.60,1.69,1.13,1.04,1.04];
-   coords=levels.map((y,i)=>project(VP,[Math.cos(theta)*widths[i],.66+y,-Math.sin(theta)*widths[i]]));
-   host.querySelectorAll('.statue-point').forEach((b,i)=>{
-    const pos=coords[i];if(!pos)return;
-    const x=(pos[0]*.5+.5)*host.clientWidth, y=(.5-pos[1]*.5)*host.clientHeight;
-    const marker=clamp(x+36,26,host.clientWidth-26);
-    const outside=x>host.clientWidth-49||y<57||y>host.clientHeight-66||x<0;
-    b.style.left=marker+'px';b.style.top=clamp(y,26,host.clientHeight-26)+'px';b.style.setProperty('--leader',clamp(marker-x-13,0,36)+'px');
-    b.classList.toggle('point-outside',outside);b.tabIndex=outside?-1:0
-   });
-  }
-  dirty=settling||focusMoving||t<1||!!enter;
- }
- const maxAngle=mode==='statue'?PI*4:1.0;
- function rotate(by){targetAngle=mode==='statue'?targetAngle+by:clamp(targetAngle+by,index===0?-.40:index===1?-.55:index===2?-1.11:index===3?-.92:index===4?-.48:index===5?-.42:-maxAngle,index===0?.60:index===1?.90:index===2?.45:index===3?.72:index===4?.65:index===5?.81:maxAngle);dirty=true}
- function setFallback(yes){
-  host.classList.toggle('world-illustrated',yes);host.dataset.rendering=yes?'illustrated':'webgl';
-  if(yes&&host.dataset.firstFrame!=='ready'){host.dataset.firstFrame='ready';host.dispatchEvent(new Event('daniel-world-frame'));}
-  controls.inert=yes;controls.hidden=yes;
-  if(yes){if(mode==='statue')host.querySelectorAll('.statue-point').forEach(btn=>{btn.style.left='50%';btn.style.top='var(--y)';btn.classList.remove('point-outside');btn.tabIndex=0})}
-  else dirty=true;
- }
- handlers.push(off(canvas,'webglcontextlost',()=>{
-  if(disposed)return;contextLost=true;setFallback(true);
- }));
- handlers.push(off(document,'visibilitychange',()=>{if(!document.hidden)dirty=true}));
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- handlers.push(off(reduced,'change',e=>{redMotion=e.matches;if(redMotion){launch=0;enter=0;}dirty=true}));
- handlers.push(off(host,'pointerdown',e=>{
-  if(host.classList.contains('world-illustrated')||e.target.closest('button,a,input,select,.journey-copy,.portal-inner'))return;
-  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};host.setPointerCapture(e.pointerId);host.classList.add('world-dragging')
- }));
- handlers.push(off(host,'pointermove',e=>{
-  if(!pointer||e.pointerId!==pointer.id)return;
-  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer.x=e.clientX;pointer.y=e.clientY;
-  rotate(-dx*.007);targetElevation=clamp(targetElevation+dy*.003,-.18,.5);dirty=true;
- }));
- for(const type of ['pointerup','pointercancel','lostpointercapture'])handlers.push(off(host,type,()=>{pointer=null;host.classList.remove('world-dragging')}));
- handlers.push(off(host,'keydown',e=>{if(e.target!==host)return;if(e.key==='Home'){e.preventDefault();targetAngle=targetElevation=0;targetZoom=1;focusAim=null;focusDistance=1;dirty=true}else if(e.key==='+'||e.key==='='){e.preventDefault();targetZoom=clamp(targetZoom*.82,.54,1.6);dirty=true}else if(e.key==='-'){e.preventDefault();targetZoom=clamp(targetZoom*1.2,.54,1.6);dirty=true}}));
- let observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??true;dirty=true});observer.observe(host);
- let ro=new ResizeObserver(resize);ro.observe(host);
- host.prepend(wrap);host.append(modelStatus,controls);host.classList.add('world-ready','world-'+mode);host.dataset.rendering='webgl';loadScene(index);resize();frame=requestAnimationFrame(draw);
- return {
-  change(i){loadScene(i)},
-  enter(){enter=performance.now();dirty=true},
-  selectMaterial(i,focus=false){selected=i;if(focus){focusAim=[9.33,7.78,5.66,2.72,1.58][i];focusDistance=i===0?2.85:i===1?2.4:i===4?3.05:2.1;targetZoom=1;targetElevation=0;}dirty=true},
-  dispose(){disposed=true;cancelAnimationFrame(frame);observer.disconnect();ro.disconnect();handlers.forEach(f=>f());gl.deleteBuffer(buffer);gl.deleteProgram(p);gl.deleteProgram(sp);gl.deleteTexture(shadowTex);gl.deleteTexture(envTex);gl.deleteFramebuffer(shadowFbo);gl.deleteRenderbuffer(shadowDepth);if(!contextLost)gl.getExtension('WEBGL_lose_context')?.loseContext();wrap.remove();modelStatus.remove();controls.remove();host.classList.remove('world-ready','world-'+mode);}
- }
+  handlers.push(
+    off(canvas, 'webglcontextlost', () => {
+      if (disposed) return;
+      contextLost = true;
+      setFallback(true);
+    }),
+  );
+  handlers.push(
+    off(document, 'visibilitychange', () => {
+      if (!document.hidden) dirty = true;
+    }),
+  );
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  handlers.push(
+    off(reduced, 'change', (e) => {
+      redMotion = e.matches;
+      if (redMotion) {
+        launch = 0;
+        enter = 0;
+      }
+      dirty = true;
+    }),
+  );
+  handlers.push(
+    off(host, 'pointerdown', (e) => {
+      if (
+        host.classList.contains('world-illustrated') ||
+        e.target.closest('button,a,input,select,.journey-copy,.portal-inner')
+      )
+        return;
+      pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+      host.setPointerCapture(e.pointerId);
+      host.classList.add('world-dragging');
+    }),
+  );
+  handlers.push(
+    off(host, 'pointermove', (e) => {
+      if (!pointer || e.pointerId !== pointer.id) return;
+      const dx = e.clientX - pointer.x,
+        dy = e.clientY - pointer.y;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      rotate(-dx * 0.007);
+      targetElevation = clamp(targetElevation + dy * 0.003, -0.18, 0.5);
+      dirty = true;
+    }),
+  );
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    handlers.push(
+      off(host, type, () => {
+        pointer = null;
+        host.classList.remove('world-dragging');
+      }),
+    );
+  handlers.push(
+    off(host, 'keydown', (e) => {
+      if (e.target !== host) return;
+      if (e.key === 'Home') {
+        e.preventDefault();
+        targetAngle = targetElevation = 0;
+        targetZoom = 1;
+        focusAim = null;
+        focusDistance = 1;
+        dirty = true;
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        targetZoom = clamp(targetZoom * 0.82, 0.54, 1.6);
+        dirty = true;
+      } else if (e.key === '-') {
+        e.preventDefault();
+        targetZoom = clamp(targetZoom * 1.2, 0.54, 1.6);
+        dirty = true;
+      }
+    }),
+  );
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries[0]?.isIntersecting ?? true;
+    dirty = true;
+  });
+  observer.observe(host);
+  const ro = new ResizeObserver(resize);
+  ro.observe(host);
+  host.prepend(wrap);
+  host.append(modelStatus, controls);
+  host.classList.add('world-ready', 'world-' + mode);
+  host.dataset.rendering = 'webgl';
+  loadScene(index);
+  resize();
+  frame = requestAnimationFrame(draw);
+  return {
+    change(i) {
+      loadScene(i);
+    },
+    enter() {
+      enter = performance.now();
+      dirty = true;
+    },
+    selectMaterial(i, focus = false) {
+      selected = i;
+      if (focus) {
+        focusAim = [9.33, 7.78, 5.66, 2.72, 1.58][i];
+        focusDistance = i === 0 ? 2.85 : i === 1 ? 2.4 : i === 4 ? 3.05 : 2.1;
+        targetZoom = 1;
+        targetElevation = 0;
+      }
+      dirty = true;
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      ro.disconnect();
+      handlers.forEach((f) => f());
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(p);
+      gl.deleteProgram(sp);
+      gl.deleteTexture(shadowTex);
+      gl.deleteTexture(envTex);
+      gl.deleteFramebuffer(shadowFbo);
+      gl.deleteRenderbuffer(shadowDepth);
+      if (!contextLost) gl.getExtension('WEBGL_lose_context')?.loseContext();
+      wrap.remove();
+      modelStatus.remove();
+      controls.remove();
+      host.classList.remove('world-ready', 'world-' + mode);
+    },
+  };
 }

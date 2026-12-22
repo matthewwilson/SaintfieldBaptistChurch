@@ -7,7 +7,7 @@ if (bible.id !== 'kjv' || !Array.isArray(bible.books) || bible.books.length !== 
   throw new Error('The Daniel microsite requires the complete KJV BibleKit dataset');
 }
 
-const directory = path.join('public', 'daniel', 'assets');
+const directory = path.join('microsites', 'daniel', 'public', 'assets');
 mkdirSync(directory, { recursive: true });
 writeFileSync(path.join(directory, 'kjv.json'), JSON.stringify(bible));
 console.log('Generated Daniel KJV Scripture data');

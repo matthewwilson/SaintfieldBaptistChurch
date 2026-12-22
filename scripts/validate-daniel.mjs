@@ -1,42 +1,33 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] ?? 'public');
+const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const html = readFileSync(path.join(root, 'daniel/index.html'), 'utf8');
-const release = html.match(/src="(\/daniel\/release\/[a-f0-9]{16})\/app\.js"/)?.[1];
-assert.ok(release, 'Missing Daniel release entry');
-assert.ok(html.includes(`href="${release}/styles.css"`), 'Styles and application release differ');
-assert.ok(html.includes(`fetch('${release}/content.json')`), 'Study data and application release differ');
+const scriptPath = html.match(/src="(\/daniel\/release\/[\w-]+\.js)"/)?.[1];
+const stylePath = html.match(/href="(\/daniel\/release\/[\w-]+\.css)"/)?.[1];
+assert.ok(scriptPath, 'Missing hashed Daniel application entry');
+assert.ok(stylePath, 'Missing hashed Daniel stylesheet');
+assert.match(path.basename(scriptPath), /-[A-Za-z0-9_-]{8}\.js$/, 'Daniel JS is not content hashed');
+assert.match(path.basename(stylePath), /-[A-Za-z0-9_-]{8}\.css$/, 'Daniel CSS is not content hashed');
 assert.ok(html.includes('href="https://www.saintfieldbaptist.org.uk/daniel/"'), 'Missing canonical URL');
-const directory = path.join(root, release);
-const releaseFiles = readdirSync(directory).sort((a, b) => a.localeCompare(b));
-const hash = createHash('sha256');
-for (const name of releaseFiles) {
-  hash
-    .update(name)
-    .update('\0')
-    .update(readFileSync(path.join(directory, name)));
-}
-assert.equal(hash.digest('hex').slice(0, 16), path.basename(release), 'Daniel release contents do not match its hash');
 
-const modules = releaseFiles.filter((name) => name.endsWith('.js'));
-const documentSources = [html, readFileSync(path.join(directory, 'styles.css'), 'utf8')];
-const reachableModules = new Set();
-function visitModule(name) {
-  if (reachableModules.has(name)) return;
-  assert.ok(modules.includes(name), `Missing Daniel module: ${name}`);
-  reachableModules.add(name);
-  const code = readFileSync(path.join(directory, name), 'utf8');
-  documentSources.push(code);
-  for (const [, dependency] of code.matchAll(/\b(?:from\s*|import\s*\(\s*)['"]\.\/([\w.-]+\.js)['"]/g)) {
-    visitModule(dependency);
-  }
-}
-visitModule('app.js');
-assert.deepEqual([...reachableModules].sort(), [...modules].sort(), 'Daniel release contains unreachable modules');
-for (const source of documentSources) {
+const releaseDirectory = path.join(root, 'daniel/release');
+const releaseFiles = readdirSync(releaseDirectory).sort();
+assert.ok(releaseFiles.includes(path.basename(scriptPath)), 'Built Daniel JS entry is missing');
+assert.ok(releaseFiles.includes(path.basename(stylePath)), 'Built Daniel CSS entry is missing');
+assert.ok(
+  releaseFiles.every((name) => /-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(name)),
+  'Unexpected unversioned release file',
+);
+
+const sources = [
+  html,
+  readFileSync(path.join(root, scriptPath.slice(1)), 'utf8'),
+  readFileSync(path.join(root, stylePath.slice(1)), 'utf8'),
+];
+for (const source of sources) {
   assert.doesNotMatch(source, /(?<!\/daniel)\/assets\//, 'Unrebased Daniel asset path');
   for (const [, asset] of source.matchAll(
     /(\/daniel\/assets\/[\w.-]+\.(?:jpg|jpeg|png|webp|svg|gif|pdf|json|gz|mp4|woff2?))/g,
@@ -45,7 +36,7 @@ for (const source of documentSources) {
   }
 }
 
-const data = JSON.parse(readFileSync(path.join(directory, 'content.json'), 'utf8'));
+const data = JSON.parse(readFileSync(path.join(repo, 'microsites/daniel/src/content.json'), 'utf8'));
 assert.deepEqual(
   data.studies.map((study) => study.id),
   [1, 2, 3, 4, 5, 6, 7, 8],
@@ -64,4 +55,4 @@ if (process.argv[2] === 'dist') {
   const sitemap = readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   assert.ok(sitemap.includes('<loc>https://www.saintfieldbaptist.org.uk/daniel/</loc>'), 'Daniel missing from sitemap');
 }
-console.log(`Validated standalone Daniel release ${release} in ${root}`);
+console.log(`Validated React Daniel microsite in ${root}`);

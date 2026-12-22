@@ -19,6 +19,7 @@ export const AppContent = () => (
   <SBC>
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/daniel" element={<ExternalRedirect to="/daniel/" />} />
       <Route path="/about/*" element={<AboutPage />} />
       <Route path="/live" element={<LivePage />} />
       <Route path="/sermons" element={<SermonsPage />} />
