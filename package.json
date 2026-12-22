@@ -28,7 +28,7 @@
   },
   "scripts": {
     "start": "vite",
-    "build": "vite build && tsx scripts/build-sermon-pages.ts",
+    "build": "vite build && tsx scripts/build-sermon-pages.ts && node scripts/validate-daniel.mjs dist",
     "test": "vitest run",
     "deploy": "node ./npm_scripts/deploy.js",
     "lint": "biome check .",
@@ -38,9 +38,12 @@
     "sync:sermons": "tsx scripts/sync-sermons.ts",
     "typecheck": "tsc --noEmit",
     "generate:scripture": "tsx scripts/generate-scripture-data.ts",
-    "prebuild": "npm run generate:scripture && npm run generate:transcript-search",
+    "prebuild": "npm run generate:scripture && npm run generate:transcript-search && npm run generate:daniel",
     "prestart": "npm run prebuild",
-    "generate:transcript-search": "tsx scripts/generate-transcript-search.ts"
+    "generate:transcript-search": "tsx scripts/generate-transcript-search.ts",
+    "generate:daniel": "node scripts/generate-daniel-bible.mjs",
+    "import:daniel": "node scripts/import-daniel.mjs",
+    "validate:daniel": "node scripts/validate-daniel.mjs"
   },
   "browserslist": [
     ">0.2%",

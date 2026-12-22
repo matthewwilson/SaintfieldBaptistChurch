@@ -61,7 +61,7 @@ async function main() {
     `<header><a href="/">Saintfield Baptist Church</a> | <a href="/sermons/">Sermons</a></header><main${id ? ` data-sermon-id="${esc(id)}"` : ''}>${body}</main>`;
   // All routes share the same metadata renderer; the archive adds crawlable page content.
   for (const metadata of pages) {
-    if (metadata.path === '/' || metadata.path === '/sermons/') continue;
+    if (metadata.standalone || metadata.path === '/' || metadata.path === '/sermons/') continue;
     await page(metadata.path.split('/').filter(Boolean).map(decodeURIComponent), renderPageHtml(template, metadata));
   }
   const homePage = pageFor('/');
