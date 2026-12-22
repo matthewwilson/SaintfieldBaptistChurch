@@ -3190,6 +3190,9 @@ html:has(#scripture-dialog[open]) {
   bottom: 28px;
 }
 @media (max-width: 700px) {
+  .world-guide {
+    display: none;
+  }
   .portal.world-ready > .world-controls > .world-mode-group {
     right: 20px;
     bottom: 20px;
