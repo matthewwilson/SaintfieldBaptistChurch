@@ -1,8 +1,10 @@
+import type { Mesh } from '../core/mesh.js';
+
 /* Original real-time Babylon interpretation. Inspired by the double Ishtar
    Gate and Processional Way, with sculpted glazed-brick profiles. */
 const PI = Math.PI,
   TAU = 2 * PI;
-const rgb = (h) => [
+const rgb = (h: string) => [
   parseInt(h.slice(0, 2), 16) / 255,
   parseInt(h.slice(2, 4), 16) / 255,
   parseInt(h.slice(4, 6), 16) / 255,
@@ -37,20 +39,31 @@ const rand = () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
 };
-const tone = (c, t) => c.map((v) => Math.min(1, v * t)),
-  mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-const clamp = (x, l, h) => Math.max(l, Math.min(h, x));
-const sm = (x, a, b) => {
+const tone = (c: number[], t: number) => c.map((v) => Math.min(1, v * t)),
+  mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+const clamp = (x: number, l: number, h: number) => Math.max(l, Math.min(h, x));
+const sm = (x: number, a: number, b: number) => {
   x = clamp((x - a) / (b - a), 0, 1);
   return x * x * (3 - 2 * x);
 };
-const unit = (a) => {
+const unit = (a: number[]) => {
   const l = Math.hypot(...a) || 1;
   return a.map((x) => x / l);
 };
-function bevel(m, x, y, z, w, h, d, c, mat, b = 0.035) {
+function bevel(
+  m: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  c: number[],
+  mat: number,
+  b = 0.035,
+) {
   b = Math.min(b, w * 0.19, h * 0.35, d * 0.19);
-  const ring = (r, Y) =>
+  const ring = (r: number, Y: number) =>
     [
       [-w / 2 + r, -d / 2 + b],
       [-w / 2 + b, -d / 2 + r],
@@ -72,17 +85,17 @@ function bevel(m, x, y, z, w, h, d, c, mat, b = 0.035) {
     m.tri(rings[3][0], rings[3][i + 1], rings[3][i], c, mat);
   }
 }
-function plane(cx, cy, cz, dir = 0) {
+function plane(cx: number, cy: number, cz: number, dir = 0) {
   // local x, y, protrusion into the viewer
-  if (dir === 0) return (x, y, h) => [cx + x, cy + y, cz + h];
-  if (dir === 1) return (x, y, h) => [cx + h, cy + y, cz - x];
-  return (x, y, h) => [cx - h, cy + y, cz + x];
+  if (dir === 0) return (x: number, y: number, h: number) => [cx + x, cy + y, cz + h];
+  if (dir === 1) return (x: number, y: number, h: number) => [cx + h, cy + y, cz - x];
+  return (x: number, y: number, h: number) => [cx - h, cy + y, cz + x];
 }
-function rosette(m, cx, cy, cz, r, dir = 0) {
+function rosette(m: Mesh, cx: number, cy: number, cz: number, r: number, dir = 0) {
   const p = plane(cx, cy, cz, dir);
   for (let i = 0; i < 8; i++) {
     const t = (i * TAU) / 8;
-    const v = (l, a, h) => p(l * Math.cos(t + a), l * Math.sin(t + a), h);
+    const v = (l: number, a: number, h: number) => p(l * Math.cos(t + a), l * Math.sin(t + a), h);
     const a = v(0.12 * r, 0, 0.013),
       b = v(0.56 * r, -0.26, 0.036),
       u = v(0.98 * r, 0, 0.017),
@@ -107,7 +120,7 @@ function rosette(m, cx, cy, cz, r, dir = 0) {
     );
   }
 }
-function smoothPoly(p, steps = 3) {
+function smoothPoly(p: number[][], steps = 3) {
   const out = [];
   for (let i = 0; i < p.length; i++) {
     const a = p[(i + p.length - 1) % p.length],
@@ -132,7 +145,7 @@ function smoothPoly(p, steps = 3) {
   }
   return out;
 }
-function distancePoly(x, y, poly) {
+function distancePoly(x: number, y: number, poly: number[][]) {
   let inside = false,
     d = 1e3;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -148,7 +161,7 @@ function distancePoly(x, y, poly) {
   }
   return (inside ? 1 : -1) * Math.sqrt(d);
 }
-function lineDist(x, y, pts) {
+function lineDist(x: number, y: number, pts: number[][]) {
   let d = 1e5;
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1],
@@ -160,7 +173,7 @@ function lineDist(x, y, pts) {
   }
   return Math.sqrt(d);
 }
-function spot(x, y, a, b, rx, ry) {
+function spot(x: number, y: number, a: number, b: number, rx: number, ry: number) {
   return Math.exp(-(((x - a) / rx) ** 2) - ((y - b) / ry) ** 2);
 }
 // Original profile drawings, sculpted into a continuous shallow relief rather
@@ -592,7 +605,7 @@ const dragonParts = [
   },
 ];
 const motifs = new Map();
-function sculpture(kind, low = false) {
+function sculpture(kind: 'lion' | 'bull' | 'dragon', low = false) {
   const key = kind + (low ? '-low' : '');
   if (motifs.has(key)) return motifs.get(key);
   const isLion = kind === 'lion',
@@ -669,7 +682,7 @@ function sculpture(kind, low = false) {
           ],
         ];
   const eye = isLion ? [0.88, 0.34] : isBull ? [0.85, 0.265] : [0.77, 0.55];
-  function field(x, y) {
+  function field(x: number, y: number): [number, number[], number] {
     let distance = -100,
       h = 0,
       clr = C.ochre;
@@ -756,7 +769,17 @@ function sculpture(kind, low = false) {
   motifs.set(key, tris);
   return tris;
 }
-function animal(m, kind, x, y, z, scale = 1, dir = 0, mirror = false, low = false) {
+function animal(
+  m: Mesh,
+  kind: 'lion' | 'bull' | 'dragon',
+  x: number,
+  y: number,
+  z: number,
+  scale = 1,
+  dir = 0,
+  mirror = false,
+  low = false,
+) {
   const p = plane(x, y, z, dir),
     flip = mirror ? -1 : 1;
   for (const tri of sculpture(kind, low)) {
@@ -775,7 +798,7 @@ function animal(m, kind, x, y, z, scale = 1, dir = 0, mirror = false, low = fals
     }
   }
 }
-function bands(m, x, z, w, y, rosettes = true) {
+function bands(m: Mesh, x: number, z: number, w: number, y: number, rosettes = true) {
   m.box(x, y, z, w, 0.22, 0.07, C.navy, M.blue);
   for (const s of [-1, 1]) m.box(x, y + s * 0.155, z + 0.045, w, 0.065, 0.065, C.ochre, M.glaze);
   if (rosettes) {
@@ -783,20 +806,20 @@ function bands(m, x, z, w, y, rosettes = true) {
     for (let i = 0; i < n; i++) rosette(m, x - w / 2 + ((i + 0.5) * w) / n, y, z + 0.048, 0.112);
   }
 }
-function cornice(m, x, z, w, d, y) {
+function cornice(m: Mesh, x: number, z: number, w: number, d: number, y: number) {
   for (const [yy, W, D, h, c, mat] of [
     [-0.22, w + 0.16, d + 0.18, 0.14, C.navy, M.blue],
     [-0.09, w + 0.29, d + 0.29, 0.12, C.ochre, M.glaze],
     [0.045, w + 0.37, d + 0.37, 0.15, C.blue, M.blue],
     [0.18, w + 0.19, d + 0.19, 0.14, C.ivory, M.glaze],
-  ])
+  ] as [number, number, number, number, number[], number][])
     bevel(m, x, y + yy, z, W, h, D, c, mat, 0.03);
 }
-function battlement(m, x, z, w, d, y) {
+function battlement(m: Mesh, x: number, z: number, w: number, d: number, y: number) {
   const ww = w + 0.23,
     dd = d + 0.24,
     sz = Math.min(0.92, w / 4.5);
-  const top = (X, Z) => {
+  const top = (X: number, Z: number) => {
     bevel(m, X, y + 0.3, Z, sz, 0.57, sz, C.blue, M.blue, 0.036);
     bevel(m, X, y + 0.64, Z, sz * 0.76, 0.22, sz * 0.76, C.cobalt, M.blue, 0.025);
     bevel(m, X, y + 0.78, Z, sz * 0.78, 0.075, sz * 0.78, C.ochre, M.glaze, 0.02);
@@ -814,7 +837,7 @@ function battlement(m, x, z, w, d, y) {
     top(x + ww / 2 - 0.34, Z);
   }
 }
-function verticalFrame(m, x, z, y0, y1) {
+function verticalFrame(m: Mesh, x: number, z: number, y0: number, y1: number) {
   m.box(x, (y0 + y1) / 2, z, 0.225, y1 - y0, 0.13, C.navy, M.blue);
   for (const t of [-1, 1]) m.box(x + t * 0.105, (y0 + y1) / 2, z + 0.068, 0.038, y1 - y0, 0.057, C.ochre, M.glaze);
   const n = Math.floor((y1 - y0) / 0.35);
@@ -823,7 +846,7 @@ function verticalFrame(m, x, z, y0, y1) {
     rosette(m, x, yy, z + 0.095, 0.067);
   }
 }
-function tower(m, x, z, w, d, H, detail = true) {
+function tower(m: Mesh, x: number, z: number, w: number, d: number, H: number, detail = true) {
   bevel(m, x, 0.31, z, w + 0.46, 0.62, d + 0.49, C.clay, M.plaster, 0.048);
   bevel(m, x, 0.66, z, w + 0.22, 0.19, d + 0.26, C.ivory, M.glaze, 0.028);
   bevel(m, x, (0.75 + H) / 2, z, w, H - 0.75, d, C.blue, M.blue, 0.055);
@@ -859,17 +882,17 @@ function tower(m, x, z, w, d, H, detail = true) {
         animal(m, row % 2 ? 'dragon' : 'bull', side, 2.4 + row * 2.3, z + (k - 0.5) * 2.37, 0.88, dir, row % 2 === 0);
   }
 }
-function archRing(m, x, y, z, r, thick, depth, n = 68) {
+function archRing(m: Mesh, x: number, y: number, z: number, r: number, thick: number, depth: number, n = 68) {
   for (let j = 0; j < n; j++) {
     const a = (j / n) * PI,
       b = ((j + 1) / n) * PI;
-    const p = (rad, t, Z) => [x + rad * Math.cos(t), y + rad * Math.sin(t), Z];
+    const p = (rad: number, t: number, Z: number) => [x + rad * Math.cos(t), y + rad * Math.sin(t), Z];
     const q = [p(r, a, z), p(r, b, z), p(r + thick, b, z), p(r + thick, a, z)];
     m.quad(q[0], q[3], q[2], q[1], C.blue, M.blue);
     m.quad(q[0], q[1], p(r, b, z - depth), p(r, a, z - depth), tone(C.blue, 0.9), M.blue);
   }
 }
-function doorway(m, z, d, r, spring, H, outer) {
+function doorway(m: Mesh, z: number, d: number, r: number, spring: number, H: number, outer: boolean) {
   const front = z + d / 2 + 0.024,
     back = z - d / 2 - 0.024,
     span = r + 0.64;
@@ -926,8 +949,8 @@ function doorway(m, z, d, r, spring, H, outer) {
       for (const [r0, c] of [
         [r + 0.04, C.ivory],
         [r + 0.56, C.ochre],
-      ]) {
-        const p = (R, t) => [Math.cos(t) * R, spring + Math.sin(t) * R, Z];
+      ] as [number, number[]][]) {
+        const p = (R: number, t: number) => [Math.cos(t) * R, spring + Math.sin(t) * R, Z];
         m.quad(p(r0, a), p(r0 + 0.073, a), p(r0 + 0.073, b), p(r0, b), c, M.glaze);
       }
     }
@@ -940,7 +963,7 @@ function doorway(m, z, d, r, spring, H, outer) {
   cornice(m, 0, z, 2 * span + 0.2, d, H + 0.34);
   battlement(m, 0, z, 2 * span + 0.22, d, H + 0.42);
 }
-function gate(m, z, scale = 1, outer = true) {
+function gate(m: Mesh, z: number, scale = 1, outer = true) {
   const w = 5.75 * scale,
     d = 6.0 * scale,
     H = 12.15 * scale,
@@ -962,10 +985,10 @@ function gate(m, z, scale = 1, outer = true) {
   }
   doorway(m, z, d, r, spring, midH, outer);
 }
-function pavingSlab(m, x, y, z, w, d, c) {
+function pavingSlab(m: Mesh, x: number, y: number, z: number, w: number, d: number, c: number[]) {
   const b = 0.017,
     h = 0.046,
-    pts = (r, Y) => [
+    pts = (r: number, Y: number) => [
       [x - w / 2 + r, Y, z - d / 2 + r],
       [x - w / 2 + r, Y, z + d / 2 - r],
       [x + w / 2 - r, Y, z + d / 2 - r],
@@ -973,13 +996,13 @@ function pavingSlab(m, x, y, z, w, d, c) {
     ];
   const a = pts(b, y),
     base = pts(0, y - h);
-  m.quad(...a, c, M.paving);
+  m.quad(a[0], a[1], a[2], a[3], c, M.paving);
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
     m.quad(a[i], base[i], base[j], a[j], tone(c, 0.83), M.paving);
   }
 }
-function road(m) {
+function road(m: Mesh) {
   // A limestone processional avenue with worn brick side courses and shoulders.
   m.box(0, -0.27, 1, 118, 0.47, 133, C.sand, M.plaster);
   for (let j = -31; j < 38; j++)
@@ -997,7 +1020,7 @@ function road(m) {
       bevel(m, s * 8.63, 0.1, z, 0.65, 0.2, 1.1, tone(C.stone, 0.79 + rand() * 0.16), M.paving, 0.023);
     }
 }
-function processionalWalls(m) {
+function processionalWalls(m: Mesh) {
   for (const sign of [-1, 1]) {
     const X = sign * 9.7,
       inner = X - sign * 0.63,
@@ -1011,7 +1034,7 @@ function processionalWalls(m) {
       [2.92, 0.095, C.ochre, M.glaze],
       [3.29, 0.095, C.ivory, M.glaze],
       [3.54, 0.14, C.navy, M.blue],
-    ]) {
+    ] as [number, number, number[], number][]) {
       m.box(inner - sign * 0.045, y, 15, 0.11, h, 27, clr, mat);
     }
     for (let j = 0; j < 60; j++) rosette(m, inner - sign * 0.11, 3.11, 1.9 + j * 0.44, 0.135, dir);
@@ -1039,11 +1062,11 @@ function processionalWalls(m) {
     }
   }
 }
-function palm(m, x, z, h) {
+function palm(m: Mesh, x: number, z: number, h: number) {
   // Bent date-palm trunk with alternating retained leaf-base scars.
   const shift = 0.25 + rand() * 0.62,
     sgn = rand() > 0.5 ? 1 : -1;
-  const p = (t) => [x + sgn * shift * t * t, h * t, z + 0.23 * t * t];
+  const p = (t: number) => [x + sgn * shift * t * t, h * t, z + 0.23 * t * t];
   for (let i = 0; i < 24; i++) {
     const a = p(i / 24),
       b = p((i + 1) / 24),
@@ -1067,7 +1090,7 @@ function palm(m, x, z, h) {
       down = 0.78 + rand() * 0.62;
     const dir = [Math.cos(a), 0, Math.sin(a)],
       side = [-dir[2], 0, dir[0]];
-    const pos = (t) => [
+    const pos = (t: number) => [
       top[0] + dir[0] * l * t,
       top[1] + up * Math.sin(t * PI) - down * t * t,
       top[2] + dir[2] * l * t,
@@ -1122,7 +1145,7 @@ function palm(m, x, z, h) {
     }
   }
 }
-function city(m) {
+function city(m: Mesh) {
   // Layered terraces behind the gate rather than isolated generic boxes.
   for (let i = 0; i < 61; i++) {
     const x = (rand() * 2 - 1) * 39,
@@ -1177,7 +1200,7 @@ function city(m) {
   ])
     palm(m, x, z, h);
 }
-export function buildBabylonGate(m) {
+export function buildBabylonGate(m: Mesh) {
   seed = 9216;
   road(m);
   gate(m, -1.2, 1, true);

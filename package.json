@@ -19,6 +19,7 @@
     "@types/react": "^18.3.33",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^5.2.0",
+    "@vitest/coverage-v8": "4.1.12",
     "basic-ftp": "^6.2.6",
     "jsdom": "^26.1.0",
     "pagefind": "1.6.0",
@@ -30,7 +31,7 @@
   },
   "scripts": {
     "start": "vite",
-    "build": "npm run build:daniel && vite build && tsx scripts/build-sermon-pages.ts && node scripts/validate-daniel.mjs dist",
+    "build": "npm run build:daniel && vite build && tsx scripts/build-sermon-pages.ts && tsx scripts/validate-daniel.ts dist",
     "test": "vitest run",
     "deploy": "node ./npm_scripts/deploy.js",
     "lint": "biome check .",
@@ -38,14 +39,15 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "sync:sermons": "tsx scripts/sync-sermons.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --project microsites/daniel/tsconfig.json",
     "generate:scripture": "tsx scripts/generate-scripture-data.ts",
     "prebuild": "npm run generate:scripture && npm run generate:transcript-search",
     "prestart": "npm run prebuild && npm run build:daniel",
     "generate:transcript-search": "tsx scripts/generate-transcript-search.ts",
-    "generate:daniel": "node scripts/generate-daniel-bible.mjs",
-    "build:daniel": "npm run generate:daniel && vite build --config microsites/daniel/vite.config.mjs",
-    "validate:daniel": "node scripts/validate-daniel.mjs"
+    "generate:daniel": "tsx scripts/generate-daniel-bible.ts",
+    "build:daniel": "npm run generate:daniel && vite build --config microsites/daniel/vite.config.ts",
+    "validate:daniel": "tsx scripts/validate-daniel.ts",
+    "test:daniel": "vitest run microsites/daniel/tests --coverage --coverage.include='microsites/daniel/src/**/*.{ts,tsx}' --coverage.exclude='**/*.d.ts' --coverage.thresholds.statements=80 --coverage.thresholds.lines=80 --coverage.thresholds.functions=80 --coverage.thresholds.branches=70"
   },
   "browserslist": [
     ">0.2%",

@@ -2,6 +2,8 @@
    of the meeting; the table contrasts appointed provisions with the simple
    alternative mentioned in the study. All props are actual three-dimensional
    geometry, including the separate pulses and the open vessels. */
+
+import type { Mesh } from '../core/mesh.js';
 import {
   bevel,
   bowl,
@@ -22,7 +24,7 @@ import {
 
 const PI = Math.PI,
   TAU = PI * 2;
-const rgb = (h) => [
+const rgb = (h: string) => [
   parseInt(h.slice(0, 2), 16) / 255,
   parseInt(h.slice(2, 4), 16) / 255,
   parseInt(h.slice(4, 6), 16) / 255,
@@ -50,16 +52,29 @@ const rand = () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
 };
-const tone = (c, k) => c.map((v) => Math.min(1, k * v));
-const unit = (a) => {
+const tone = (c: number[], k: number) => c.map((v) => Math.min(1, k * v));
+const unit = (a: number[]) => {
   const l = Math.hypot(...a) || 1;
   return a.map((x) => x / l);
 };
-const sub = (a, b) => a.map((v, i) => v - b[i]),
-  cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const sub = (a: number[], b: number[]) => a.map((v, i) => v - b[i]),
+  cross = (a: number[], b: number[]) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
 // Slightly asymmetric, wheel-thrown ceramic. The rings have a coherent smooth
 // surface normal, while the turn marks sit in the shape rather than on a decal.
-function wheel(m, x, y, z, profile, color, n = 64, irregularity = 0.011) {
+function wheel(
+  m: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  profile: number[][],
+  color: number[],
+  n = 64,
+  irregularity = 0.011,
+) {
   const nr = profile.length,
     points = [],
     ns = [];
@@ -91,7 +106,7 @@ function wheel(m, x, y, z, profile, color, n = 64, irregularity = 0.011) {
       m.tri(points[q[0]], points[q[3]], points[q[2]], c, M.clay, -1, [ns[q[0]], ns[q[3]], ns[q[2]]]);
     }
 }
-function plainBowl(m, x, y, z, s, c = T.clay) {
+function plainBowl(m: Mesh, x: number, y: number, z: number, s: number, c = T.clay) {
   const p = [
     [0, 0],
     [0.24, 0],
@@ -135,7 +150,7 @@ function plainBowl(m, x, y, z, s, c = T.clay) {
   ])
     ring(m, x, y + h * s, z, r * s, 0.004 * s, tone(c, 0.91), M.clay, 48);
 }
-function pitcher(m, x, y, z, s, c = T.buff) {
+function pitcher(m: Mesh, x: number, y: number, z: number, s: number, c = T.buff) {
   const p = [
     [0, 0],
     [0.26, 0],
@@ -196,14 +211,25 @@ function pitcher(m, x, y, z, s, c = T.buff) {
   }
   tube(m, pts, (t) => s * (0.052 + 0.015 * Math.sin(PI * t)), tone(c, 0.92), M.clay, 18);
   for (const t of [0, 1])
-    m.ellipsoid(...pts[t ? pts.length - 1 : 0], 0.108 * s, 0.1 * s, 0.08 * s, c, M.clay, -1, 0, 22, 12);
+    m.ellipsoid(
+      ...(pts[t ? pts.length - 1 : 0] as [number, number, number]),
+      0.108 * s,
+      0.1 * s,
+      0.08 * s,
+      c,
+      M.clay,
+      -1,
+      0,
+      22,
+      12,
+    );
   // Water visible inside the opening rather than a solid colour blocking the lip.
   water(m, x, y + 1.262 * s, z, 0.147 * s);
 }
-function water(m, x, y, z, r) {
+function water(m: Mesh, x: number, y: number, z: number, r: number) {
   const ns = 52,
     rows = 7;
-  const p = (a, f) => [
+  const p = (a: number, f: number) => [
     x + r * f * Math.cos(a),
     y + 0.0014 * Math.sin(a * 4 + f * 10) * f + 0.004 * f ** 9,
     z + r * f * Math.sin(a),
@@ -217,7 +243,7 @@ function water(m, x, y, z, r) {
       m.quad(p(a, f), p(b, f), p(b, g), p(a, g), T.water, WATER);
     }
 }
-function waterCup(m, x, y, z, s) {
+function waterCup(m: Mesh, x: number, y: number, z: number, s: number) {
   const p = [
     [0, 0],
     [0.16, 0],
@@ -249,7 +275,7 @@ function waterCup(m, x, y, z, s) {
   );
   water(m, x, y + 0.314 * s, z, 0.219 * s);
 }
-function grain(m, x, y, z, s, type, c, angle) {
+function grain(m: Mesh, x: number, y: number, z: number, s: number, type: number, c: number[], angle: number) {
   // Actual, gently flattened lentils and irregular rounded seed shapes.
   const rx = s * (type === 0 ? 1.1 : 1),
     ry = s * (type === 0 ? 0.39 : 0.72),
@@ -258,7 +284,7 @@ function grain(m, x, y, z, s, type, c, angle) {
     k = type === 0 ? 5 : 7,
     cs = Math.cos(angle),
     sn = Math.sin(angle);
-  const p = (a, b) => {
+  const p = (a: number, b: number) => {
     const q = 1 + 0.045 * Math.sin(a * 3 + b * 5) + 0.025 * Math.cos(a * 7),
       X = Math.cos(a) * Math.cos(b) * rx * q,
       Z = Math.sin(a) * Math.cos(b) * rz * q,
@@ -283,7 +309,7 @@ function grain(m, x, y, z, s, type, c, angle) {
       m.tri(q[0][0], q[3][0], q[2][0], c, PULSE, -1, [q[0][1], q[3][1], q[2][1]]);
     }
 }
-function pulseBowl(m, x, y, z, s, type = 0) {
+function pulseBowl(m: Mesh, x: number, y: number, z: number, s: number, type = 0) {
   const c = type === 0 ? T.darkClay : T.clay;
   plainBowl(m, x, y, z, s, c);
   const palette = (
@@ -307,7 +333,7 @@ function pulseBowl(m, x, y, z, s, type = 0) {
     grain(m, X, Y, Z, sz, kind, palette[Math.floor(rand() * palette.length)], rand() * TAU);
   }
 }
-function scoop(m, x, y, z) {
+function scoop(m: Mesh, x: number, y: number, z: number) {
   // Shallow concave wooden measure with a broad rounded handle.
   m.lathe(
     x,
@@ -348,10 +374,10 @@ function scoop(m, x, y, z) {
     );
   }
 }
-function textile(m, x, z, w, d, y, c, border) {
+function textile(m: Mesh, x: number, z: number, w: number, d: number, y: number, c: number[], border: number[] | null) {
   const nx = 25,
     nz = 17,
-    pt = (i, j) => [
+    pt = (i: number, j: number) => [
       x - w / 2 + (i / nx) * w,
       y + 0.008 * Math.sin(i * 0.7 + j * 0.7) + 0.006 * Math.sin(j * 1.1 - i * 0.45),
       z - d / 2 + (j / nz) * d,
@@ -378,7 +404,7 @@ function textile(m, x, z, w, d, y, c, border) {
       );
     }
 }
-function basket(m, x, y, z, s, c = T.fibre) {
+function basket(m: Mesh, x: number, y: number, z: number, s: number, c = T.fibre) {
   const P = [
     [0, 0],
     [0.32, 0],
@@ -436,7 +462,7 @@ function basket(m, x, y, z, s, c = T.fibre) {
   }
   ring(m, x, y + 0.465 * s, z, 0.444 * s, 0.024 * s, c, WICKER, 52);
 }
-function stool(m, x, z, s = 1) {
+function stool(m: Mesh, x: number, z: number, s = 1) {
   const w = 0.88 * s,
     d = 0.72 * s,
     h = 0.74 * s;
@@ -456,7 +482,7 @@ function stool(m, x, z, s = 1) {
     m.box(x + a * 0.34 * s, h * 0.3, z, 0.06 * s, 0.065 * s, 0.53 * s, T.wood, M.wood);
   }
 }
-function table(m) {
+function table(m: Mesh) {
   const w = 6.45,
     d = 2.68,
     y = 1.47;
@@ -515,11 +541,11 @@ function table(m) {
   stool(m, 2.49, 2.44, 0.95);
   textile(m, 2.49, 2.43, 1.3, 1.13, 0.01, tone(T.fibre, 0.61), tone(T.fibre, 0.82));
 }
-function archOpening(m, x, z, r, spring, depth, c) {
+function archOpening(m: Mesh, x: number, z: number, r: number, spring: number, depth: number, c: number[]) {
   for (let j = 0; j < 52; j++) {
     const a = (j / 52) * PI,
       b = ((j + 1) / 52) * PI;
-    const p = (R, t, Z) => [x + R * Math.cos(t), spring + R * Math.sin(t), Z];
+    const p = (R: number, t: number, Z: number) => [x + R * Math.cos(t), spring + R * Math.sin(t), Z];
     m.quad(
       p(r, a, z),
       p(r + 0.27, a, z),
@@ -542,7 +568,7 @@ function archOpening(m, x, z, r, spring, depth, c) {
     m.quad(p(u, a, z), p(u, b, z), [x + u * Math.cos(b), 5.6, z], [x + u * Math.cos(a), 5.6, z], T.wall, M.plaster);
   }
 }
-function jar(m, x, y, z, s, c = T.clay) {
+function jar(m: Mesh, x: number, y: number, z: number, s: number, c = T.clay) {
   const p = [
     [0, 0],
     [0.19, 0],
@@ -581,7 +607,7 @@ function jar(m, x, y, z, s, c = T.clay) {
   ])
     ring(m, x, y + h * s, z, r * s, 0.004 * s, tone(c, 0.84), M.clay, 32);
 }
-function shelf(m, x, z) {
+function shelf(m: Mesh, x: number, z: number) {
   // Wall-niche storage racks with real depth, shadowed jars and woven baskets.
   const y = 2.34,
     w = 3.06;
@@ -611,10 +637,10 @@ function shelf(m, x, z) {
   plainBowl(m, x + 0.04, 3.95, z + 0.43, 0.6, T.darkClay);
   jar(m, x + 0.94, 3.95, z + 0.45, 0.46, T.clay);
 }
-function slab(m, x, y, z, w, d, c) {
+function slab(m: Mesh, x: number, y: number, z: number, w: number, d: number, c: number[]) {
   const b = 0.016,
     h = 0.044,
-    pts = (r, Y) => [
+    pts = (r: number, Y: number) => [
       [x - w / 2 + r, Y, z - d / 2 + r],
       [x - w / 2 + r, Y, z + d / 2 - r],
       [x + w / 2 - r, Y, z + d / 2 - r],
@@ -622,13 +648,13 @@ function slab(m, x, y, z, w, d, c) {
     ];
   const a = pts(b, y),
     base = pts(0, y - h);
-  m.quad(...a, c, M.floor);
+  m.quad(a[0], a[1], a[2], a[3], c, M.floor);
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
     m.quad(a[i], base[i], base[j], a[j], tone(c, 0.82), M.floor);
   }
 }
-function room(m) {
+function room(m: Mesh) {
   // Slightly imperfect slab joints and shallow worn edges.
   m.box(0, -0.2, 1, 17, 0.36, 25, rgb('625549'), M.floor);
   for (let j = -9; j <= 11; j++)
@@ -725,7 +751,7 @@ function room(m) {
   m.box(0, 5.91, 1.0, 13.55, 0.27, 18.5, tone(T.wood, 0.68), M.wood);
   for (let j = 0; j < 7; j++) bevel(m, 0, 5.62, -6.3 + j * 2.75, 13.3, 0.33, 0.34, T.wood, M.wood, 0.035);
 }
-export function buildRoyalProvisions(m) {
+export function buildRoyalProvisions(m: Mesh) {
   seed = 39081;
   resetPalaceProps(3643);
   table(m);

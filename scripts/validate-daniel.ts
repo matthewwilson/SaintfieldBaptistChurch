@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] ?? 'public');
-const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const repo = path.resolve(__dirname, '..');
 const html = readFileSync(path.join(root, 'daniel/index.html'), 'utf8');
 const scriptPath = html.match(/src="(\/daniel\/release\/[\w-]+\.js)"/)?.[1];
 const stylePath = html.match(/href="(\/daniel\/release\/[\w-]+\.css)"/)?.[1];
@@ -36,7 +36,9 @@ for (const source of sources) {
   }
 }
 
-const data = JSON.parse(readFileSync(path.join(repo, 'microsites/daniel/src/data/content.json'), 'utf8'));
+const data: { studies: { id: number }[]; prophecy: { timeline: unknown[] } } = JSON.parse(
+  readFileSync(path.join(repo, 'microsites/daniel/src/data/content.json'), 'utf8'),
+);
 assert.deepEqual(
   data.studies.map((study) => study.id),
   [1, 2, 3, 4, 5, 6, 7, 8],

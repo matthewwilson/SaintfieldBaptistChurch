@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["scripts/**/*.ts", "microsites/daniel/src/**/*.tsx", "microsites/daniel/src/**/*.d.ts"]
+  "include": ["scripts/**/*.ts"]
 }

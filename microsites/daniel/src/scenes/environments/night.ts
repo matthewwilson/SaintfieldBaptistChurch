@@ -1,11 +1,13 @@
 /* Study 5 – an original, atmospheric interpretation of Daniel's dwelling
    and the city at night. Not a literal reconstruction of his home or a
    representation of the divine revelation. All visible props are 3D. */
+
+import type { Mesh } from '../core/mesh.js';
 import { bevel, ring, rosette } from './banquet.js';
 
 const PI = Math.PI,
   TAU = PI * 2;
-const rgb = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const rgb = (h: string) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const C = {
   adobe: rgb('aa8d6d'),
   mortar: rgb('8b755f'),
@@ -44,16 +46,26 @@ const rand = () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
 };
-const tone = (c, k) => c.map((v) => Math.min(1, v * k));
-const unit = (a) => {
+const tone = (c: number[], k: number) => c.map((v) => Math.min(1, v * k));
+const unit = (a: number[]) => {
   const l = Math.hypot(...a) || 1;
   return a.map((x) => x / l);
 };
-const sub = (a, b) => a.map((v, i) => v - b[i]);
-function trim(m, x, y, z, w, h, d, c = C.stone, b = 0.03) {
+const sub = (a: number[], b: number[]) => a.map((v, i) => v - b[i]);
+function trim(m: Mesh, x: number, y: number, z: number, w: number, h: number, d: number, c = C.stone, b = 0.03) {
   bevel(m, x, y, z, w, h, d, c, STONE, b);
 }
-function brickWall(m, x, y, z, w, h, d, c = C.adobe, detail = true) {
+function brickWall(
+  m: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  c = C.adobe,
+  detail = true,
+) {
   // Mortar core, then worn bevelled courses of sun-dried masonry.
   m.box(x, y + h / 2, z, w, h, d, C.mortar, ADOBE);
   if (!detail) return;
@@ -84,7 +96,7 @@ function brickWall(m, x, y, z, w, h, d, c = C.adobe, detail = true) {
     }
   }
 }
-function returnWall(m, x, y, z, d, h, w, c = C.adobe) {
+function returnWall(m: Mesh, x: number, y: number, z: number, d: number, h: number, w: number, c = C.adobe) {
   const start = m.v.length;
   brickWall(m, 0, y, 0, d, h, w, c);
   for (let i = start; i < m.v.length; i += 11) {
@@ -98,16 +110,16 @@ function returnWall(m, x, y, z, d, h, w, c = C.adobe) {
     m.v[i + 5] = nx;
   }
 }
-function mat(m, x, z, w, d, angle, index) {
+function mat(m: Mesh, x: number, z: number, w: number, d: number, angle: number, index: number) {
   const cs = Math.cos(angle),
     sn = Math.sin(angle);
-  const X = (u, v, y) => [x + u * cs + v * sn, y, z - u * sn + v * cs];
+  const X = (u: number, v: number, y: number) => [x + u * cs + v * sn, y, z - u * sn + v * cs];
   // Rounded edges, actual interwoven bands, subtle unevenness and fraying.
   const nx = 34,
     nz = 46,
     base = index === 2 ? rgb('a59272') : index === 1 ? rgb('b19b78') : C.reed,
     edge = index % 2 ? C.rust : rgb('66665a');
-  const P = (i, j) => {
+  const P = (i: number, j: number) => {
     const u = w * (i / nx - 0.5),
       v = d * (j / nz - 0.5);
     const curling =
@@ -149,7 +161,7 @@ function mat(m, x, z, w, d, angle, index) {
     }
   }
 }
-function jar(m, x, y, z, s, col = C.pot, lod = false) {
+function jar(m: Mesh, x: number, y: number, z: number, s: number, col = C.pot, lod = false) {
   const p = [
     [0, 0],
     [0.22, 0.006],
@@ -201,7 +213,7 @@ function jar(m, x, y, z, s, col = C.pot, lod = false) {
     }
   }
 }
-function bowl(m, x, y, z, s, col) {
+function bowl(m: Mesh, x: number, y: number, z: number, s: number, col: number[]) {
   m.lathe(
     x,
     y,
@@ -230,11 +242,11 @@ function bowl(m, x, y, z, s, col) {
   );
   ring(m, x, y + 0.264 * s, z, 0.394 * s, 0.008 * s, tone(col, 0.87), CLAY, 48);
 }
-function lamp(m, x, y, z, s = 1, angle = 0) {
+function lamp(m: Mesh, x: number, y: number, z: number, s = 1, angle = 0) {
   // Hand-pinched terracotta saucer, hollow oil basin and tapering spout.
   const ca = Math.cos(angle),
     sa = Math.sin(angle);
-  const P = (r, a, h) => {
+  const P = (r: number, a: number, h: number) => {
     const elong = 1 + 0.47 * Math.max(0, Math.cos(a)) ** 7;
     const X = r * Math.cos(a) * elong,
       Z = r * Math.sin(a) * 0.86;
@@ -275,7 +287,7 @@ function lamp(m, x, y, z, s = 1, angle = 0) {
       b = ((i + 1) / 48) * TAU;
     m.tri(P(0, 0, 0.113), P(0.217, a, 0.113), P(0.217, b, 0.113), rgb('514331'), WATER);
   }
-  const point = (u, h) => [x + s * u * ca, y + s * h, z - s * u * sa];
+  const point = (u: number, h: number) => [x + s * u * ca, y + s * h, z - s * u * sa];
   for (let i = 0; i < 8; i++) {
     const a = i / 8,
       b = (i + 1) / 8;
@@ -298,7 +310,7 @@ function lamp(m, x, y, z, s = 1, angle = 0) {
     const t = i / 17;
     return [0.048 * Math.sin(PI * t) ** 0.81 * (1 - 0.25 * t) * s, 0.255 * s * t];
   });
-  const fp = (t, a) => {
+  const fp = (t: number, a: number) => {
     const [r, h] = profile[t];
     return [f[0] + r * Math.cos(a) + h * h * 0.42, f[1] + h, f[2] + r * 0.73 * Math.sin(a)];
   };
@@ -325,14 +337,14 @@ function lamp(m, x, y, z, s = 1, angle = 0) {
     10,
   );
 }
-function lowStand(m, x, z, h = 0.43) {
+function lowStand(m: Mesh, x: number, z: number, h = 0.43) {
   // A modest low stand of unfired bricks with a worn stone cap.
   for (let k = 0; k < 2; k++)
     for (const a of [-1, 1])
       m.box(x + a * 0.18, (k + 0.5) * h * 0.39, z, 0.34, h * 0.38, 0.55, tone(C.brick, 0.89 + 0.13 * rand()), ADOBE);
   trim(m, x, h - 0.04, z, 0.84, 0.13, 0.68, C.stone, 0.026);
 }
-function roofHouse(m) {
+function roofHouse(m: Mesh) {
   // Elevated private dwelling: open-air courtyard framed by the adobe home.
   m.box(0, -3.35, 2.0, 14.4, 6.65, 13.1, C.adobe, ADOBE);
   m.box(0, -0.17, 2, 14.7, 0.33, 13.3, C.stone, STONE);
@@ -451,7 +463,7 @@ function roofHouse(m) {
   for (let i = 0; i < 8; i++) trim(m, 6.8, (-i - 0.5) * 0.3, 6.9 + i * 0.31, 1.42, 0.3, 0.66, C.stone, 0.024);
 }
 const CITY_Y = -6.64;
-function aperture(m, x, y, z, w, h, lit, depth = 0.09) {
+function aperture(m: Mesh, x: number, y: number, z: number, w: number, h: number, lit: boolean, depth = 0.09) {
   // Recessed opening and irregular ledge; tiny amber core, never a neon window.
   m.box(x, y, z, w + 0.12, h + 0.14, depth, C.wood, WOOD);
   m.box(x, y, z + 0.055, w, h, 0.035, C.dark, WOOD);
@@ -463,7 +475,7 @@ function aperture(m, x, y, z, w, h, lit, depth = 0.09) {
     if (w > 0.65) m.box(x + 0.09, y, z + 0.108, 0.052, h, 0.065, C.wood, WOOD);
   }
 }
-function house(m, x, z, w, d, h, lod) {
+function house(m: Mesh, x: number, z: number, w: number, d: number, h: number, lod: number) {
   const c = tone(C.adobe, 0.73 + 0.27 * rand()),
     Y = CITY_Y;
   m.box(x, Y + h / 2, z, w, h, d, c, ADOBE);
@@ -545,7 +557,7 @@ function house(m, x, z, w, d, h, lod) {
     }
   }
 }
-function battlement(m, x, y, z, w, d, c, step = 0.85) {
+function battlement(m: Mesh, x: number, y: number, z: number, w: number, d: number, c: number[], step = 0.85) {
   for (let i = 0; i < Math.floor(w / step); i++) {
     const X = x - w / 2 + (i + 0.5) * step;
     for (const a of [-1, 1]) m.box(X, y + 0.34, z + a * (d / 2 - 0.18), step * 0.56, 0.65, 0.4, c, ADOBE);
@@ -554,7 +566,7 @@ function battlement(m, x, y, z, w, d, c, step = 0.85) {
     for (const a of [-1, 1])
       m.box(x + a * (w / 2 - 0.18), y + 0.34, z - d / 2 + (j + 0.5) * step, 0.4, 0.65, step * 0.56, c, ADOBE);
 }
-function tower(m, x, z, w, d, h, blue = false) {
+function tower(m: Mesh, x: number, z: number, w: number, d: number, h: number, blue = false) {
   const y = CITY_Y,
     col = blue ? C.blue : C.brick,
     ma = blue ? GLAZE : ADOBE;
@@ -579,7 +591,7 @@ function tower(m, x, z, w, d, h, blue = false) {
   for (let i = 0; i < 3; i++)
     if (rand() < 0.72) aperture(m, x + (i - 1) * w * 0.22, y + h * 0.71, z + d / 2 + 0.06, 0.44, 1.16, rand() < 0.6);
 }
-function cityGate(m, x, z, s) {
+function cityGate(m: Mesh, x: number, z: number, s: number) {
   // Fortification opening, aligned to the avenue; actual passage through
   // two towers. A curved arch conceals the masonry above the entry.
   const w = 5.4 * s,
@@ -607,7 +619,7 @@ function cityGate(m, x, z, s) {
   for (let i = 0; i < 19; i++) {
     const a = (i * PI) / 19,
       b = ((i + 1) * PI) / 19,
-      pt = (rr, t, zz) => [x + rr * Math.cos(t), spring + rr * Math.sin(t), z + zz];
+      pt = (rr: number, t: number, zz: number) => [x + rr * Math.cos(t), spring + rr * Math.sin(t), z + zz];
     const p = [
       pt(r, a, 1.08 * s),
       pt(r, b, 1.08 * s),
@@ -626,7 +638,7 @@ function cityGate(m, x, z, s) {
       [0, 3, 7, 4],
       [1, 5, 6, 2],
     ])
-      m.quad(...f.map((k) => p[k]), tone(C.blue, 0.92 + 0.16 * rand()), GLAZE);
+      m.quad(p[f[0]], p[f[1]], p[f[2]], p[f[3]], tone(C.blue, 0.92 + 0.16 * rand()), GLAZE);
     m.quad(
       pt(r + 0.32 * s, a, 1.04 * s),
       pt(r + 0.32 * s, b, 1.04 * s),
@@ -639,7 +651,7 @@ function cityGate(m, x, z, s) {
   m.box(x, Y + 6.98 * s, z, 4.8 * s, 0.32 * s, 2.35 * s, C.blueDark, GLAZE);
   for (let i = -2; i <= 2; i++) m.box(x + i * 0.83 * s, Y + 7.37 * s, z, 0.47 * s, 0.52 * s, 2.09 * s, C.blue, GLAZE);
 }
-function ziggurat(m, x, z, s) {
+function ziggurat(m: Mesh, x: number, z: number, s: number) {
   const y = CITY_Y,
     baseW = 27 * s,
     baseD = 21.1 * s;
@@ -715,7 +727,7 @@ function ziggurat(m, x, z, s) {
     m.box(x + a * (w / 2 - 0.22 * s), H + h * 0.5, z + d / 2 + 0.22 * s, 0.3 * s, h, 0.4 * s, C.ochre, STONE);
   aperture(m, x, H + 1.23 * s, z + d / 2 + 0.04 * s, 1.55 * s, 2.3 * s, true);
 }
-function palace(m, x, z, s) {
+function palace(m: Mesh, x: number, z: number, s: number) {
   // Monumental palace behind the houses, terraces and two taller towers.
   const Y = CITY_Y,
     w = 24 * s,
@@ -749,7 +761,7 @@ function palace(m, x, z, s) {
     m.box(x + a * 1.75 * s, Y + 2.0 * s, z + d / 2 + 0.28 * s, 0.42 * s, 4 * s, 0.42 * s, C.blue, GLAZE);
   m.box(x, Y + 4.11 * s, z + d / 2 + 0.24 * s, 4.1 * s, 0.32 * s, 0.42 * s, C.blue, GLAZE);
 }
-function palm(m, x, z, y, h) {
+function palm(m: Mesh, x: number, z: number, y: number, h: number) {
   // The near date palms have separate upward spears, arcing mature fronds,
   // hanging older fronds and dense, tapering, individually folded leaflets.
   let a = [x, y, z];
@@ -763,7 +775,11 @@ function palm(m, x, z, y, h) {
     if (near) {
       for (let k = 0; k < 10; k++) {
         const t = (k * TAU) / 10 + i * 0.21;
-        const P = (rr, hh, theta) => [p[0] + rr * Math.cos(theta), p[1] + hh, p[2] + rr * Math.sin(theta)];
+        const P = (rr: number, hh: number, theta: number) => [
+          p[0] + rr * Math.cos(theta),
+          p[1] + hh,
+          p[2] + rr * Math.sin(theta),
+        ];
         const mid = P(r * 1.08, -0.02, t);
         m.tri(P(r, -0.19, t - 0.28), mid, P(r, -0.19, t + 0.28), tone(C.bark, 0.81 + 0.24 * rand()), WOOD);
         m.tri(P(r, -0.19, t - 0.28), P(r * 1.014, -0.28, t), P(r, -0.19, t + 0.28), tone(C.bark, 0.78), WOOD);
@@ -839,11 +855,11 @@ function palm(m, x, z, y, h) {
     m.taperBetween(b, e, 0.1, 0.07, tone(C.bark, 0.75 + 0.16 * rand()), WOOD, -1, 8);
   }
 }
-function avenue(m) {
+function avenue(m: Mesh) {
   // A winding canal on the right catches moonlight, with small embankments.
   // The ground plate is under water; banks are real stone geometry.
   const y = CITY_Y + 0.045;
-  const riverX = (z) => 25.3 + 3.15 * Math.sin(z * 0.06);
+  const riverX = (z: number) => 25.3 + 3.15 * Math.sin(z * 0.06);
   for (let z = -106; z < -8; z += 2.6) {
     const a = riverX(z),
       b = riverX(z + 2.6),
@@ -879,7 +895,7 @@ function avenue(m) {
     }
   return riverX;
 }
-export function buildNightDwelling(m) {
+export function buildNightDwelling(m: Mesh) {
   seed = 82917;
   roofHouse(m);
   // Tall date palms immediately beyond the parapet create silhouette layers.

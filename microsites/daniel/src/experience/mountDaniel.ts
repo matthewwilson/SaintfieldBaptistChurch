@@ -1,183 +1,38 @@
 // biome-ignore-all lint/suspicious/useIterableCallbackReturn: These concise callbacks intentionally perform DOM and render-builder side effects.
-import { resolveScripture } from '../data/biblekit.js';
+import { type Bible, resolveScripture } from '../data/biblekit.js';
 import data from '../data/content.json';
 import { mountMountainWorld } from '../scenes/mountain-world.js';
 import { mountWorld } from '../scenes/world.js';
+import { e, linkify, resolveGroup } from './scripture-links.js';
 
-export function mountDaniel(main, onError = () => {}) {
-  let world = null;
+type Study = (typeof data.studies)[number];
+type Block = Study['blocks'][number];
+
+function required<T extends HTMLElement = HTMLElement>(parent: ParentNode, selector: string): T {
+  const element = parent.querySelector<T>(selector);
+  if (!element) throw new Error('Missing Daniel element: ' + selector);
+  return element;
+}
+
+export function mountDaniel(main: HTMLElement, onError: (error: unknown) => void = () => {}) {
+  let navigateStudy: ((anchor?: string) => void) | null = null;
+  let syncStudyLocation: (() => void) | null = null;
+  let world: ReturnType<typeof mountWorld> | ReturnType<typeof mountMountainWorld> = null;
   function clearWorld() {
     world?.dispose();
     world = null;
   }
   const { studies, prophecy, closing } = data;
-  const scriptureDialog = document.querySelector('#scripture-dialog');
-  const e = (s) =>
-    String(s).replace(
-      /[&<>"']/g,
-      (c) =>
-        ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;',
-        })[c],
-    );
-  const bookNames = [
-    'Genesis',
-    'Exodus',
-    'Leviticus',
-    'Numbers',
-    'Deuteronomy',
-    'Joshua',
-    'Judges',
-    'Ruth',
-    '1 Samuel',
-    '2 Samuel',
-    '1 Kings',
-    '2 Kings',
-    '1 Chronicles',
-    '2 Chronicles',
-    'Ezra',
-    'Nehemiah',
-    'Esther',
-    'Job',
-    'Psalms',
-    'Psalm',
-    'Proverbs',
-    'Ecclesiastes',
-    'Song of Solomon',
-    'Isaiah',
-    'Jeremiah',
-    'Lamentations',
-    'Ezekiel',
-    'Daniel',
-    'Hosea',
-    'Joel',
-    'Amos',
-    'Obadiah',
-    'Jonah',
-    'Micah',
-    'Nahum',
-    'Habakkuk',
-    'Zephaniah',
-    'Haggai',
-    'Zechariah',
-    'Malachi',
-    'Matthew',
-    'Mark',
-    'Luke',
-    'John',
-    'Acts',
-    'Romans',
-    '1 Corinthians',
-    '2 Corinthians',
-    'Galatians',
-    'Ephesians',
-    'Philippians',
-    'Colossians',
-    '1 Thessalonians',
-    '2 Thessalonians',
-    '1 Timothy',
-    '2 Timothy',
-    'Titus',
-    'Philemon',
-    'Hebrews',
-    'James',
-    '1 Peter',
-    '2 Peter',
-    '1 John',
-    '2 John',
-    '3 John',
-    'Jude',
-    'Revelation',
-  ];
-  const aliases = {
-    '1 Thess.': '1 Thessalonians',
-    '2 Thess.': '2 Thessalonians',
-    'Zech.': 'Zechariah',
-    'Rev.': 'Revelation',
-  };
-  const bookP = [...bookNames, ...Object.keys(aliases)]
-    .sort((a, b) => b.length - a.length)
-    .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .join('|');
-  const refP = '\\d{1,3}(?::\\d{1,3})?(?:[–—-]\\d{1,3}(?::\\d{1,3})?)?';
-  const tailP = '(?:,\\s*' + refP + '(?![\\w]|\\s+[A-Z])|\\s+and\\s+' + refP + '(?![\\w]|\\s+[A-Z]))*';
-  const explicitRefP = '\\d{1,3}:\\d{1,3}(?:[–—-]\\d{1,3}(?::\\d{1,3})?)?';
-  const rx = new RegExp(
-    '(?<![\\w])(?:(?<book>' +
-      bookP +
-      ')\\s+(?<full>' +
-      refP +
-      tailP +
-      ')|(?<short>' +
-      explicitRefP +
-      tailP +
-      ')|(?<verse>vv?\\.\\s*\\d{1,3}(?:[–—-]\\d{1,3})?))(?![\\w])',
-    'g',
-  );
-  function resolveGroup(book, group, defaultChapter = 1) {
-    let chap = defaultChapter;
-    return group
-      .split(/,\s*|\s+and\s+/)
-      .map((p, i) => {
-        const m = p.match(/^(\d+):(\d+)/);
-        if (m) {
-          chap = Number(m[1]);
-          return book + ' ' + p;
-        }
-        if (i === 0 && /^\d+(?:[–—-]\d+)?$/.test(p)) {
-          chap = Number(p.match(/^\d+/)[0]);
-          return book + ' ' + p;
-        }
-        return book + ' ' + chap + ':' + p;
-      })
-      .join('; ');
-  }
-  function linkify(str, defaultChapter = 1, defaultBook = 'Daniel') {
-    let out = '',
-      cursor = 0,
-      book = defaultBook,
-      chapter = defaultChapter;
-    for (const m of str.matchAll(rx)) {
-      const g = m.groups,
-        raw = m[0];
-      if (g.book) {
-        book = aliases[g.book] || g.book;
-        chapter = Number(g.full.match(/^\d+/)[0]);
-      } else if (g.short) {
-        // Explicit chapter-and-verse after a named reference in the same clause inherits that book.
-        const intervening = str.slice(cursor, m.index);
-        if (intervening && !/^\s*[,;]?\s*(?:and\s+|with\s+)?$/i.test(intervening)) book = defaultBook;
-        chapter = Number(g.short.match(/^\d+/)[0]);
-      }
-      const ref = g.verse
-        ? defaultBook + ' ' + defaultChapter + ':' + g.verse.replace(/^vv?\.\s*/, '')
-        : resolveGroup(book, g.full || g.short, chapter);
-      out +=
-        e(str.slice(cursor, m.index)) +
-        '<button type="button" class="ref" data-ref="' +
-        e(ref) +
-        '" title="Read ' +
-        e(ref) +
-        ' (KJV)">' +
-        e(raw) +
-        '</button>';
-      cursor = m.index + raw.length;
-    }
-    return out + e(str.slice(cursor));
-  }
+  const scriptureDialog = required<HTMLDialogElement>(document, '#scripture-dialog');
   const storage = {
-    get(key, fallback) {
+    get(key: string, fallback: number): unknown {
       try {
-        return JSON.parse(localStorage.getItem(key)) ?? fallback;
+        return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback;
       } catch {
         return fallback;
       }
     },
-    set(key, value) {
+    set(key: string, value: number) {
       try {
         localStorage.setItem(key, JSON.stringify(value));
       } catch {}
@@ -187,30 +42,30 @@ export function mountDaniel(main, onError = () => {}) {
   try {
     localStorage.removeItem('daniel-completed');
   } catch {}
-  let lastStudy = Number(storage.get('daniel-last', 0));
+  let lastStudy: number | null = Number(storage.get('daniel-last', 0));
   if (!Number.isInteger(lastStudy) || lastStudy < 1 || lastStudy > studies.length) lastStudy = null;
-  let fontSize = Number(storage.get('daniel-size', 0));
+  let fontSize: number | null = Number(storage.get('daniel-size', 0));
   if (!Number.isFinite(fontSize) || fontSize < 16 || fontSize > 28) fontSize = null;
-  let routeId = null;
-  const dateLabel = (s) =>
+  let routeId: number | null = null;
+  const dateLabel = (s: Study) =>
     new Date(s.date + 'T12:00:00').toLocaleDateString('en-GB', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
     });
-  const videoUrl = (s) =>
+  const videoUrl = (s: Study) =>
     s.platform === 'youtube'
       ? 'https://www.youtube.com/watch?v=' + s.videoId
       : 'https://www.sermonaudio.com/sermons/' + s.videoId;
-  function sceneImage(n) {
+  function sceneImage(n: number) {
     return (
       '/daniel/assets/scene-' + n + (n === 6 ? '-audience' : n === 7 ? '-dream' : n === 8 ? '-kingdom' : '') + '.jpg'
     );
   }
-  function label(n) {
+  function label(n: number) {
     return String(n).padStart(2, '0');
   }
-  function setTitle(t) {
+  function setTitle(t: string) {
     document.title = t + ' | Daniel – Living Today in Light of Tomorrow';
   }
   // Eight scenes, one journey. Navigation leaves the study wording untouched.
@@ -225,7 +80,7 @@ export function mountDaniel(main, onError = () => {}) {
     'Gold at the head. Clay mixed with iron at the feet.',
     'The image stood for a time. The kingdom of our Lord will stand for ever.',
   ];
-  function sceneMarkup(index) {
+  function sceneMarkup(index: number) {
     const s = studies[index];
     return (
       '<div class="journey-art" style="--scene-image:url(' +
@@ -245,15 +100,15 @@ export function mountDaniel(main, onError = () => {}) {
       '">Open study <span aria-hidden="true">→</span></a></div></div></div>'
     );
   }
-  function updateJourney(index, record = true) {
+  function updateJourney(index: number, record = true) {
     index = Math.max(0, Math.min(studies.length - 1, index));
-    const stage = document.querySelector('.journey-stage');
+    const stage = document.querySelector<HTMLElement>('.journey-stage');
     if (!stage) return;
     if (record) history.replaceState(null, '', '#studies/' + (index + 1));
-    const old = stage.querySelector('.journey-scene.active');
+    const old = stage.querySelector<HTMLElement>('.journey-scene.active');
     if (old && Number(old.dataset.study) === index + 1) return;
     sceneIndex = index;
-    stage.querySelectorAll('.journey-scene.leaving').forEach((node) => node.remove());
+    stage.querySelectorAll<HTMLElement>('.journey-scene.leaving').forEach((node) => node.remove());
     if (old) {
       old.classList.remove('active');
       old.classList.add('leaving');
@@ -274,17 +129,17 @@ export function mountDaniel(main, onError = () => {}) {
       world = mountMountainWorld(stage);
     } else {
       if (world?.kind === 'mountain-world') clearWorld();
-      if (world) world.change(sceneIndex);
+      if (world?.kind === 'world') world.change(sceneIndex);
       else world = mountWorld(stage, sceneIndex, 'journey');
     }
-    document.querySelectorAll('[data-scene]').forEach((b) => {
+    document.querySelectorAll<HTMLElement>('[data-scene]').forEach((b) => {
       const yes = Number(b.dataset.scene) === sceneIndex;
       b.classList.toggle('selected', yes);
       b.setAttribute('aria-pressed', String(yes));
     });
-    document.querySelector('#scene-prev').disabled = sceneIndex === 0;
-    document.querySelector('#scene-next').disabled = sceneIndex === 7;
-    document.querySelector('#scene-counter').textContent = label(sceneIndex + 1) + ' / 08';
+    required<HTMLButtonElement>(document, '#scene-prev').disabled = sceneIndex === 0;
+    required<HTMLButtonElement>(document, '#scene-next').disabled = sceneIndex === 7;
+    required<HTMLElement>(document, '#scene-counter').textContent = label(sceneIndex + 1) + ' / 08';
   }
   function journey(scroll = true) {
     routeId = null;
@@ -313,21 +168,21 @@ export function mountDaniel(main, onError = () => {}) {
       e(closing) +
       '</blockquote><button class="ref" data-ref="Daniel 2:44">Daniel 2:44</button></div></section>';
     updateJourney(sceneIndex, false);
-    main.querySelectorAll('[data-scene]').forEach((b) =>
+    main.querySelectorAll<HTMLElement>('[data-scene]').forEach((b) =>
       b.addEventListener('click', () => {
         updateJourney(Number(b.dataset.scene));
         if (window.scrollY > 70) window.scrollTo({ top: 0, behavior: 'instant' });
       }),
     );
-    document.querySelector('#scene-prev').onclick = () => {
+    required<HTMLButtonElement>(document, '#scene-prev').onclick = () => {
       updateJourney(sceneIndex - 1);
       if (window.scrollY > 70) window.scrollTo({ top: 0, behavior: 'instant' });
     };
-    document.querySelector('#scene-next').onclick = () => {
+    required<HTMLButtonElement>(document, '#scene-next').onclick = () => {
       updateJourney(sceneIndex + 1);
       if (window.scrollY > 70) window.scrollTo({ top: 0, behavior: 'instant' });
     };
-    const stage = document.querySelector('.journey-stage');
+    const stage = required<HTMLElement>(document, '.journey-stage');
     stage.addEventListener('keydown', (ev) => {
       if (ev.target === stage && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
         ev.preventDefault();
@@ -345,7 +200,7 @@ export function mountDaniel(main, onError = () => {}) {
         stage.style.setProperty('--pan-y', '0px');
       });
     }
-    let touchX = null;
+    let touchX: number | null = null;
     stage.addEventListener(
       'touchstart',
       (ev) => {
@@ -356,7 +211,7 @@ export function mountDaniel(main, onError = () => {}) {
     stage.addEventListener(
       'touchend',
       (ev) => {
-        if (stage.classList.contains('world-ready')) {
+        if (touchX === null || stage.classList.contains('world-ready')) {
           touchX = null;
           return;
         }
@@ -398,20 +253,20 @@ export function mountDaniel(main, onError = () => {}) {
       '</div></div></section><section class="quote-band"><div class="container"><blockquote>' +
       e(closing) +
       '</blockquote><div class="small-label"><button class="ref" data-ref="Daniel 2:44" type="button">Daniel 2:44</button></div></div></section>';
-    world = mountWorld(document.querySelector('.portal'), 0, 'portal');
-    document.querySelectorAll('[data-enter-scene]').forEach((b) =>
+    world = mountWorld(required<HTMLElement>(document, '.portal'), 0, 'portal');
+    document.querySelectorAll<HTMLElement>('[data-enter-scene]').forEach((b) =>
       b.addEventListener('click', () => {
         sceneIndex = Number(b.dataset.enterScene);
         location.hash = 'studies/' + (sceneIndex + 1);
       }),
     );
-    document.querySelector('#enter-journey').onclick = () => {
-      const portal = document.querySelector('.portal');
+    required<HTMLButtonElement>(document, '#enter-journey').onclick = () => {
+      const portal = required<HTMLElement>(document, '.portal');
       if (!portal || portal.classList.contains('entering')) return;
       portal.classList.add('entering');
       sceneIndex = 0;
-      world?.enter();
-      const button = document.querySelector('#enter-journey');
+      world?.kind === 'world' && world.enter();
+      const button = required<HTMLButtonElement>(document, '#enter-journey');
       button.disabled = true;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         location.hash = 'studies/1';
@@ -425,7 +280,7 @@ export function mountDaniel(main, onError = () => {}) {
       );
     };
   }
-  function makeBlocks(blocks, chap = 1, prefix = 'note', offset = 0) {
+  function makeBlocks(blocks: Block[], chap = 1, prefix = 'note', offset = 0) {
     return blocks
       .map((b, i) => {
         const tag = b.kind === 'h2' ? 'h2' : b.kind === 'h3' ? 'h3' : b.kind === 'quote' ? 'blockquote' : 'p';
@@ -450,7 +305,7 @@ export function mountDaniel(main, onError = () => {}) {
       })
       .join('');
   }
-  function study(id, anchor) {
+  function study(id: number, anchor?: string) {
     const s = studies[id - 1];
     if (!s) {
       overview();
@@ -563,38 +418,38 @@ export function mountDaniel(main, onError = () => {}) {
         ? '<a href="#study-' + next.id + '"><span>Next study</span><strong>' + e(next.title) + '</strong></a>'
         : '<a href="#studies"><span>Studies 1–8</span><strong>All studies</strong></a>') +
       '</div></div></article></div>';
-    const notes = document.querySelector('#notes');
-    let imageReader = null;
+    const notes = required<HTMLElement>(document, '#notes');
+    let imageReader: ReturnType<typeof mountImageExplorer> | null = null;
     if (id === 7) {
       const material = anchor?.startsWith('note-') ? materialForNote(Number(anchor.slice(5))) : -1;
       const saved = Number(storage.get('daniel-material-7', 0));
       imageReader = mountImageExplorer(
-        main.querySelector('.featured-statue'),
+        required<HTMLElement>(main, '.featured-statue'),
         blocks,
         material >= 0 ? material : Number.isInteger(saved) && saved >= 0 && saved < 5 ? saved : 0,
       );
     }
     if (id === 8) {
-      const prophecyHeading = notes.querySelector('#note-' + s.blocks.length);
+      const prophecyHeading = required<HTMLElement>(notes, '#note-' + s.blocks.length);
       prophecyHeading.insertAdjacentHTML('afterend', timelineMarkup());
-      mountTimeline(notes.querySelector('.prophecy-journey'));
+      mountTimeline(required<HTMLElement>(notes, '.prophecy-journey'));
     }
-    const sidebar = main.querySelector('.side');
-    const headingSelect = main.querySelector('#section-jump');
-    const tocItems = Array.from(sidebar.querySelectorAll('[data-jump]'), (link) => ({
+    const sidebar = required<HTMLElement>(main, '.side');
+    const headingSelect = required<HTMLSelectElement>(main, '#section-jump');
+    const tocItems = Array.from(sidebar.querySelectorAll<HTMLElement>('[data-jump]'), (link) => ({
       link,
-      target: document.getElementById(link.dataset.jump),
+      target: document.getElementById(link.dataset.jump ?? ''),
     })).filter((item) => item.target);
     // Starting the notes is already inside the first section, even before its heading passes the reading line.
-    const firstNoteItem = tocItems.find((item) => item.link.dataset.jump.startsWith('note-'));
+    const firstNoteItem = tocItems.find((item) => (item.link.dataset.jump ?? '').startsWith('note-'));
     if (firstNoteItem) firstNoteItem.target = document.getElementById('lesson-notes');
-    let activeItem = null;
+    let activeItem: (typeof tocItems)[number] | null = null;
     function syncLocation() {
       // The reading line sits near the top of the viewport, matching anchor jumps.
       const readingLine = 48;
       let current = tocItems[0];
       for (const item of tocItems) {
-        if (item.target.getBoundingClientRect().top > readingLine) break;
+        if (!item.target || item.target.getBoundingClientRect().top > readingLine) break;
         current = item;
       }
       if (!current || current === activeItem) return;
@@ -605,7 +460,7 @@ export function mountDaniel(main, onError = () => {}) {
         if (active) item.link.setAttribute('aria-current', 'location');
         else item.link.removeAttribute('aria-current');
       }
-      const selected = current.link.dataset.jump;
+      const selected = current.link.dataset.jump ?? '';
       headingSelect.value = selected.startsWith('note-') ? selected : '';
       // If the contents list itself scrolls, reveal the active link without moving the page.
       if (sidebar.clientHeight && sidebar.scrollHeight > sidebar.clientHeight) {
@@ -615,8 +470,8 @@ export function mountDaniel(main, onError = () => {}) {
         else if (link.bottom > bounds.bottom) sidebar.scrollTop += link.bottom - bounds.bottom;
       }
     }
-    main._syncStudyLocation = syncLocation;
-    function navigate(anchor) {
+    syncStudyLocation = syncLocation;
+    function navigate(anchor?: string) {
       if (!anchor) {
         window.scrollTo({ top: 0, behavior: 'instant' });
         updateReadingProgress();
@@ -637,21 +492,22 @@ export function mountDaniel(main, onError = () => {}) {
       el.tabIndex = -1;
       el.focus({ preventScroll: true });
       el.scrollIntoView({ block: 'start', behavior: 'instant' });
-      if (anchor === 'watch') document.querySelector('.video-cover')?.click();
+      if (anchor === 'watch') document.querySelector<HTMLElement>('.video-cover')?.click();
       updateReadingProgress();
     }
-    main._navigateStudy = navigate;
-    document.querySelector('#section-jump').addEventListener('change', (ev) => {
-      if (!ev.target.value) return;
-      const hash = '#study-' + id + '/' + ev.target.value;
-      if (location.hash === hash) navigate(ev.target.value);
+    navigateStudy = navigate;
+    required<HTMLSelectElement>(document, '#section-jump').addEventListener('change', (ev) => {
+      if (!(ev.currentTarget as HTMLSelectElement).value) return;
+      const hash = '#study-' + id + '/' + (ev.currentTarget as HTMLSelectElement).value;
+      if (location.hash === hash) navigate((ev.currentTarget as HTMLSelectElement).value);
       else location.hash = hash;
     });
-    document
-      .querySelector('#study-select')
-      .addEventListener('change', (ev) => (location.hash = 'study-' + ev.target.value));
-    document.querySelector('.video-cover').addEventListener('click', () => {
-      const frame = document.querySelector('.video-frame');
+    required<HTMLSelectElement>(document, '#study-select').addEventListener(
+      'change',
+      (ev) => (location.hash = 'study-' + (ev.currentTarget as HTMLSelectElement).value),
+    );
+    required<HTMLElement>(document, '.video-cover').addEventListener('click', () => {
+      const frame = required<HTMLElement>(document, '.video-frame');
       const src =
         s.platform === 'youtube'
           ? 'https://www.youtube-nocookie.com/embed/' + s.videoId + '?autoplay=1'
@@ -693,13 +549,13 @@ export function mountDaniel(main, onError = () => {}) {
     });
     function syncFont() {
       const base = parseFloat(getComputedStyle(notes).fontSize);
-      document.querySelector('[data-font="-1"]').disabled = base <= 16;
-      document.querySelector('[data-font="1"]').disabled = base >= 28;
+      required<HTMLButtonElement>(document, '[data-font="-1"]').disabled = base <= 16;
+      required<HTMLButtonElement>(document, '[data-font="1"]').disabled = base >= 28;
     }
     syncFont();
-    document.querySelectorAll('[data-font]').forEach((btn) =>
+    document.querySelectorAll<HTMLElement>('[data-font]').forEach((btn) =>
       btn.addEventListener('click', () => {
-        const notes = document.querySelector('.notes');
+        const notes = required<HTMLElement>(document, '.notes');
         const base = fontSize || parseFloat(getComputedStyle(notes).fontSize);
         fontSize = Math.max(16, Math.min(28, base + Number(btn.dataset.font) * 2));
         notes.style.setProperty('--note-size', fontSize + 'px');
@@ -723,10 +579,10 @@ export function mountDaniel(main, onError = () => {}) {
   const imagePositions = [9, 29, 49, 72, 90];
   const imageMaterials = ['Gold', 'Silver', 'Brass', 'Iron', 'Iron and clay'];
   const imageLabels = ['A', 'B', 'C', 'D', 'E'];
-  function materialForNote(i) {
+  function materialForNote(i: number) {
     return imageParts.findIndex(([begin, end]) => i >= begin && i < end);
   }
-  function imageExplorerMarkup(blocks) {
+  function imageExplorerMarkup(blocks: Block[]) {
     return (
       '<div class="statue-stage" tabindex="0" role="group" aria-label="The image in Nebuchadnezzar’s dream">' +
       imageParts
@@ -763,17 +619,17 @@ export function mountDaniel(main, onError = () => {}) {
       '</div></div><div class="image-selection" aria-live="polite"></div>'
     );
   }
-  function mountImageExplorer(host, blocks, selected = 0) {
-    const stage = host.querySelector('.statue-stage');
+  function mountImageExplorer(host: HTMLElement, blocks: Block[], selected = 0) {
+    const stage = required<HTMLElement>(host, '.statue-stage');
     world = mountWorld(stage, 6, 'statue');
-    function material(i, focus = false) {
-      world?.selectMaterial(i, focus);
-      host.querySelectorAll('[data-material]').forEach((b) => {
+    function material(i: number, focus = false) {
+      if (world?.kind === 'world') world.selectMaterial(i, focus);
+      host.querySelectorAll<HTMLElement>('[data-material]').forEach((b) => {
         const active = Number(b.dataset.material) === i;
         b.classList.toggle('active', active);
         b.setAttribute('aria-pressed', String(active));
       });
-      host.querySelector('.image-selection').innerHTML =
+      required<HTMLElement>(host, '.image-selection').innerHTML =
         '<h3>' +
         e(blocks[imageParts[i][0]].text) +
         '</h3><a class="image-read" href="#study-7/note-' +
@@ -782,7 +638,7 @@ export function mountDaniel(main, onError = () => {}) {
       return i;
     }
     material(selected);
-    host.querySelectorAll('[data-material]').forEach((b) =>
+    host.querySelectorAll<HTMLElement>('[data-material]').forEach((b) =>
       b.addEventListener('click', () => {
         const i = Number(b.dataset.material);
         material(i, true);
@@ -798,7 +654,7 @@ export function mountDaniel(main, onError = () => {}) {
       }),
     );
     return {
-      select(i, focus = false) {
+      select(i: number, focus = false) {
         material(i, focus);
       },
     };
@@ -842,15 +698,15 @@ export function mountDaniel(main, onError = () => {}) {
       tone: 'eternal',
     },
   ];
-  const prophecyName = (x) => x.title.replace(/^\d+\s+/, '');
-  const prophecyIcon = (path) =>
+  const prophecyName = (x: (typeof data.prophecy.timeline)[number]) => x.title.replace(/^\d+\s+/, '');
+  const prophecyIcon = (path: string) =>
     '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
     path +
     '</svg>';
   const prophecyExpandIcon = prophecyIcon('<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>');
   const prophecyCloseIcon = prophecyIcon('<path d="M18 6 6 18M6 6l12 12"/>');
   const prophecyCompareIcon = prophecyIcon('<path d="M4 6h3M4 12h10M4 18h16"/>');
-  const prophecyStageIcon = (kind) =>
+  const prophecyStageIcon = (kind: string) =>
     kind === 'rapture'
       ? prophecyIcon('<path d="M12 20V4m-6 6 6-6 6 6"/>')
       : kind === 'return'
@@ -946,24 +802,25 @@ export function mountDaniel(main, onError = () => {}) {
       '</div><dialog class="prophecy-modal" aria-label="From the Church Age to Eternity"></dialog></section>'
     );
   }
-  function mountTimeline(host) {
-    if (!host) return;
-    const panel = host.querySelector('.prophecy-panel'),
-      modal = host.querySelector('.prophecy-modal');
-    const stops = [...panel.querySelectorAll('[data-prophecy-stage]')];
-    const expand = panel.querySelector('.prophecy-expand'),
-      verses = panel.querySelector('.prophecy-verses');
-    const compare = panel.querySelector('.prophecy-compare'),
-      comparison = panel.querySelector('.prophecy-comparison'),
-      comparisonRows = [...comparison.querySelectorAll('[data-compare-stage]')];
-    const description = panel.querySelector('.prophecy-description'),
-      title = panel.querySelector('#prophecy-stage-title');
-    const detail = panel.querySelector('.prophecy-detail'),
-      chart = panel.querySelector('.prophecy-chart');
+  function mountTimeline(element: HTMLElement | null) {
+    if (!element) return;
+    const host = element;
+    const panel = required<HTMLElement>(host, '.prophecy-panel'),
+      modal = required<HTMLDialogElement>(host, '.prophecy-modal');
+    const stops = [...panel.querySelectorAll<HTMLElement>('[data-prophecy-stage]')];
+    const expand = required<HTMLElement>(panel, '.prophecy-expand'),
+      verses = required<HTMLElement>(panel, '.prophecy-verses');
+    const compare = required<HTMLElement>(panel, '.prophecy-compare'),
+      comparison = required<HTMLElement>(panel, '.prophecy-comparison'),
+      comparisonRows = [...comparison.querySelectorAll<HTMLElement>('[data-compare-stage]')];
+    const description = required<HTMLElement>(panel, '.prophecy-description'),
+      title = required<HTMLElement>(panel, '#prophecy-stage-title');
+    const detail = required<HTMLElement>(panel, '.prophecy-detail'),
+      chart = required<HTMLElement>(panel, '.prophecy-chart');
     let current = -1,
       selection = 0,
       returnScroll = 0;
-    async function selectStage(index, { focus = false } = {}) {
+    async function selectStage(index: number, { focus = false } = {}) {
       const i = Math.max(0, Math.min(stops.length - 1, index));
       if (i === current) {
         if (focus) stops[i].focus();
@@ -975,7 +832,7 @@ export function mountDaniel(main, onError = () => {}) {
         kind = prophecyStages[i].kind;
       title.textContent = prophecyName(x);
       description.innerHTML = linkify(x.description, 2);
-      panel.querySelector('.prophecy-detail-kind').textContent = kind === 'period' ? 'Period' : 'Event';
+      required<HTMLElement>(panel, '.prophecy-detail-kind').textContent = kind === 'period' ? 'Period' : 'Event';
       stops.forEach((b, j) => {
         b.setAttribute('aria-pressed', String(i === j));
         if (i === j) b.setAttribute('aria-current', 'step');
@@ -984,8 +841,8 @@ export function mountDaniel(main, onError = () => {}) {
       comparisonRows.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.compareStage) === i)));
       panel.dataset.activeKind = kind;
       if (focus) stops[i].focus();
-      const reference = description.querySelector('[data-ref]')?.dataset.ref;
-      panel.querySelector('.prophecy-reference').textContent = reference || '';
+      const reference = description.querySelector<HTMLElement>('[data-ref]')?.dataset.ref;
+      required<HTMLElement>(panel, '.prophecy-reference').textContent = reference || '';
       verses.setAttribute('aria-busy', 'true');
       verses.innerHTML = '<p>Loading Scripture…</p>';
       try {
@@ -1028,7 +885,7 @@ export function mountDaniel(main, onError = () => {}) {
           revealReading();
         }),
     );
-    panel.querySelector('.prophecy-back-to-chart').onclick = () => {
+    required<HTMLElement>(panel, '.prophecy-back-to-chart').onclick = () => {
       chart.scrollIntoView({
         block: 'start',
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
@@ -1053,7 +910,7 @@ export function mountDaniel(main, onError = () => {}) {
         }),
     );
     panel.addEventListener('keydown', (ev) => {
-      const stage = ev.target.closest('[data-prophecy-stage]');
+      const stage = (ev.target instanceof Element ? ev.target : null)?.closest<HTMLElement>('[data-prophecy-stage]');
       if (!stage || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(ev.key)) return;
       ev.preventDefault();
       const index =
@@ -1104,13 +961,13 @@ export function mountDaniel(main, onError = () => {}) {
   }
   function updateReadingProgress() {
     const max = document.documentElement.scrollHeight - innerHeight;
-    document.querySelector('#reading-progress').style.width =
+    required<HTMLElement>(document, '#reading-progress').style.width =
       routeId && max > 0 ? Math.min(100, Math.max(0, (scrollY / max) * 100)) + '%' : '0';
-    if (routeId) main._syncStudyLocation?.();
+    if (routeId) syncStudyLocation?.();
   }
   let hasRendered = false;
   function render() {
-    let hash;
+    let hash: string;
     try {
       hash = decodeURIComponent(location.hash.slice(1)) || 'home';
     } catch {
@@ -1147,11 +1004,12 @@ export function mountDaniel(main, onError = () => {}) {
       history.replaceState(null, '', '#home');
     }
     if (m && Number(m[1]) === routeId) {
-      main._navigateStudy?.(m[2]);
+      navigateStudy?.(m[2]);
       return;
     }
     clearWorld();
-    main._syncStudyLocation = null;
+    syncStudyLocation = null;
+    navigateStudy = null;
     if (m) {
       study(Number(m[1]), m[2]);
       if (!m[2]) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1166,7 +1024,7 @@ export function mountDaniel(main, onError = () => {}) {
     hasRendered = true;
     requestAnimationFrame(updateReadingProgress);
   }
-  let biblePromise;
+  let biblePromise: Promise<Bible> | null = null;
   function getBible() {
     if (!biblePromise) {
       biblePromise = fetch('/daniel/assets/kjv.json')
@@ -1182,11 +1040,11 @@ export function mountDaniel(main, onError = () => {}) {
     return biblePromise;
   }
   let scriptureRequest = 0;
-  const italicise = (text) => e(text.replaceAll('®', '')).replace(/_([^_]+)_/g, '<em>$1</em>');
-  async function openScripture(reference) {
+  const italicise = (text: string) => e(text.replaceAll('®', '')).replace(/_([^_]+)_/g, '<em>$1</em>');
+  async function openScripture(reference: string) {
     const request = ++scriptureRequest;
-    document.querySelector('#scripture-title').textContent = reference;
-    const area = document.querySelector('#scripture-text');
+    required<HTMLElement>(document, '#scripture-title').textContent = reference;
+    const area = required<HTMLElement>(document, '#scripture-text');
     area.innerHTML = '<p>Loading Scripture…</p>';
     if (!scriptureDialog.open) scriptureDialog.showModal();
     scriptureDialog.scrollTop = 0;
@@ -1218,39 +1076,53 @@ export function mountDaniel(main, onError = () => {}) {
         area.textContent = 'Scripture could not be loaded. Please try again.';
     }
   }
-  function handleDocumentClick(ev) {
-    const same = ev.target.closest('a[href]');
+  function handleDocumentClick(ev: MouseEvent) {
+    const same = (ev.target instanceof Element ? ev.target : null)?.closest<HTMLElement>('a[href]');
     if (
       same &&
       same.getAttribute('href') === location.hash &&
       /^#study-\d+\/(?:note-\d+|notes|watch|recording|showcase)$/.test(location.hash)
     ) {
       ev.preventDefault();
-      main._navigateStudy?.(location.hash.split('/')[1]);
+      navigateStudy?.(location.hash.split('/')[1]);
       return;
     }
-    const ref = ev.target.closest('[data-ref]');
-    if (ref) openScripture(ref.dataset.ref);
+    const ref = (ev.target instanceof Element ? ev.target : null)?.closest<HTMLElement>('[data-ref]');
+    if (ref?.dataset.ref) openScripture(ref.dataset.ref);
   }
-  document.addEventListener('click', handleDocumentClick);
+  const lifecycle = new AbortController();
+  const signal = lifecycle.signal;
+  document.addEventListener('click', handleDocumentClick, { signal });
   {
     const d = scriptureDialog;
-    d.querySelector('.close').addEventListener('click', () => d.close());
-    d.addEventListener('close', () => {
-      if (!d.open) scriptureRequest++;
-    });
-    d.addEventListener('click', (ev) => {
-      if (ev.target === d) {
-        const b = d.getBoundingClientRect();
-        if (ev.clientX < b.left || ev.clientX > b.right || ev.clientY < b.top || ev.clientY > b.bottom) d.close();
-      }
-    });
+    required<HTMLElement>(d, '.close').addEventListener('click', () => d.close(), { signal });
+    d.addEventListener(
+      'close',
+      () => {
+        if (!d.open) scriptureRequest++;
+      },
+      { signal },
+    );
+    d.addEventListener(
+      'click',
+      (ev) => {
+        if (ev.target === d) {
+          const b = d.getBoundingClientRect();
+          if (ev.clientX < b.left || ev.clientX > b.right || ev.clientY < b.top || ev.clientY > b.bottom) d.close();
+        }
+      },
+      { signal },
+    );
   }
-  document.querySelector('.skip').addEventListener('click', (ev) => {
-    ev.preventDefault();
-    main.focus();
-    main.scrollIntoView();
-  });
+  required<HTMLElement>(document, '.skip').addEventListener(
+    'click',
+    (ev) => {
+      ev.preventDefault();
+      main.focus();
+      main.scrollIntoView();
+    },
+    { signal },
+  );
   window.addEventListener('hashchange', render);
   let readingFrame = 0;
   function scheduleReadingProgress() {
@@ -1270,6 +1142,8 @@ export function mountDaniel(main, onError = () => {}) {
   }
 
   return () => {
+    lifecycle.abort();
+    scriptureRequest++;
     window.removeEventListener('hashchange', render);
     window.removeEventListener('scroll', scheduleReadingProgress);
     window.removeEventListener('resize', scheduleReadingProgress);

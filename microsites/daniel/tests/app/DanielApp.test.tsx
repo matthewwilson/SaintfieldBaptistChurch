@@ -1,15 +1,17 @@
 import { act } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { mountDaniel } = vi.hoisted(() => ({ mountDaniel: vi.fn(() => vi.fn()) }));
-vi.mock('../src/experience/mountDaniel.js', () => ({ mountDaniel }));
+const { mountDaniel } = vi.hoisted(() => ({
+  mountDaniel: vi.fn<typeof import('../../src/experience/mountDaniel.js').mountDaniel>(() => vi.fn()),
+}));
+vi.mock('../../src/experience/mountDaniel.js', () => ({ mountDaniel }));
 
-import DanielApp from '../src/app/DanielApp.tsx';
+import DanielApp from '../../src/app/DanielApp.tsx';
 
 describe('Daniel microsite React entry', () => {
-  let container;
-  let root;
+  let container: HTMLDivElement;
+  let root: Root | null;
 
   beforeEach(() => {
     container = document.createElement('div');
@@ -19,7 +21,7 @@ describe('Daniel microsite React entry', () => {
   });
 
   afterEach(() => {
-    if (root) act(() => root.unmount());
+    if (root) act(() => root?.unmount());
     container.remove();
   });
 
@@ -27,13 +29,13 @@ describe('Daniel microsite React entry', () => {
     const dispose = vi.fn();
     mountDaniel.mockReturnValue(dispose);
 
-    act(() => root.render(<DanielApp />));
+    act(() => root?.render(<DanielApp />));
 
     expect(container.querySelector('#main')).not.toBeNull();
     expect(container.querySelector('#scripture-dialog')).not.toBeNull();
     expect(mountDaniel).toHaveBeenCalledWith(container.querySelector('#main'), expect.any(Function));
 
-    act(() => root.unmount());
+    act(() => root?.unmount());
 
     expect(dispose).toHaveBeenCalledOnce();
     root = null;
@@ -41,11 +43,11 @@ describe('Daniel microsite React entry', () => {
 
   it('shows the notes recovery links when startup fails', () => {
     mountDaniel.mockImplementation((_main, onError) => {
-      onError(new Error('Startup failed'));
+      onError?.(new Error('Startup failed'));
       return vi.fn();
     });
 
-    act(() => root.render(<DanielApp />));
+    act(() => root?.render(<DanielApp />));
 
     expect(container.querySelector('#site-boot')?.getAttribute('data-state')).toBe('error');
     expect(container.querySelector('#boot-recovery')?.hasAttribute('hidden')).toBe(false);

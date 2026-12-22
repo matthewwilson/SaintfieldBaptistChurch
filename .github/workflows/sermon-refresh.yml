@@ -52,7 +52,7 @@ jobs:
           else
             echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
-      - run: npm run lint && npm run typecheck && npm test && npm run build
+      - run: npm run lint && npm run typecheck && npm test && npm run test:daniel && npm run build
       - name: Commit archive
         if: steps.changes.outputs.changed == 'true'
         run: |

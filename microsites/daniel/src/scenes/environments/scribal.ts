@@ -1,11 +1,13 @@
 /* Study 4: an original, atmospheric interpretation of scribal training.
    Clay inscriptions are non-linguistic wedge-shaped impressions, not scripture
    or a purported transcription of an archaeological artefact. */
+
+import type { Mesh } from '../core/mesh.js';
 import { bevel, palaceMaterials as M, oilLamp, resetPalaceProps, ring, rosette } from './banquet.js';
 
 const PI = Math.PI,
   TAU = 2 * PI;
-const rgb = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const rgb = (h: string) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const T = {
   wall: rgb('aca082'),
   stone: rgb('c3ae88'),
@@ -31,18 +33,34 @@ const rand = () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
 };
-const tone = (c, k) => c.map((v) => Math.min(1, v * k));
-const sub = (a, b) => a.map((v, i) => v - b[i]),
-  cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-  norm = (a) => {
+const tone = (c: number[], k: number) => c.map((v) => Math.min(1, v * k));
+const sub = (a: number[], b: number[]) => a.map((v, i) => v - b[i]),
+  cross = (a: number[], b: number[]) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ],
+  norm = (a: number[]) => {
     const l = Math.hypot(...a) || 1;
     return a.map((v) => v / l);
   };
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 const clayPalette = ['be9575', 'c7a27d', 'ad8162', 'bc8f70', 'd0af8a', '9d7257'].map(rgb);
 // Incised, convex clay tablet. Wedges are actual height-field depressions,
 // complete with sloping triangular sides and sharp, compressed tails.
-function tablet(m, x, y, z, w, d, t, angle, c, detail = 1, tilt = 0) {
+function tablet(
+  m: Mesh,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  t: number,
+  angle: number,
+  c: number[],
+  detail = 1,
+  tilt = 0,
+) {
   const nx = detail === 2 ? 164 : detail === 1 ? 77 : 10,
     nz = detail === 2 ? 176 : detail === 1 ? 92 : 13;
   const rows = detail === 2 ? 9 : detail === 1 ? 7 : 3,
@@ -111,13 +129,13 @@ function tablet(m, x, y, z, w, d, t, angle, c, detail = 1, tilt = 0) {
       }
       signs.push(wedges);
     }
-  const local = (X, Y, Z) => {
+  const local = (X: number, Y: number, Z: number) => {
     const yy = Y * ct - Z * st,
       zz = Y * st + Z * ct;
     return [x + X * ca + zz * sa, y + yy, z - X * sa + zz * ca];
   };
   const pts = [],
-    deps = [];
+    deps: number[] = [];
   for (let j = 0; j <= nz; j++)
     for (let i = 0; i <= nx; i++) {
       const u = i / nx - 0.5,
@@ -173,7 +191,8 @@ function tablet(m, x, y, z, w, d, t, angle, c, detail = 1, tilt = 0) {
         b = a + 1,
         e = a + W,
         f = e + 1;
-      const col = (a, b, c0) => tone(c, 1 - clamp((deps[a] + deps[b] + deps[c0]) * 7.2, 0, 0.29));
+      const col = (a: number, b: number, c0: number) =>
+        tone(c, 1 - clamp((deps[a] + deps[b] + deps[c0]) * 7.2, 0, 0.29));
       m.tri(pts[a], pts[e], pts[b], col(a, e, b), CLAY, -1, [ns[a], ns[e], ns[b]]);
       m.tri(pts[b], pts[e], pts[f], col(b, e, f), CLAY, -1, [ns[b], ns[e], ns[f]]);
     }
@@ -198,7 +217,7 @@ function tablet(m, x, y, z, w, d, t, angle, c, detail = 1, tilt = 0) {
       lo = bottom[i],
       hi = bottom[j];
     // Rounded bevel between the curved top and the underside.
-    const mid = (p, q) => p.map((v, k) => v * 0.47 + q[k] * 0.53);
+    const mid = (p: number[], q: number[]) => p.map((v, k) => v * 0.47 + q[k] * 0.53);
     const ma = mid(a, lo),
       mb = mid(b, hi);
     m.quad(a, b, mb, ma, tone(c, 0.92), CLAY);
@@ -206,7 +225,7 @@ function tablet(m, x, y, z, w, d, t, angle, c, detail = 1, tilt = 0) {
     m.tri(centre, lo, hi, tone(c, 0.79), CLAY);
   }
 }
-function stylus(m, x, y, z, len, angle) {
+function stylus(m: Mesh, x: number, y: number, z: number, len: number, angle: number) {
   const dx = Math.cos(angle),
     dz = Math.sin(angle);
   const a = [x - len * 0.5 * dx, y, z - len * 0.5 * dz],
@@ -214,7 +233,7 @@ function stylus(m, x, y, z, len, angle) {
   m.taperBetween(a, b, 0.017, 0.023, T.reed, REED, -1, 10);
   // Flattened, triangular knife-cut writing end, with inner reed exposed.
   const side = [-dz, 0, dx],
-    P = (t, k, h) => [x + len * t * dx + side[0] * k, y + h, z + len * t * dz + side[2] * k];
+    P = (t: number, k: number, h: number) => [x + len * t * dx + side[0] * k, y + h, z + len * t * dz + side[2] * k];
   const q = [
     P(0.33, -0.023, -0.014),
     P(0.33, 0.023, -0.014),
@@ -231,7 +250,7 @@ function stylus(m, x, y, z, len, angle) {
     m.taperBetween(P(f - 0.009, 0, 0), P(f + 0.009, 0, 0), 0.02, 0.02, tone(T.reed, 0.78), REED, -1, 10);
   }
 }
-function cup(m, x, y, z, s) {
+function cup(m: Mesh, x: number, y: number, z: number, s: number) {
   const p = [
     [0, 0],
     [0.23, 0.01],
@@ -266,11 +285,15 @@ function cup(m, x, y, z, s) {
     40,
   );
 }
-function mat(m, x, z, w, d) {
+function mat(m: Mesh, x: number, z: number, w: number, d: number) {
   const yy = 0.028,
     nx = 13,
     nz = 20,
-    pt = (i, j) => [x + (i / nx - 0.5) * w, yy + 0.004 * Math.sin(i * 1.1 + j * 0.7), z + (j / nz - 0.5) * d];
+    pt = (i: number, j: number) => [
+      x + (i / nx - 0.5) * w,
+      yy + 0.004 * Math.sin(i * 1.1 + j * 0.7),
+      z + (j / nz - 0.5) * d,
+    ];
   for (let j = 0; j < nz; j++)
     for (let i = 0; i < nx; i++) {
       const border = i === 0 || i === nx - 1 || j < 2 || j >= nz - 2,
@@ -300,7 +323,7 @@ function mat(m, x, z, w, d) {
       );
   }
 }
-function bench(m, x, z, w, d, h) {
+function bench(m: Mesh, x: number, z: number, w: number, d: number, h: number) {
   bevel(m, x, h - 0.055, z, w, 0.11, d, T.wood, M.wood, 0.027);
   for (const a of [-1, 1])
     for (const b of [-1, 1]) {
@@ -319,7 +342,7 @@ function bench(m, x, z, w, d, h) {
       bevel(m, x + a * (w / 2 - 0.13), 0.18, z, 0.1, 0.095, d - 0.12, T.wood, M.wood, 0.008);
     }
 }
-function station(m, x, z, hero = false, idx = 0) {
+function station(m: Mesh, x: number, z: number, hero = false, idx = 0) {
   mat(m, x, z + 0.35, 2.56, 2.9);
   const h = 1.13,
     w = 2.27,
@@ -439,7 +462,7 @@ function station(m, x, z, hero = false, idx = 0) {
     }
   }
 }
-function rotateLast(m, start, x, z, angle) {
+function rotateLast(m: Mesh, start: number, x: number, z: number, angle: number) {
   const c = Math.cos(angle),
     s = Math.sin(angle);
   for (let i = start; i < m.v.length; i += 11) {
@@ -453,7 +476,7 @@ function rotateLast(m, start, x, z, angle) {
     m.v[i + 5] = -nx * s + nz * c;
   }
 }
-function shelves(m, x, z) {
+function shelves(m: Mesh, x: number, z: number) {
   const W = 3.48;
   bevel(m, x, 0.18, z, W, 0.34, 0.91, T.stone, M.plaster, 0.035);
   m.box(x, 1.94, z - 0.38, W, 3.19, 0.16, T.shadow, M.wood);
@@ -484,7 +507,7 @@ function shelves(m, x, z) {
         tablet(m, X + 0.06, Y + 0.32, z + 0.25, 0.34, 0.46, 0.095, -0.02, clayPalette[1], 0, -1.33);
     }
 }
-function column(m, x, z, h) {
+function column(m: Mesh, x: number, z: number, h: number) {
   bevel(m, x, 0.14, z, 0.95, 0.28, 0.95, T.stone, M.plaster, 0.045);
   bevel(m, x, 0.34, z, 0.79, 0.16, 0.79, T.brick, M.plaster, 0.03);
   bevel(m, x, h / 2, z, 0.61, h - 0.68, 0.61, T.wall, M.plaster, 0.025);
@@ -493,7 +516,7 @@ function column(m, x, z, h) {
   for (const y of [0.54, 1.29, h - 0.49, h - 0.19]) bevel(m, x, y, z, 0.73, 0.085, 0.73, T.gold, M.bronze, 0.013);
   bevel(m, x, h - 0.25, z, 1.0, 0.22, 1.0, T.stone, M.plaster, 0.037);
 }
-function portal(m, z) {
+function portal(m: Mesh, z: number) {
   // Massive masonry piers, recessed arch and genuine open doorway.
   const X = 0.3,
     r = 1.95,
@@ -515,7 +538,7 @@ function portal(m, z) {
   for (let i = 0; i < 25; i++) {
     const a = (PI * i) / 25 + 0.006,
       b = (PI * (i + 1)) / 25 - 0.006;
-    const P = (rr, A, zz) => [X + rr * Math.cos(A), spring + rr * Math.sin(A), z + zz];
+    const P = (rr: number, A: number, zz: number) => [X + rr * Math.cos(A), spring + rr * Math.sin(A), z + zz];
     const q = [
       P(r, a, 0.56),
       P(r, b, 0.56),
@@ -534,7 +557,7 @@ function portal(m, z) {
       [0, 3, 7, 4],
       [1, 5, 6, 2],
     ])
-      m.quad(...f.map((k) => q[k]), tone(T.stone, 0.91 + 0.12 * rand()), M.plaster);
+      m.quad(q[f[0]], q[f[1]], q[f[2]], q[f[3]], tone(T.stone, 0.91 + 0.12 * rand()), M.plaster);
     // A second, inset band provides an architectural shadow line.
     m.quad(
       P(r + th + 0.09, a, 0.51),
@@ -598,7 +621,7 @@ function portal(m, z) {
     bevel(m, x, 5.16, z + 0.48, 3.55, 0.1, 0.2, T.stone, M.plaster, 0.013);
   }
 }
-function court(m) {
+function court(m: Mesh) {
   // The space beyond the doorway is real geometry, not a painted backdrop.
   const end = -19.7;
   m.box(0, -0.08, -13.5, 13.7, 0.16, 13, T.stone, M.floor);
@@ -656,7 +679,7 @@ function court(m) {
     }
   }
 }
-export function buildScribalChamber(m) {
+export function buildScribalChamber(m: Mesh) {
   seed = 70921;
   resetPalaceProps(11576);
   // Individual worn paving slabs, broad threshold and distinct reed mats.
@@ -692,7 +715,7 @@ export function buildScribalChamber(m) {
       m.box(a * 6.76, 1.48, z, 0.145, 0.3, 4.5, T.darkBlue, M.blue);
       for (let i = 0; i < 8; i++) {
         const z0 = z - 2.0 + i * 0.57;
-        const P = (r, t, h) => [a * (6.65 - h), 1.48 + r * Math.sin(t), z0 + r * Math.cos(t)];
+        const P = (r: number, t: number, h: number) => [a * (6.65 - h), 1.48 + r * Math.sin(t), z0 + r * Math.cos(t)];
         for (let k = 0; k < 8; k++) {
           const t = (k * TAU) / 8;
           m.tri(P(0.035, t, 0.012), P(0.11, t - 0.29, 0.022), P(0.158, t, 0.006), T.gold, M.bronze);

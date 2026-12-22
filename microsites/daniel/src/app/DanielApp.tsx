@@ -36,7 +36,11 @@ function DanielExperience() {
 
   useEffect(() => {
     if (!main.current) return;
-    const dispose = mountDaniel(main.current, () => setFailed(true));
+    let startupFailed = false;
+    const dispose = mountDaniel(main.current, () => {
+      startupFailed = true;
+      setFailed(true);
+    });
     const scene = main.current.querySelector<HTMLElement>(
       '.portal.world-ready, .journey-stage.world-ready, .statue-stage.world-ready',
     );
@@ -45,7 +49,7 @@ function DanielExperience() {
     const finish = () => {
       window.clearTimeout(timeout);
       window.clearTimeout(recovery);
-      setLoading(false);
+      if (!startupFailed) setLoading(false);
     };
     if (
       scene &&

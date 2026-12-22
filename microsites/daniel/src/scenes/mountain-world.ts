@@ -8,9 +8,9 @@ import { mountDeviceTilt } from './device-tilt.js';
 
 const IMAGE = '/daniel/assets/scene-8-kingdom.jpg';
 const ASPECT = 16 / 9;
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const lerp = (a, b, t) => a + (b - a) * t;
-const smooth = (a, b, x) => {
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (a: number, b: number, x: number) => {
   const q = clamp((x - a) / (b - a), 0, 1);
   return q * q * (3 - 2 * q);
 };
@@ -40,16 +40,16 @@ const ridge = [
   [0.95, 0.09],
   [1, 0.13],
 ];
-function skyline(x) {
+function skyline(x: number) {
   for (let i = 1; i < ridge.length; i++)
     if (x <= ridge[i][0]) {
       const [a, b] = ridge[i - 1],
         [c, d] = ridge[i];
       return lerp(b, d, clamp((x - a) / (c - a), 0, 1));
     }
-  return ridge.at(-1)[1];
+  return ridge[ridge.length - 1][1];
 }
-function relief(u, v) {
+function relief(u: number, v: number) {
   const x = clamp(u, 0, 1),
     y = clamp(v, 0, 1),
     sil = skyline(x);
@@ -107,14 +107,15 @@ void main(){
  col=mix(col,vec3(.77,.66,.48),haze);
  gl_FragColor=vec4(col,1.0);
 }`;
-function shader(gl, type, source) {
+function shader(gl: WebGLRenderingContext, type: number, source: string) {
   const s = gl.createShader(type);
+  if (!s) throw Error('Shader allocation failed');
   gl.shaderSource(s, source);
   gl.compileShader(s);
   if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
     const msg = gl.getShaderInfoLog(s);
     gl.deleteShader(s);
-    throw Error(msg);
+    throw Error(msg ?? 'Shader compilation failed');
   }
   return s;
 }
@@ -145,7 +146,7 @@ function mesh() {
     indices: new Uint16Array(indices),
   };
 }
-export function mountMountainWorld(host) {
+export function mountMountainWorld(host: HTMLElement) {
   const layer = document.createElement('div');
   layer.className = 'mountain-layer';
   layer.setAttribute('aria-hidden', 'true');
@@ -177,16 +178,16 @@ export function mountMountainWorld(host) {
     frame = 0,
     dirty = true,
     last = 0,
-    gl,
-    p,
-    vb,
-    ib,
-    tex,
+    gl: WebGLRenderingContext | null = null,
+    p: WebGLProgram | null = null,
+    vb: WebGLBuffer | null = null,
+    ib: WebGLBuffer | null = null,
+    tex: WebGLTexture | null = null,
     count = 0,
-    uni = {},
-    resizeObserver,
-    intersection,
-    drag = null;
+    uni: Record<string, WebGLUniformLocation | null> = {},
+    resizeObserver: ResizeObserver,
+    intersection: IntersectionObserver,
+    drag: { id: number; x: number; y: number; active: boolean } | null = null;
   let x = 0,
     y = 0,
     z = 1,
@@ -198,12 +199,25 @@ export function mountMountainWorld(host) {
     targetTiltX = 0,
     targetTiltY = 0;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const handlers = [];
-  const on = (el, name, fn, options) => {
-    el.addEventListener(name, fn, options);
-    handlers.push(() => el.removeEventListener(name, fn, options));
+  const handlers: (() => void)[] = [];
+  const on = <
+    K extends keyof (HTMLElementEventMap &
+      DocumentEventMap &
+      MediaQueryListEventMap & { webglcontextlost: Event; webglcontextrestored: Event }),
+  >(
+    el: EventTarget,
+    name: K,
+    fn: (
+      event: (HTMLElementEventMap &
+        DocumentEventMap &
+        MediaQueryListEventMap & { webglcontextlost: Event; webglcontextrestored: Event })[K],
+    ) => void,
+    options?: AddEventListenerOptions,
+  ) => {
+    el.addEventListener(name, fn as EventListener, options);
+    handlers.push(() => el.removeEventListener(name, fn as EventListener, options));
   };
-  const tiltButton = controls.querySelector('.world-tilt-button');
+  const tiltButton = controls.querySelector<HTMLButtonElement>('.world-tilt-button');
   handlers.push(
     mountDeviceTilt(tiltButton, (tilt, lift) => {
       targetTiltX = tilt * 0.075;
@@ -225,7 +239,7 @@ export function mountMountainWorld(host) {
     controls.hidden = true;
     drag = null;
     host.dataset.rendering = 'mountain-still';
-    const content = host.querySelector('.journey-inner');
+    const content = host.querySelector<HTMLElement>('.journey-inner');
     if (content) content.inert = false;
   }
   function resize() {
@@ -238,9 +252,9 @@ export function mountMountainWorld(host) {
     canvas.height = Math.max(1, Math.round(b.height * density));
     invalidate();
   }
-  function draw(now) {
+  function draw(now: number) {
     frame = 0;
-    if (!alive || !ready || !visible || document.hidden) return;
+    if (!gl || !alive || !ready || !visible || document.hidden) return;
     if (!dirty && !motion.matches && last && now - last < 30) {
       frame = requestAnimationFrame(draw);
       return;
@@ -261,7 +275,7 @@ export function mountMountainWorld(host) {
     gl.clearColor(0.12, 0.17, 0.23, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(p);
-    gl.uniform2f(uni.uFit, ...fit);
+    gl.uniform2f(uni.uFit, fit[0], fit[1]);
     gl.uniform2f(uni.uView, x + idle + tiltX, y + tiltY);
     gl.uniform1f(uni.uFrameY, -Math.max(0, fit[1] - 1) * 0.82);
     gl.uniform1f(uni.uFrameX, -Math.max(0, fit[0] - 1) * 0.78);
@@ -292,7 +306,7 @@ export function mountMountainWorld(host) {
     )
       frame = requestAnimationFrame(draw);
   }
-  function action(key) {
+  function action(key: string) {
     if (!ready) return;
     if (key === 'left') tx = clamp(tx - 0.32, -0.72, 0.72);
     if (key === 'right') tx = clamp(tx + 0.32, -0.72, 0.72);
@@ -305,7 +319,12 @@ export function mountMountainWorld(host) {
     invalidate();
   }
   on(host, 'pointerdown', (e) => {
-    if (!ready || e.target.closest('button,a,input,select,.journey-copy') || e.button !== 0) return;
+    if (
+      !ready ||
+      (e.target instanceof Element && e.target.closest('button,a,input,select,.journey-copy')) ||
+      e.button !== 0
+    )
+      return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false };
   });
   on(host, 'pointermove', (e) => {
@@ -328,7 +347,7 @@ export function mountMountainWorld(host) {
     drag.y = e.clientY;
     invalidate();
   });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
     on(host, type, () => {
       drag = null;
       host.classList.remove('world-dragging');
@@ -366,12 +385,13 @@ export function mountMountainWorld(host) {
       const vs = shader(gl, gl.VERTEX_SHADER, VS),
         fs = shader(gl, gl.FRAGMENT_SHADER, FS);
       p = gl.createProgram();
+      if (!p) throw Error('Program allocation failed');
       gl.attachShader(p, vs);
       gl.attachShader(p, fs);
       gl.linkProgram(p);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) ?? 'Program linking failed');
       gl.useProgram(p);
       const m = mesh();
       vb = gl.createBuffer();
@@ -405,7 +425,10 @@ export function mountMountainWorld(host) {
       resize();
       invalidate();
     } catch (err) {
-      console.warn('Mountain 3D unavailable; retaining landscape artwork:', err.message);
+      console.warn(
+        'Mountain 3D unavailable; retaining landscape artwork:',
+        err instanceof Error ? err.message : String(err),
+      );
       fallback();
     }
   }
@@ -433,7 +456,7 @@ export function mountMountainWorld(host) {
     on(poster, 'error', fallback, { once: true });
   }
   return {
-    kind: 'mountain-world',
+    kind: 'mountain-world' as const,
     dispose() {
       if (disposed) return;
       disposed = true;
