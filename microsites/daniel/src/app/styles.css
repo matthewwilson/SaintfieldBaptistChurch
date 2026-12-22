@@ -4081,3 +4081,32 @@ html:has(.prophecy-modal[open]) {
     transition: none;
   }
 }
+
+/* The lesson banner keeps its existing flow height and typography. */
+.study-banner > :is(.world-layer, .mountain-layer) {
+  z-index: -2;
+}
+.study-banner.world-ready[data-first-frame="ready"]:not(.world-illustrated):before,
+.study-banner.world-ready[data-rendering="mountain-webgl"]:before {
+  background:
+    linear-gradient(90deg, #111d2af9 0%, #111d2ac9 25%, #111d2a55 63%, #111d2a22),
+    linear-gradient(0deg, #111d2a77, transparent 55%);
+}
+.study-banner > .world-controls {
+  inset: 12px 16px auto auto;
+  pointer-events: none;
+}
+.study-banner > .world-controls .world-mode-group {
+  position: static;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.study-banner > .world-controls .world-tilt-button {
+  pointer-events: auto;
+}
+@media (max-width: 700px) {
+  .study-banner.world-ready[data-first-frame="ready"]:not(.world-illustrated):before,
+  .study-banner.world-ready[data-rendering="mountain-webgl"]:before {
+    background: linear-gradient(90deg, #111d2ae0, #111d2a66 80%), linear-gradient(0deg, #111d2ad9, transparent 70%);
+  }
+}
