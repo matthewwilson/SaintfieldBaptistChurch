@@ -4,6 +4,7 @@
    photograph is projected onto a perspective-correct relief mesh. Its depth
    is deliberately composed by hand (sky, escarpment, foothills and near
    ground), not inferred from a colour channel or presented as a film. */
+import { cameraIntro } from './camera-intro.js';
 import { mountDeviceTilt } from './device-tilt.js';
 
 const IMAGE = '/daniel/assets/scene-8-kingdom.jpg';
@@ -202,6 +203,13 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
     targetTiltX = 0,
     targetTiltY = 0;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const intro = cameraIntro(!banner && !motion.matches);
+  function stopIntro() {
+    if (!intro.active) return;
+    intro.stop();
+    tx = x;
+    tz = z;
+  }
   const handlers: (() => void)[] = [];
   const on = <
     K extends keyof (HTMLElementEventMap &
@@ -223,6 +231,7 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
   const tiltButton = controls.querySelector<HTMLButtonElement>('.world-tilt-button');
   handlers.push(
     mountDeviceTilt(tiltButton, (tilt, lift) => {
+      if (tilt || lift) stopIntro();
       targetTiltX = tilt * (banner ? 0.05 : 0.075);
       targetTiltY = lift * (banner ? 0.03 : 0.045);
       invalidate();
@@ -265,12 +274,18 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
     const dt = Math.min(80, now - (last || now));
     last = now;
     const ease = motion.matches ? 1 : 1 - Math.exp(-Math.max(12, dt) / 115);
-    x = lerp(x, tx, ease);
+    if (intro.active) {
+      // The depth mesh has limited overscan, so use lateral parallax and a small push.
+      const offset = intro.offset(now);
+      x = 0.25 * offset;
+      z = 1 - 0.01 * offset;
+    } else {
+      x = lerp(x, tx, ease);
+      z = lerp(z, tz, ease);
+    }
     y = lerp(y, ty, ease);
-    z = lerp(z, tz, ease);
     tiltX = lerp(tiltX, targetTiltX, ease);
     tiltY = lerp(tiltY, targetTiltY, ease);
-    const idle = banner || motion.matches ? 0 : Math.sin(now * 0.00015) * 0.075;
     const aspect = canvas.width / canvas.height;
     const fit = aspect > ASPECT ? [1, aspect / ASPECT] : [ASPECT / aspect, 1];
     // Desktop crop is centred vertically; mobiles have the full 16:9 image.
@@ -279,7 +294,7 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(p);
     gl.uniform2f(uni.uFit, fit[0], fit[1]);
-    gl.uniform2f(uni.uView, x + idle + tiltX, y + tiltY);
+    gl.uniform2f(uni.uView, x + tiltX, y + tiltY);
     gl.uniform1f(uni.uFrameY, -Math.max(0, fit[1] - 1) * 0.82);
     gl.uniform1f(uni.uFrameX, -Math.max(0, fit[0] - 1) * 0.78);
     gl.uniform1f(uni.uZoom, z * 1.018);
@@ -311,6 +326,7 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
   }
   function action(key: string) {
     if (!ready) return;
+    stopIntro();
     if (key === 'left') tx = clamp(tx - 0.32, -0.72, 0.72);
     if (key === 'right') tx = clamp(tx + 0.32, -0.72, 0.72);
     if (key === 'plus') tz = clamp(tz * 1.14, 1, 1.48);
@@ -329,6 +345,7 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
         e.button !== 0
       )
         return;
+      stopIntro();
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false };
     });
     on(host, 'pointermove', (e) => {
@@ -369,7 +386,10 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
       frame = 0;
     } else invalidate();
   });
-  on(motion, 'change', () => invalidate());
+  on(motion, 'change', () => {
+    if (motion.matches) intro.stop();
+    invalidate();
+  });
   on(canvas, 'webglcontextlost', (e) => {
     e.preventDefault();
     if (alive) fallback();
