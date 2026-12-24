@@ -147,7 +147,6 @@ describe('renderer lifecycle', () => {
     }
     const mountain = mountMountainWorld(host, 'banner');
     try {
-      host.querySelector('img')?.dispatchEvent(new Event('load'));
       nextFrame?.(performance.now() + 100);
       expect(host.dataset.rendering).toBe('mountain-webgl');
       expect(host.querySelector('.world-guide')).toBeNull();
@@ -160,14 +159,12 @@ describe('renderer lifecycle', () => {
   it('retains the illustrated mountain on failed WebGL startup and disposes', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     const world = mountMountainWorld(host);
-    host.querySelector('img')?.dispatchEvent(new Event('load'));
     expect(host.dataset.rendering).toBe('mountain-still');
     world.dispose();
     expect(host.querySelector('canvas')).toBeNull();
   });
   it('draws the mountain and falls back on context loss', () => {
     const world = mountMountainWorld(host);
-    host.querySelector('img')?.dispatchEvent(new Event('load'));
     nextFrame?.(performance.now() + 100);
     expect(host.dataset.rendering).toBe('mountain-webgl');
     host.querySelector('canvas')?.dispatchEvent(new Event('webglcontextlost'));
