@@ -3,6 +3,7 @@
 /* Daniel – interactive, dependency-free WebGL exhibition.
    All environments are original procedural 3D illustrations. No source PDF imagery. */
 
+import { cameraIntro } from './camera-intro.js';
 import { add, clamp, cross, dot, ease, mix, mul, norm, sub } from './core/math.js';
 import { Mesh } from './core/mesh.js';
 import { mountDeviceTilt } from './device-tilt.js';
@@ -1386,7 +1387,7 @@ export function mountWorld(element: HTMLElement | null, index: number, mode: Wor
     disposed = false,
     visible = true,
     redMotion = matchMedia('(prefers-reduced-motion: reduce)').matches,
-    launch = 0,
+    intro = cameraIntro(false),
     enter = 0,
     focusY: number | null = null,
     focusZoom = 1,
@@ -1441,6 +1442,7 @@ export function mountWorld(element: HTMLElement | null, index: number, mode: Wor
   const tiltButton = controls.querySelector<HTMLButtonElement>('.world-tilt-button');
   handlers.push(
     mountDeviceTilt(tiltButton, (x, y) => {
+      if (x || y) stopIntro();
       targetTiltAngle = x * (banner ? 0.055 : 0.1);
       targetTiltElevation = -y * (banner ? 0.035 : 0.065);
       dirty = true;
@@ -1587,7 +1589,7 @@ export function mountWorld(element: HTMLElement | null, index: number, mode: Wor
     focusY = focusAim = null;
     focusZoom = focusDistance = 1;
     selected = mode === 'statue' ? 0 : -1;
-    launch = anim && !banner && !redMotion ? performance.now() : 0;
+    intro = cameraIntro(anim && !banner && !redMotion);
     sky.dataset.scene = String(index);
     wrap.classList.toggle('dream-world', index === 6);
     const atmospheric = [0, 6].includes(index) && mode !== 'statue';
@@ -1658,21 +1660,19 @@ export function mountWorld(element: HTMLElement | null, index: number, mode: Wor
       (focusAim !== null
         ? focusY === null || Math.abs(focusAim - focusY) > 0.001 || Math.abs(focusZoom - focusDistance) > 0.001
         : focusY !== null);
-    if (
-      (redMotion || !hasAnimatedMaterials) &&
-      !dirty &&
-      !settling &&
-      !focusMoving &&
-      !enter &&
-      (!launch || time - launch > 1300)
-    )
-      return;
+    if ((redMotion || !hasAnimatedMaterials) && !dirty && !settling && !focusMoving && !enter && !intro.active) return;
     const smooth = redMotion ? 1 : Math.min(1, dt * 7);
-    angle += (targetAngle - angle) * smooth;
+    if (intro.active) {
+      const offset = intro.offset(time);
+      angle = (Math.PI / 36) * offset;
+      zoom = 1 + 0.04 * offset;
+    } else {
+      angle += (targetAngle - angle) * smooth;
+      zoom += (targetZoom - zoom) * smooth;
+    }
     elevation += (targetElevation - elevation) * smooth;
     tiltAngle += (targetTiltAngle - tiltAngle) * smooth;
     tiltElevation += (targetTiltElevation - tiltElevation) * smooth;
-    zoom += (targetZoom - zoom) * smooth;
     let target = scene.target.slice(),
       pos = scene.cam.slice();
     if (mode === 'statue') {
@@ -1753,12 +1753,10 @@ export function mountWorld(element: HTMLElement | null, index: number, mode: Wor
       theta = Math.atan2(delta[0], delta[2]) + viewAngle;
     if ([0, 4, 6].includes(index) && mode !== 'statue')
       sky.style.backgroundPosition = 'center, ' + (50 + viewAngle * 8) + '% ' + (index === 4 ? 45 : 65) + '%';
-    const t = launch ? clamp((time - launch) / 1300, 0, 1) : 1;
-    const fly = 1 + (1 - ease(t)) * 0.23;
     let E = [
-      target[0] + Math.sin(theta) * radius * fly,
+      target[0] + Math.sin(theta) * radius,
       target[1] + delta[1] * zoom + viewElevation * Math.max(radius, 6),
-      target[2] + Math.cos(theta) * radius * fly,
+      target[2] + Math.cos(theta) * radius,
     ];
     if (index === 0) {
       E[0] = clamp(E[0], -8.45, 8.45);
@@ -1953,9 +1951,15 @@ export function mountWorld(element: HTMLElement | null, index: number, mode: Wor
         b.tabIndex = outside ? -1 : 0;
       });
     }
-    dirty = settling || focusMoving || t < 1 || !!enter;
+    dirty = settling || focusMoving || intro.active || !!enter;
   }
   const maxAngle = mode === 'statue' ? PI * 4 : 1.0;
+  function stopIntro() {
+    if (!intro.active) return;
+    intro.stop();
+    targetAngle = angle;
+    targetZoom = zoom;
+  }
   function rotate(by: number) {
     targetAngle =
       mode === 'statue'
@@ -2027,7 +2031,9 @@ export function mountWorld(element: HTMLElement | null, index: number, mode: Wor
     off(reduced, 'change', (e) => {
       redMotion = e.matches;
       if (redMotion) {
-        launch = 0;
+        intro.stop();
+        angle = targetAngle;
+        zoom = targetZoom;
         enter = 0;
       }
       dirty = true;
@@ -2041,6 +2047,7 @@ export function mountWorld(element: HTMLElement | null, index: number, mode: Wor
           (e.target instanceof Element && e.target.closest('button,a,input,select,.journey-copy,.portal-inner'))
         )
           return;
+        stopIntro();
         pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
         host.setPointerCapture(e.pointerId);
         host.classList.add('world-dragging');
@@ -2068,6 +2075,7 @@ export function mountWorld(element: HTMLElement | null, index: number, mode: Wor
     handlers.push(
       off(host, 'keydown', (e) => {
         if (e.target !== host) return;
+        if (['Home', '+', '=', '-'].includes(e.key)) stopIntro();
         if (e.key === 'Home') {
           e.preventDefault();
           targetAngle = targetElevation = 0;
@@ -2107,12 +2115,14 @@ export function mountWorld(element: HTMLElement | null, index: number, mode: Wor
       loadScene(i);
     },
     enter() {
+      stopIntro();
       enter = performance.now();
       dirty = true;
     },
     selectMaterial(i: number, focus = false) {
       selected = i;
       if (focus) {
+        stopIntro();
         focusAim = [9.33, 7.78, 5.66, 2.72, 1.58][i];
         focusDistance = i === 0 ? 2.85 : i === 1 ? 2.4 : i === 4 ? 3.05 : 2.1;
         targetZoom = 1;
