@@ -60,6 +60,7 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
     vb: WebGLBuffer | null = null,
     ib: WebGLBuffer | null = null,
     tex: WebGLTexture | null = null,
+    atlas: WebGLTexture | null = null,
     count = 0,
     uni: Record<string, WebGLUniformLocation | null> = {},
     resizeObserver: ResizeObserver,
@@ -264,6 +265,27 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
   on(canvas, 'webglcontextrestored', () => {
     if (alive) init();
   });
+  const materials = new Image();
+  function uploadMaterials() {
+    if (!alive || !gl || !atlas || !materials.naturalWidth || gl.isContextLost()) return;
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, atlas);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, materials);
+    if (gl.getError() !== gl.NO_ERROR) return;
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (anisotropy)
+      gl.texParameterf(
+        gl.TEXTURE_2D,
+        anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,
+        Math.min(4, gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)),
+      );
+    gl.uniform1f(uni.uLoaded, 1);
+    invalidate();
+  }
+  on(materials, 'load', uploadMaterials);
+  materials.src = '/daniel/assets/kingdom-materials.jpg';
   function init() {
     try {
       gl = canvas.getContext('webgl', {
@@ -297,22 +319,43 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
         ['aPosition', 3, 0],
         ['aNormal', 3, 12],
         ['aKind', 1, 24],
+        ['aLight', 1, 28],
       ] as const) {
         const location = gl.getAttribLocation(p, name);
         gl.enableVertexAttribArray(location);
-        gl.vertexAttribPointer(location, size, gl.FLOAT, false, 28, offset);
+        gl.vertexAttribPointer(location, size, gl.FLOAT, false, 32, offset);
       }
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
-      for (const name of ['uNoise', 'uAspect', 'uView', 'uZoom', 'uTime']) uni[name] = gl.getUniformLocation(p, name);
+      for (const name of ['uAtlas', 'uLoaded', 'uNoise', 'uAspect', 'uView', 'uZoom', 'uTime'])
+        uni[name] = gl.getUniformLocation(p, name);
       tex = gl.createTexture();
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 256, 256, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, m.noise);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.LUMINANCE_ALPHA,
+        1024,
+        1024,
+        0,
+        gl.LUMINANCE_ALPHA,
+        gl.UNSIGNED_BYTE,
+        m.surface,
+      );
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.uniform1i(uni.uNoise, 0);
       if (gl.getError() !== gl.NO_ERROR) throw Error('Texture upload failed');
+      atlas = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, atlas);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      gl.uniform1i(uni.uAtlas, 1);
+      if (materials.complete) uploadMaterials();
       ready = true;
       resize();
       invalidate();
@@ -351,6 +394,7 @@ export function mountMountainWorld(host: HTMLElement, mode: 'journey' | 'banner'
           gl.deleteBuffer(vb);
           gl.deleteBuffer(ib);
           gl.deleteTexture(tex);
+          gl.deleteTexture(atlas);
           gl.deleteProgram(p);
           if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
         } catch {}
