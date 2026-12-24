@@ -34,7 +34,10 @@ export function landscape() {
     }
     const massif = Math.max(
       0,
-      spur(8, -4, 17.4, 1.38, 0.32),
+      spur(8, -4, 18.65, 1.58, 0.32),
+      spur(6.2, -5.3, 16.85, 1.93, -0.2),
+      spur(10.7, -6.2, 16.15, 1.56, 0.17),
+      spur(1.2, -3.2, 10.1, 1.43, 0.17),
       spur(12, -5, 14.8, 1.07, -0.32),
       spur(3, -6, 12.6, 1.25, 0.7),
       spur(6.4, 1.2, 10.7, 1.65, 0.87),
@@ -50,21 +53,43 @@ export function landscape() {
     const ledge = h + 0.19 * x - 0.13 * z;
     const erosion =
       1.4 * (n(u * 0.58, v * 0.26) - 0.5) + 0.75 * (n(x * 1.31, z * 0.81) - 0.5) + 0.36 * Math.sin(ledge * 2.6);
-    return plain + range + Math.max(0, h + Math.min(1, h * 0.55) * erosion);
+    // Narrow runoff channels follow the fall line between exposed spurs.
+    const drainage = Math.abs(n(u * 1.12 + z * 0.19, v * 0.16) - 0.49);
+    const cut = Math.max(0, 1 - drainage * 6) * Math.min(1, h * 0.12);
+    return plain + range + Math.max(0, h + Math.min(1, h * 0.55) * erosion - cut * 0.95);
   }
   const vertices: number[] = [],
     indices: number[] = [];
-  function vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, kind = 0, light = 1) {
-    const id = vertices.length / 8;
-    vertices.push(x, y, z, nx, ny, nz, kind, light);
+  function vertex(
+    x: number,
+    y: number,
+    z: number,
+    nx: number,
+    ny: number,
+    nz: number,
+    kind = 0,
+    light = 1,
+    ambient = 1,
+  ) {
+    const id = vertices.length / 9;
+    vertices.push(x, y, z, nx, ny, nz, kind, light, ambient);
     return id;
   }
   const width = 219;
   const axis = Array.from({ length: width }, (_, i) => {
     const t = i / 109 - 1;
-    return 29 * t + 46 * t ** 9;
+    return 21 * t + 14 * t ** 5 + 40 * t ** 11;
   });
   const heights = axis.map((z) => axis.map((x) => height(x, z)));
+  // Displace near-vertical rock laterally along inclined bedding planes.
+  // An upper lip can extend past its supporting wall without folding the valley.
+  const depth = heights.map((row, j) =>
+    row.map((h, i) => {
+      const bed = h - 0.21 * axis[i] + 0.09 * axis[j];
+      const lip = 0.19 * Math.tanh(3 * Math.sin(bed * 2.32)) + 0.075 * Math.sin(bed * 5.7);
+      return axis[j] + lip * Math.min(1, Math.max(0, (h - 2) * 0.35));
+    }),
+  );
   // Sweep the sun's horizon across the heightfield once. Interpolate between
   // adjacent rows to follow the oblique sun direction, even on the coarse rim.
   let horizon = heights.map((row) => row[0]);
@@ -80,18 +105,26 @@ export function landscape() {
         horizon[j] +
         ((horizon[back] - horizon[j]) * 0.46 * step) / Math.max(step, axis[j] - axis[back], 0.001) -
         step * 0.45;
-      const light = Math.max(0, Math.min(1, 1 - (cover - h) * 3));
-      const cavity = Math.max(0, (row[left] + row[right] + heights[back][i] + heights[front][i]) * 0.25 - h);
-      const id = vertex(
-        axis[i],
-        h,
-        axis[j],
-        (row[left] - row[right]) / (axis[right] - axis[left]),
-        1,
-        (heights[back][i] - heights[front][i]) / (axis[front] - axis[back]),
-        0,
-        light - 0.32 * Math.min(1, cavity * 3),
-      );
+      const light = Math.max(0, Math.min(1, 0.86 + (h - cover) * 1.55));
+      // Estimate sky occlusion at two radii. Concave gullies retain less skylight.
+      let occlusion = 0;
+      for (const radius of [1, 4]) {
+        const a = Math.max(0, i - radius),
+          b = Math.min(width - 1, i + radius);
+        const c = Math.max(0, j - radius),
+          d = Math.min(width - 1, j + radius);
+        const curvature =
+          (row[a] + row[b] - 2 * h) / (axis[b] - axis[a]) +
+          (heights[c][i] + heights[d][i] - 2 * h) / (axis[d] - axis[c]);
+        occlusion += Math.min(0.31, Math.max(0, curvature * 0.24));
+      }
+      // Cross the tangents after displacement so undercut normals point down.
+      const dx = axis[right] - axis[left],
+        dy = row[right] - row[left],
+        dz = depth[j][right] - depth[j][left];
+      const rise = heights[front][i] - heights[back][i],
+        run = depth[front][i] - depth[back][i];
+      const id = vertex(axis[i], h, depth[j][i], rise * dz - run * dy, run * dx, -rise * dx, 0, light, 1 - occlusion);
       if (i && j) indices.push(id - width - 1, id - width, id, id - width - 1, id, id - 1);
       return Math.max(cover, h);
     });
@@ -171,18 +204,18 @@ export function landscape() {
 
 export const VS = `
 attribute vec3 aPosition,aNormal;
-attribute float aKind,aLight;
+attribute float aKind,aLight,aAmbient;
 uniform vec2 uView;
 uniform float uZoom,uAspect;
 varying vec3 world,normal,ray;
-varying float kind,visibility;
+varying float kind,visibility,occlusion;
 void main(){
  float a=uView.x;
  vec3 radial=vec3(sin(a),0.,cos(a)),right=vec3(cos(a),0.,-sin(a));
  vec3 eye=radial*28.*uZoom+vec3(0.,2.8+uView.y*10.,0.);
  vec3 forward=normalize(vec3(0.,6.,0.)-eye),up=cross(right,forward);
  vec2 field=vec2(uAspect,1.)*max(.47,.69/uAspect);
- world=aPosition; normal=normalize(aNormal); kind=aKind; visibility=aLight;
+ world=aPosition; normal=normalize(aNormal); kind=aKind; visibility=aLight; occlusion=aAmbient;
  ray=world-eye;
  if(kind>2.5){
    ray=forward+right*field.x*world.x+up*field.y*world.y;
@@ -195,10 +228,10 @@ void main(){
 
 export const FS = `
 precision highp float;
-uniform sampler2D uNoise,uAtlas;
-uniform float uTime,uLoaded;
+uniform sampler2D uNoise,uAtlas,uCliff;
+uniform float uTime,uLoaded,uCliffReady;
 varying vec3 world,normal,ray;
-varying float kind,visibility;
+varying float kind,visibility,occlusion;
 float noiseAt(vec2 p){return texture2D(uNoise,p/1024.).r;}
 // Mirrored coordinates keep every sample inside its material quadrant.
 vec3 material(vec2 tile,vec2 uv){
@@ -223,6 +256,13 @@ void main(){
    vec2 face=vec2((world.x+world.z*.39)*.069,world.y*.072+world.x*.012);
    face+=.025*(macro-.5)+.006*(grain-.5);
    vec3 rock=material(vec2(0.),face);
+   // Project the two faces independently so a side wall never samples
+   // a single column of rock. Retain the atlas as a coarse detail layer.
+   float weight=smoothstep(.32,.92,abs(N.x));
+   vec2 front=vec2(world.x,-world.y)*.053+.013*macro;
+   vec2 side=vec2(-world.z,-world.y)*.071+.019*macro;
+   vec3 cliff=mix(texture2D(uCliff,front).rgb,texture2D(uCliff,side).rgb,weight);
+   rock=mix(rock,cliff*(.63+.83*rock),uCliffReady);
    vec3 stone=material(vec2(0.,1.),vec2(world.x-.67*world.z,world.y+.37*world.z)*.45);
    vec3 soil=material(vec2(1.,0.),plane+macro*.04)*(.62+.59*material(vec2(1.,0.),world.xz*.035));
    float steep=smoothstep(.14,.64,1.-N.y+world.y*.054+grain*.14);
@@ -231,15 +271,35 @@ void main(){
    base=mix(vec3(.48,.39,.31)*(.64+.72*grain),base,uLoaded);
    float contact=kind<.5 && world.y<2.?texture2D(uNoise,world.xz/64.+.5).a:1.;
    float shadow=clamp(visibility,0.,1.)*contact;
-   float lambert=max(0.,dot(N,normalize(vec3(-1.,.45,-.46)))+.26*(grain-.5));
-   vec3 ambient=vec3(.33,.41,.54)*(.77+.24*N.y+.21*min(visibility,0.));
-   vec3 direct=vec3(1.28,.92,.54)*shadow*sqrt(lambert);
+   // Finite differences of the limestone relief give a tangent-space
+   // micro-normal. Fade it with distance to suppress sparkle on the skyline.
+   vec2 texel=vec2(.0015,0.);
+   vec2 uv=weight>.5?side:front;
+   float center=texture2D(uCliff,uv).g;
+   vec2 slope=vec2(texture2D(uCliff,uv+texel).g,texture2D(uCliff,uv+texel.yx).g)-center;
+   vec3 bump=weight>.5?vec3(0.,slope.y,slope.x):vec3(-slope.x,slope.y,0.);
+   float relief=uCliffReady*steep*(1.-smoothstep(30.,65.,length(ray)));
+   vec3 micro=normalize(N+relief*1.35*(bump-N*dot(N,bump)));
+   vec3 lightDir=normalize(vec3(-1.,.45,-.46));
+   float lambert=max(0.,dot(micro,lightDir)+.12*(grain-.5));
+   float roughness=clamp(.91-.34*center+.14*grain,.55,1.);
+   float sheen=pow(max(0.,dot(micro,normalize(lightDir-dir))),mix(52.,6.,roughness));
+   float rim=pow(1.-clamp(dot(N,-dir),0.,1.),3.)*smoothstep(.0,.45,lambert);
+   vec3 ambient=vec3(.33,.43,.59)*(.72+.28*N.y)*occlusion;
+   vec3 direct=vec3(1.29,.94,.57)*shadow*sqrt(lambert);
    col=base*(ambient*(.55+.45*contact)+direct)*(.83+.29*macro);
+   col+=vec3(1.,.71,.36)*shadow*(.21*rim+.18*sheen*(1.-roughness));
    if(kind>1.5)col=mix(vec3(.065,.062,.039),vec3(.63,.48,.22),N.y*shadow);
    float dist=length(ray);
    float fog=1.-exp(-.004*dist-.043*max(0.,dist-41.)-.013*max(0.,dist-16.)*exp(-world.y*.29));
    col=mix(col,mist,fog);
    col+=vec3(.42,.21,.072)*pow(glow,15.)*smoothstep(6.,42.,dist);
  }
+ // Directional shafts from gaps in the cloud layer fade near the ground.
+ vec2 delta=dir.xy/max(.15,-dir.z)-sun.xy/(-sun.z);
+ float angle=atan(delta.x,-delta.y);
+ float shafts=noiseAt(vec2(14.*angle+.012*uTime,12.))*noiseAt(vec2(49.*angle,5.));
+ float air=kind>2.5?1.:smoothstep(9.,53.,length(ray));
+ col+=vec3(1.,.64,.29)*.119*shafts*air*pow(glow,7.)*smoothstep(.02,.3,length(delta));
  gl_FragColor=vec4(col,1.);
 }`;
